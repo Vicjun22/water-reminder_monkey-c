@@ -1,7 +1,7 @@
-# 07 — Animações: meta do dia e nova melhor sequência
+# 07 — Animações: meta do dia, nova melhor sequência e marco desbloqueado (v0.6.0)
 
 ## Objetivo
-Comemorar dois marcos em ≤ ~3 s cada, sem bitmaps e sem timer depois que terminam.
+Comemorar meta, recorde e marcos (medalhas da 08) em ≤ ~3 s cada, sem bitmaps e sem timer depois que terminam.
 
 ## Onde e quando
 
@@ -59,6 +59,7 @@ Chama: polígono em STREAK com base em (50%, 56%) e altura `H = 32%` da tela × 
 `(0,1) (0.18,0.62) (0.32,0.38) (0.35,0.18) (0.25,0.04) (0,0) (−0.25,0.04) (−0.35,0.18) (−0.32,0.38) (−0.12,0.55) (−0.08,0.75)`.
 Miolo: mesmo polígono × 0,45, base 3% de H acima, em TEXT.
 Raios: 8 traços STREAK (pen 1,5% da largura), radiais, de 0,22 a 0,27 da largura a partir do centro da chama (50%, 40%); conjunto A = 0°/90°/180°/270°, B = 45°/135°/225°/315°.
+**v0.6.0 (bug B1 do tester):** nenhum raio pode tocar a linha 1. Cada raio termina no máximo 2% da altura acima do topo do texto da linha 1 (centro 66% − meia altura de SMALL); o raio que ficaria com menos de 2% da largura não é desenhado. Na prática, o raio de 270° (para baixo) some nas três telas e os de 225°/315° ficam como estão ou levemente encurtados.
 
 | Quadro | Chama | Raios |
 |---|---|---|
@@ -70,6 +71,49 @@ Raios: 8 traços STREAK (pen 1,5% da largura), radiais, de 0,22 a 0,27 da largur
 Anel: círculo inteiro SUCCESS, estático (recorde só acontece com meta atingida). Linha 1 `AnimBestTitle` em STREAK; linha 2 `StreakDaysOne/Many` com o novo recorde, em TEXT_2.
 
 Vibração (se ligada): 2 pulsos longos (100/500 ms, pausa 200 ms) no quadro 1 — diferente do triplo da meta.
+
+## C) Marco desbloqueado (v0.6.0)
+
+Reaproveita o esqueleto da B (mesmos quadros, raios, tempos e vibração); só o ícone e os textos mudam.
+
+```
+            .-~~~~~~~~~~-.          anel: estado real da principal
+        .-~   \   |   /    ~-.      raios A/B (como na B) em volta de (50%, 40%)
+      /    -   ( 30 )   -     \     medalha: centro (50%, 40%), raio 16% de min(w,h)
+     |        /   |   \        |
+      \     Novo marco!       /     y=66%  AnimMedalTitle  SMALL  STREAK / WATER
+        '-.    30 dias     .-'      y=77%  rótulo          TINY → XTINY  TEXT_2
+            '-.        .-'
+```
+
+- Medalha acesa igual à da página Marcos (08), em escala (AMOLED: anel grosso de 0,2·R, número/gota na cor da medalha, v0.6.0): disco STREAK (sequência) ou WATER (volume), anel interno BG em 0,8·R, número em BG em NUMBER_MILD (260) / NUMBER_MEDIUM (390/416), descendo pela largura (máx. 1,4·R); volume: gota TEXT no centro. Raio final `R = 16% de min(w,h)`; os raios da B começam em 22% da largura, fora da medalha.
+
+| Quadro | Medalha | Raios |
+|---|---|---|
+| 1 / 2 / 3 | escala 0,4 / 0,7 / 1,0 (número só no quadro 3) | — |
+| 4 | 1,0 | A |
+| 5 | 1,0 | B |
+| parada | 1,0 | A + B |
+
+- Raios na cor da medalha (STREAK ou WATER). Anel da borda: estado real da principal (SUCCESS se a meta está batida; o marco de 100 L pode sair sem meta batida, aí o anel mostra o progresso normal, estático).
+- Linha 1: `AnimMedalTitle` na cor da medalha. Linha 2: sequência → `StreakDaysMany` ("30 dias"); volume → "100 L" / "3381 oz" (número + " " + `UnitL`/`UnitOz`, como o rótulo da 08).
+- Vibração (se ligada): a da B (2 pulsos longos). Som (só Forerunner, ajuste Sons ligado): o tom do recorde.
+- Gatilho: na adição, depois de recalcular a sequência e o acumulado, comparar com o bitmask de marcos. Bit novo → gravar o bit **antes** de animar (fechar o app no meio não repete) e enfileirar. Migração acende marcos sem animação (parecer). Desfazer não apaga o marco nem reanima depois.
+- `Feedback.pendingAnim` ganha os bits MARCO_SEQ = 4 e MARCO_VOL = 8 (com META = 1, RECORDE = 2).
+
+### Ordem quando coincide (vale sobre "Ordem quando as duas ocorrem")
+1. **Meta** (A).
+2. **Marco de sequência** (C) **ou** recorde (B) — nunca os dois. Um marco de sequência é sempre também um recorde na primeira vez (a sequência chega a 7/30/100/365 pela primeira vez, logo passou a melhor), então a C **substitui** a B: mostrar as duas seria repetir "você bateu o recorde" duas vezes. Se mais de um marco de sequência acender de uma vez (só por correção de dados), mostrar só o maior.
+3. **Marco de volume** (C, 100 L), pode vir sozinho (sem meta) ou depois dos anteriores.
+
+| Caso | Sequência | Tempo |
+|---|---|---|
+| Só marco | C: 1 s + 2 s | 3 s |
+| Meta + marco de sequência | A 1 s + 1 s; C 1 s + 2 s | 5 s |
+| Meta + recorde + 100 L | A 1 + 1; B 1 + 1,5; C 1 + 2 | 7,5 s |
+| Meta + marco de sequência + 100 L | A 1 + 1; C 1 + 1,5; C 1 + 2 | 7,5 s |
+
+Regra geral: cada animação que não é a última tem pausa de 1 s (meta) ou 1,5 s (demais); a última, 2 s. Cada fase vibra no seu quadro 1 (o padrão da fase). Qualquer tecla/toque pula **toda** a fila (sem mudança). O aviso de desfazer vem depois da última.
 
 ## Pular
 
@@ -97,3 +141,11 @@ Nenhuma de layout (tudo em %). fr255/fr255m: pular só por botão. vívoactive 6
 | `AnimBestTitle` | sem mudança | y=66%, SMALL | ≤ 14 |
 
 Reutilizadas: `StreakDaysOne`, `StreakDaysMany` (linha 2 do recorde, ≤ 12).
+
+### v0.6.0 (marco desbloqueado)
+
+| ID | Status | Posição | Limite | Escopo | Sugestão EN / PT / ES |
+|---|---|---|---|---|---|
+| `AnimMedalTitle` | **nova** | C, y=66%, SMALL | ≤ 14 | app | "New milestone!" / "Novo marco!" / "¡Nuevo hito!" |
+
+Reutilizadas na C: `StreakDaysMany` (linha 2, ≤ 12), `UnitL`, `UnitOz`.

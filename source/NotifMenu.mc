@@ -4,6 +4,7 @@ import Toybox.WatchUi;
 
 enum NotifId {
     NOTIF_ON,
+    NOTIF_PACE,
     NOTIF_MODE,
     NOTIF_START,
     NOTIF_END,
@@ -36,18 +37,16 @@ module NotifFmt {
     function time(m as Number, compact as Boolean) as String {
         var hr = m / 60;
         var mn = m % 60;
-        if (System.getDeviceSettings().is24Hour) {
-            return hr.toString() + ":" + mn.format("%02d");
+        var is24 = System.getDeviceSettings().is24Hour;
+        var suffix = is24 ? "" : str(hr < 12 ? 0 : 1);
+        if (is24 || !compact) {
+            return GlanceFmt.clock(m, is24, suffix);
         }
-        var suffix = str(hr < 12 ? 0 : 1);
         hr = hr % 12;
         if (hr == 0) {
             hr = 12;
         }
-        if (compact) {
-            return hr.toString() + (mn == 0 ? "" : ":" + mn.format("%02d")) + suffix;
-        }
-        return hr.toString() + ":" + mn.format("%02d") + " " + suffix;
+        return hr.toString() + (mn == 0 ? "" : ":" + mn.format("%02d")) + suffix;
     }
 
     // "30 min", "1 h", "1 h 30".
@@ -69,7 +68,7 @@ module NotifFmt {
     }
 }
 
-// Reminders menu: Enabled, Schedule (mode), Start, End, Interval. Start / End /
+// Reminders menu: Enabled, Pace mode, Schedule (mode), Start, End, Interval. Start / End /
 // Interval are always visible with the schedule in effect; editing one of them
 // switches the mode to Custom (beta review).
 class NotifMenu extends WatchUi.Menu2 {
@@ -81,6 +80,8 @@ class NotifMenu extends WatchUi.Menu2 {
     function initialize() {
         Menu2.initialize({ :title => Rez.Strings.NotifTitle });
         addItem(new WatchUi.ToggleMenuItem(Rez.Strings.NotifEnabled, null, NOTIF_ON, Store.notifOn, null));
+        // Pace mode (0.6.0): fixed sub-label explaining the effect; the switch shows the state.
+        addItem(new WatchUi.ToggleMenuItem(Rez.Strings.NotifPace, Rez.Strings.NotifPaceSub, NOTIF_PACE, Store.pace, null));
         addItem(new WatchUi.MenuItem(Rez.Strings.NotifMode, NotifFmt.modeName(Store.notifMode), NOTIF_MODE, null));
         addItem(new WatchUi.MenuItem(Rez.Strings.NotifStart, NotifFmt.time(Store.effStart(), false), NOTIF_START, null));
         addItem(new WatchUi.MenuItem(Rez.Strings.NotifEnd, NotifFmt.time(Store.effEnd(), false), NOTIF_END, null));
@@ -115,6 +116,8 @@ class NotifDelegate extends WatchUi.Menu2InputDelegate {
         var id = item.getId();
         if (id == NOTIF_ON && item instanceof WatchUi.ToggleMenuItem) {
             Store.setNotifOn(item.isEnabled());
+        } else if (id == NOTIF_PACE && item instanceof WatchUi.ToggleMenuItem) {
+            Store.setPace(item.isEnabled());
         } else if (id == NOTIF_MODE) {
             openModeMenu();
         } else if (id == NOTIF_START) {

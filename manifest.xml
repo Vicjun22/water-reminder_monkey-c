@@ -12,6 +12,7 @@
             <iq:uses-permission id="Background"/>
             <iq:uses-permission id="Notifications"/>
             <iq:uses-permission id="UserProfile"/>
+            <iq:uses-permission id="ComplicationPublisher"/>
         </iq:permissions>
         <iq:languages>
             <iq:language>eng</iq:language>

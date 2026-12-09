@@ -1,0 +1,12 @@
+<!-- Watch face complication (0.6.0): today's progress in % of the goal (Publish.mc).
+     id 0 must stay stable across versions. -->
+<complications>
+    <complication id="0" access="public" longLabel="@Strings.AppName" icon="@Drawables.ComplicationIcon">
+        <faceIt defaultText="@Strings.AppName" />
+        <range>
+            <value>0</value>
+            <value>50</value>
+            <value>100</value>
+        </range>
+    </complication>
+</complications>

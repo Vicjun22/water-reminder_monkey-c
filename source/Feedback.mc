@@ -8,7 +8,7 @@ module Feedback {
     enum Vibe {
         VIBE_SIMPLE,    // addition, "goal reached" notice
         VIBE_GOAL,      // goal crossed: 3 pulses
-        VIBE_BEST       // new best streak: 2 long pulses
+        VIBE_BEST       // new best streak or milestone: 2 long pulses
     }
 
     // Set by menus / notification actions, consumed by MainView.onShow (or
@@ -70,7 +70,8 @@ module Feedback {
     function animCue(anim as Number) as Void {
         var c = WaterLogic.animCues(Store.vibration, Store.sounds, Caps.SOUNDS);
         if ((c & WaterLogic.CUE_VIBE) != 0) {
-            vibrate(anim == WaterLogic.ANIM_BEST ? VIBE_BEST : VIBE_GOAL);
+            // Record and milestones: 2 long pulses; goal: 3 pulses (spec 07).
+            vibrate(anim == WaterLogic.ANIM_GOAL ? VIBE_GOAL : VIBE_BEST);
         }
         if ((c & WaterLogic.CUE_TONE) != 0) {
             tone();

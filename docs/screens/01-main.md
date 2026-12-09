@@ -119,6 +119,32 @@ Durante o aviso, o toque na zona do centro acima de 62% continua abrindo Adicion
 Reutilizadas: `StreakLabel`, `StreakDaysOne/Many`, `MainOfGoal` (linha "9999% da meta" ≤ 14), `HintMore`, `UnitMl`/`UnitOz`.
 
 
+## Marcador de ritmo no anel (v0.6.0)
+
+Mostra onde o usuário deveria estar agora: `ritmo = meta × fração`, com `fração = (agora − início) / (fim − início)` da janela de lembretes em vigor (Padrão 8:00–22:00 ou Personalizado; mesma função de `Reminder` usada pelo lembrete por ritmo, 09, e pelo glance, 10).
+
+```
+            .-~~~~|~~~~-.           anel: progresso WATER até 1250 ml
+        .-~              ~-.
+      /                     \ ——    <- marcador: tracinho radial TEXT
+     |        1250           |         em 360° × fração (aqui ≈ 15 h)
+```
+
+| Item | Valor |
+|---|---|
+| Forma | traço radial (`drawLine`) atravessando o anel |
+| Ângulo | `90° − 360° × fração` (mesma convenção do arco: 12 h = 0, sentido horário) |
+| Raio interno → externo | 0,90r → 0,99r (passa 0,02r para dentro do anel; não invade o raio de texto 0,89r) |
+| Espessura | pen max(2, round(1% da largura)) → 260: 3 px; 390: 4 px; 416: 4 px |
+| Cor | TEXT (branco) nos dois tipos de tela: contrasta com TRACK (atrás do ritmo) e com WATER (à frente). MIP: cor sólida das 64. AMOLED: ~0,1% da tela acesa |
+| Ordem de desenho | depois do trilho e do arco |
+
+- **Não desenhar**: fora da janela (antes do início ou depois do fim); meta batida (anel SUCCESS); durante animações (07). Independe de os lembretes estarem ligados (a janela sempre existe e é a referência do "dia ativo").
+- Sem texto e sem legenda: é um detalhe de leitura rápida, como o marcador de meta do Body Battery/passos nativos. A explicação fica no sub-rótulo de "Por ritmo" (09) e na página da loja.
+- **Sem timer próprio** (bateria): a posição é calculada em cada redesenho que já acontece (`onShow`, adição, fim do aviso, virada do dia). Com o app parado na tela, o marcador pode ficar alguns minutos atrás: aceito (o app fica aberto por segundos).
+- Variações: nenhuma de posição; só o pen. fr255/fr255m: MIP sem alpha, traço sólido. fr265/vívoactive: `setAntiAlias` como o anel.
+- Strings: nenhuma.
+
 ## Revisão de navegação v0.4.1 (vale sobre o resto deste arquivo)
 - **Janela do desfazer imediato: 4 s** (era 2 s). Depois do atalho de segurar (ou do toque longo), os 4 s contam a partir do **soltar**.
 - Linha 82% durante o aviso: `UndoHint` ("BACK desfaz") em aparelho sem toque; `UndoHintTouch` ("Toque p/ desfazer") em aparelho com toque (capacidade `isTouchScreen`, nunca ID). BACK desfaz nos dois. Aberto por botão da notificação: `UndoHintMenu` ("Desfazer no menu"); BACK sai do app. Largura máx. da dica durante o aviso: 58%.

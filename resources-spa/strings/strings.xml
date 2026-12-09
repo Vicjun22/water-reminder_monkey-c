@@ -27,6 +27,7 @@
     <!-- Animaciones -->
     <string id="AnimGoalToday">$1$ hoy</string>
     <string id="AnimBestTitle">¡Nuevo récord!</string>
+    <string id="AnimMedalTitle">¡Nueva medalla!</string>
 
     <!-- Opciones -->
     <string id="OptionsTitle">Opciones</string>
@@ -44,6 +45,25 @@
     <string id="UnitDayMany">días</string>
     <!-- Título de la página 2: el gráfico muestra los 7 días hasta hoy, no la semana del calendario -->
     <string id="AchWeekTitle">7 días</string>
+    <!-- Página 1, "cerca del récord": One = superarlo hoy; Many: $1$ = 2 o 3 -->
+    <string id="AchNearOne">¡Supéralo hoy!</string>
+    <string id="AchNearMany">Récord en $1$ días</string>
+    <!-- Página 2, fecha de la barra. DateDM: pasar SIEMPRE [día, mes]; $1$ = día, $2$ = mes,
+         sin cero a la izquierda. ES muestra día/mes. -->
+    <string id="AchToday">Hoy</string>
+    <string id="DateDM">$1$/$2$</string>
+    <string id="AchNoData">Sin datos</string>
+    <string id="AchMonthTitle">30 días</string>
+    <string id="AchMedalsTitle">Medallas</string>
+    <string id="AchStatsTitle">Estadísticas</string>
+    <string id="AchStatAvg">Media 7 días</string>
+    <string id="AchStatTotal">Total bebido</string>
+    <string id="AchStatGoal">Meta 30 días</string>
+    <!-- $1$ = días con meta lograda, $2$ = días con datos (últimos 30) -->
+    <string id="AchGoalDaysVal">$1$ de $2$</string>
+    <string id="AchStatBest">Mejor día</string>
+    <!-- $1$ = volumen ("3,4 L" / "115 oz"), $2$ = DateDM ya formateado -->
+    <string id="AchBestDayVal">$1$ el $2$</string>
 
     <!-- Meta por peso -->
     <string id="WeightTitle">Peso</string>
@@ -78,6 +98,8 @@
     <!-- Alertas -->
     <string id="NotifTitle">Alertas</string>
     <string id="NotifEnabled">Activadas</string>
+    <string id="NotifPace">Por ritmo</string>
+    <string id="NotifPaceSub">Solo si te atrasas</string>
     <string id="NotifMode">Horario</string>
     <string id="NotifModeStd">Estándar</string>
     <string id="NotifModeCustom">Personalizado</string>
@@ -88,6 +110,16 @@
     <!-- $1$ = total, $2$ = meta, $3$ = UnitMl / UnitOz -->
     <string id="ReminderBody" scope="background">$1$ / $2$ $3$</string>
     <string id="PostWorkoutTitle" scope="background">¿Bebiste entrenando?</string>
+    <!-- Resumen nocturno. $1$ = cuánto falta con unidad ("750 ml"), $2$ = número de la racha récord ("8") -->
+    <string id="NightRecordTitle" scope="background">¡Récord a la vista!</string>
+    <string id="NightRecordBody" scope="background">$1$ p/ récord: $2$ días</string>
+    <string id="NightTitle" scope="background">¡Recta final!</string>
+    <string id="NightBody" scope="background">Faltan $1$ para la meta</string>
+
+    <!-- Glance: $1$ = hora ("14:00" / "10:30 PM"); femenino por "Alertas" -->
+    <string id="GlanceNext" scope="glance">Próxima: $1$</string>
+    <!-- Glance status line: pace mode on and not behind (0.6.0) -->
+    <string id="GlancePace" scope="glance">Al día</string>
 
     <!-- Unidades y formato de número -->
     <string id="UnitMl" scope="background">ml</string>
@@ -98,6 +130,6 @@
     <string id="UnitLb">lb</string>
     <string id="UnitMin">min</string>
     <string id="UnitHour">h</string>
-    <string id="TimeAm">AM</string>
-    <string id="TimePm">PM</string>
+    <string id="TimeAm" scope="glance">AM</string>
+    <string id="TimePm" scope="glance">PM</string>
 </strings>

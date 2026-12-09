@@ -106,10 +106,10 @@ module WaterLogicTest {
         Test.assert(!WaterLogic.isNewRecord(0, 1));   // first day is not a record
         Test.assert(WaterLogic.isNewRecord(1, 2));
         Test.assert(!WaterLogic.isNewRecord(5, 5));
-        Test.assertEqual(WaterLogic.animFlags(true, false, 0, 1), G);
-        Test.assertEqual(WaterLogic.animFlags(true, false, 3, 4), G | B);
-        Test.assertEqual(WaterLogic.animFlags(true, true, 3, 4), 0);   // already shown today
-        Test.assertEqual(WaterLogic.animFlags(false, false, 3, 4), 0);
+        Test.assertEqual(WaterLogic.animFlags(true, false, 0, 1, 0), G);
+        Test.assertEqual(WaterLogic.animFlags(true, false, 3, 4, 0), G | B);
+        Test.assertEqual(WaterLogic.animFlags(true, true, 3, 4, 0), 0);   // already shown today
+        Test.assertEqual(WaterLogic.animFlags(false, false, 3, 4, 0), 0);
         // Order: goal first, then record; each animation gets its own cue.
         Test.assertEqual(WaterLogic.nextAnim(G | B), G);
         Test.assertEqual(WaterLogic.nextAnim(B), B);
@@ -142,20 +142,225 @@ module WaterLogicTest {
     function testShouldRemind(logger as Test.Logger) as Boolean {
         var now = 1000000;
         var iv = 3600;
-        // nowMin, start, end, total, goal, nowSec, lastLog, lastRemind, interval, activity
-        Test.assert(Reminder.shouldRemind(600, 480, 1320, 1000, 2500, now, -1, -1, iv, false));
-        Test.assert(!Reminder.shouldRemind(479, 480, 1320, 1000, 2500, now, -1, -1, iv, false));   // before window
-        Test.assert(!Reminder.shouldRemind(1321, 480, 1320, 1000, 2500, now, -1, -1, iv, false));  // after window
-        Test.assert(Reminder.shouldRemind(1320, 480, 1320, 1000, 2500, now, -1, -1, iv, false));   // end inclusive
-        Test.assert(!Reminder.shouldRemind(600, 480, 1320, 2500, 2500, now, -1, -1, iv, false));   // goal met
-        Test.assert(!Reminder.shouldRemind(600, 480, 1320, 1000, 2500, now, -1, -1, iv, true));    // workout
-        Test.assert(!Reminder.shouldRemind(600, 480, 1320, 1000, 2500, now, now - 600, -1, iv, false)); // drank 10 min ago
-        Test.assert(Reminder.shouldRemind(600, 480, 1320, 1000, 2500, now, now - iv, -1, iv, false));   // one interval ago
-        Test.assert(Reminder.shouldRemind(600, 480, 1320, 1000, 2500, now, now + 500, -1, iv, false));  // clock moved back
-        Test.assert(!Reminder.shouldRemind(600, 480, 1320, 1000, 2500, now, -1, now - 60, iv, false));  // duplicate event
-        Test.assert(Reminder.shouldRemind(600, 480, 1320, 1000, 2500, now, -1, now - iv + 60, iv, false)); // slightly early event
+        var im = 60;
+        var R = Reminder.DECIDE_REMIND;
+        var N = Reminder.DECIDE_NONE;
+        // nowMin, start, end, total, goal, nowSec, lastLog, lastRemind, interval,
+        // quiet, activity, pace (off here), evening summary already shown (no)
+        Test.assertEqual(Reminder.shouldRemind(600, 480, 1320, 1000, 2500, now, -1, -1, im, false, false, false, false), R);
+        Test.assertEqual(Reminder.shouldRemind(479, 480, 1320, 1000, 2500, now, -1, -1, im, false, false, false, false), N);  // before window
+        Test.assertEqual(Reminder.shouldRemind(1321, 480, 1320, 1000, 2500, now, -1, -1, im, false, false, false, false), N); // after window
+        Test.assertEqual(Reminder.shouldRemind(1320, 480, 1320, 1000, 2500, now, -1, -1, im, false, false, false, false), Reminder.DECIDE_NIGHT); // end inclusive (evening window)
+        Test.assertEqual(Reminder.shouldRemind(600, 480, 1320, 2500, 2500, now, -1, -1, im, false, false, false, false), N);  // goal met
+        Test.assertEqual(Reminder.shouldRemind(600, 480, 1320, 1000, 2500, now, -1, -1, im, false, true, false, false), N);   // workout
+        Test.assertEqual(Reminder.shouldRemind(600, 480, 1320, 1000, 2500, now, -1, -1, im, true, false, false, false), N);   // DND / sleep
+        Test.assertEqual(Reminder.shouldRemind(600, 480, 1320, 1000, 2500, now, now - 600, -1, im, false, false, false, false), N); // drank 10 min ago
+        Test.assertEqual(Reminder.shouldRemind(600, 480, 1320, 1000, 2500, now, now - iv, -1, im, false, false, false, false), R);  // one interval ago
+        Test.assertEqual(Reminder.shouldRemind(600, 480, 1320, 1000, 2500, now, now + 500, -1, im, false, false, false, false), R); // clock moved back
+        Test.assertEqual(Reminder.shouldRemind(600, 480, 1320, 1000, 2500, now, -1, now - 60, im, false, false, false, false), N);  // duplicate event
+        Test.assertEqual(Reminder.shouldRemind(600, 480, 1320, 1000, 2500, now, -1, now - iv + 60, im, false, false, false, false), R); // slightly early
         Test.assert(Reminder.isValidInterval(90) && !Reminder.isValidInterval(50));
         Test.assert(Reminder.isValidTime(1410) && !Reminder.isValidTime(1415) && !Reminder.isValidTime(1440));
+        return true;
+    }
+
+    // 0.6.0: pace, evening summary, sleep and the order of the 9 steps.
+    (:test)
+    function testPaceAndNight(logger as Test.Logger) as Boolean {
+        // Pace: 8:00-22:00 (840 min), goal 2800.
+        Test.assertEqual(Reminder.paceTarget(2800, 480, 480, 1320), 0);
+        Test.assertEqual(Reminder.paceTarget(2800, 900, 480, 1320), 1400);   // 15:00: half
+        Test.assertEqual(Reminder.paceTarget(2800, 1400, 480, 1320), 2800);  // after the end
+        Test.assertEqual(Reminder.paceTarget(2800, 300, 480, 1320), 0);      // before the start
+        // tol = 2800 x 60 / 1680 = 100: behind only below 1300 at 15:00.
+        Test.assert(Reminder.isBehind(1299, 2800, 900, 480, 1320, 60));
+        Test.assert(!Reminder.isBehind(1300, 2800, 900, 480, 1320, 60));
+        Test.assert(!Reminder.isBehind(0, 2800, 480, 480, 1320, 60));        // window just started
+        // Evening window [F - max(60, I), F], limited by the start.
+        Test.assert(Reminder.inNight(1260, 480, 1320, 60));
+        Test.assert(!Reminder.inNight(1259, 480, 1320, 60));
+        Test.assert(Reminder.inNight(1140, 480, 1320, 180));                 // 3 h interval: from 19:00
+        Test.assert(!Reminder.inNight(1139, 480, 1320, 180));
+        Test.assert(Reminder.inNight(480, 480, 510, 60));                    // short window: from the start
+        // Record: ((last goal day = yesterday) ? streak : 0) + 1 > best, and >= 2.
+        Test.assertEqual(Reminder.nightRecord(100, 7, 99, 7), 8);
+        Test.assertEqual(Reminder.nightRecord(100, 6, 99, 7), 0);            // only ties
+        Test.assertEqual(Reminder.nightRecord(100, 7, 97, 7), 0);            // streak broken
+        Test.assertEqual(Reminder.nightRecord(100, 0, -1, 0), 0);            // first day: no "record"
+        Test.assertEqual(Reminder.nightRecord(100, 1, 99, 1), 2);
+        // Sleep, across midnight and not.
+        Test.assert(Reminder.inSleep(23 * 3600, 22 * 3600, 6 * 3600));
+        Test.assert(Reminder.inSleep(3600, 22 * 3600, 6 * 3600));
+        Test.assert(!Reminder.inSleep(6 * 3600, 22 * 3600, 6 * 3600));
+        Test.assert(!Reminder.inSleep(12 * 3600, 22 * 3600, 6 * 3600));
+        Test.assert(Reminder.inSleep(14 * 3600, 13 * 3600, 15 * 3600));
+        Test.assert(!Reminder.inSleep(14 * 3600, 0, 0));
+        // Decision order. 21:30, total 2000 of 2500 (ahead of pace), logged 5 min ago.
+        var now = 1000000;
+        var im = 60;
+        var Nt = Reminder.DECIDE_NIGHT;
+        var R = Reminder.DECIDE_REMIND;
+        var N = Reminder.DECIDE_NONE;
+        // Evening summary ignores pace and "logged recently"...
+        Test.assertEqual(Reminder.shouldRemind(1290, 480, 1320, 2000, 2500, now, now - 300, now - 60, im, false, false, true, false), Nt);
+        // ...but not DND / sleep, a workout or the goal met; once a day.
+        Test.assertEqual(Reminder.shouldRemind(1290, 480, 1320, 2000, 2500, now, -1, -1, im, true, false, true, false), N);
+        Test.assertEqual(Reminder.shouldRemind(1290, 480, 1320, 2000, 2500, now, -1, -1, im, false, true, true, false), N);
+        Test.assertEqual(Reminder.shouldRemind(1290, 480, 1320, 2500, 2500, now, -1, -1, im, false, false, true, false), N);
+        // After the evening summary nothing else that day (decision 1).
+        Test.assertEqual(Reminder.shouldRemind(1290, 480, 1320, 1000, 2500, now, -1, -1, im, false, false, true, true), N);
+        Test.assertEqual(Reminder.shouldRemind(900, 480, 1320, 1000, 2800, now, -1, -1, im, false, false, true, true), N);
+        // Pace on: ahead -> nothing; behind -> reminder; off -> reminder.
+        Test.assertEqual(Reminder.shouldRemind(900, 480, 1320, 1400, 2800, now, -1, -1, im, false, false, true, false), N);
+        Test.assertEqual(Reminder.shouldRemind(900, 480, 1320, 1000, 2800, now, -1, -1, im, false, false, true, false), R);
+        Test.assertEqual(Reminder.shouldRemind(900, 480, 1320, 1400, 2800, now, -1, -1, im, false, false, false, false), R);
+        // Behind but logged recently -> nothing (step 7 after step 6).
+        Test.assertEqual(Reminder.shouldRemind(900, 480, 1320, 1000, 2800, now, now - 60, -1, im, false, false, true, false), N);
+        // Amount left in oz is rounded up.
+        Test.assertEqual(Reminder.volLeft(750, true), 26);
+        Test.assertEqual(Reminder.volLeft(750, false), 750);
+        return true;
+    }
+
+    // Glance "next reminder": first registration + k x I >= max(now, last + I, log + I, start).
+    (:test)
+    function testNextRemind(logger as Test.Logger) as Boolean {
+        var day0 = 1000000 * 60;                 // some local midnight (epoch s)
+        var reg = day0 + 8 * 3600 + 600;         // registered at 8:10
+        // 9:00 now, hourly: next fire at 9:10
+        Test.assertEqual(Reminder.nextRemind(day0 + 9 * 3600, day0, 480, 1320, 60, reg, -1, -1, false), 550);
+        // logged at 9:00 -> not before 10:00 -> 10:10
+        Test.assertEqual(Reminder.nextRemind(day0 + 9 * 3600, day0, 480, 1320, 60, reg, -1, day0 + 9 * 3600, false), 610);
+        // 6:00, registered yesterday at 23:40: first after the 8:00 start = 8:40
+        Test.assertEqual(Reminder.nextRemind(day0 + 6 * 3600, day0, 480, 1320, 60, day0 - 1200, -1, -1, false), 520);
+        // 21:50 with the next fire at 22:10: past the end -> first one tomorrow (8:10)
+        Test.assertEqual(Reminder.nextRemind(day0 + 21 * 3600 + 3000, day0, 480, 1320, 60, reg, -1, -1, false), 490);
+        // Pace mode skips the start itself: aligned at 8:00 -> 9:00 (decision 2)
+        var reg8 = day0 + 8 * 3600;
+        Test.assertEqual(Reminder.nextRemind(day0 + 6 * 3600, day0, 480, 1320, 60, reg8, -1, -1, false), 480);
+        Test.assertEqual(Reminder.nextRemind(day0 + 6 * 3600, day0, 480, 1320, 60, reg8, -1, -1, true), 540);
+        Test.assertEqual(Reminder.nextRemind(day0 + 22 * 3600 + 600, day0, 480, 1320, 60, reg8, -1, -1, true), 540);
+        // unknown registration: the base itself
+        Test.assertEqual(Reminder.nextRemind(day0 + 9 * 3600, day0, 480, 1320, 60, -1, -1, -1, false), 540);
+        // a last reminder in the future (clock moved back) does not push it
+        Test.assertEqual(Reminder.nextRemind(day0 + 9 * 3600, day0, 480, 1320, 60, -1, day0 + 12 * 3600, -1, false), 540);
+        Test.assertEqual(GlanceFmt.clock(840, true, ""), "14:00");
+        Test.assertEqual(GlanceFmt.clock(1350, false, "PM"), "10:30 PM");
+        Test.assertEqual(GlanceFmt.clock(5, false, "AM"), "12:05 AM");
+        return true;
+    }
+
+    // 0.6.0: milestones, record proximity, statistics, dates.
+    (:test)
+    function testMilestonesAndStats(logger as Test.Logger) as Boolean {
+        var G = WaterLogic.ANIM_GOAL;
+        var B = WaterLogic.ANIM_BEST;
+        var MS = WaterLogic.ANIM_MEDAL_SEQ;
+        var MV = WaterLogic.ANIM_MEDAL_VOL;
+        Test.assertEqual(WaterLogic.medalBits(6, 99999), 0);
+        Test.assertEqual(WaterLogic.medalBits(7, 0), 1);
+        Test.assertEqual(WaterLogic.medalBits(365, 100000), 31);
+        Test.assertEqual(WaterLogic.medalDays(3), 30);
+        Test.assertEqual(WaterLogic.medalDays(0), 0);
+        // A streak milestone replaces the record; the volume one may come alone.
+        Test.assertEqual(WaterLogic.animFlags(true, false, 6, 7, 1), G | MS);
+        Test.assertEqual(WaterLogic.animFlags(false, false, 6, 6, WaterLogic.MEDAL_VOL), MV);
+        Test.assertEqual(WaterLogic.animFlags(true, false, 8, 9, WaterLogic.MEDAL_VOL), G | B | MV);
+        Test.assertEqual(WaterLogic.nextAnim(G | MS | MV), G);
+        Test.assertEqual(WaterLogic.nextAnim(MS | MV), MS);
+        Test.assertEqual(WaterLogic.nextAnim(B | MV), B);
+        Test.assertEqual(WaterLogic.nextAnim(MV), MV);
+        // Close to the record (spec 08 examples).
+        Test.assertEqual(WaterLogic.nearRecord(10, 8, false), 3);
+        Test.assertEqual(WaterLogic.nearRecord(10, 10, false), 1);
+        Test.assertEqual(WaterLogic.nearRecord(10, 10, true), 0);
+        Test.assertEqual(WaterLogic.nearRecord(10, 6, false), 0);
+        Test.assertEqual(WaterLogic.nearRecord(1, 1, false), 0);
+        Test.assertEqual(WaterLogic.nearRecord(10, 0, false), 0);
+        // Statistics.
+        var ml = WaterLogic.cleanHistory(null, WaterLogic.TOTAL_MAX);
+        Test.assertEqual(WaterLogic.avg7(ml), -1);
+        ml[29] = 2000;
+        ml[28] = 1000;
+        ml[22] = 3000;                           // 8 days ago: outside the 7
+        Test.assertEqual(WaterLogic.avg7(ml), 1500);
+        var pct = WaterLogic.cleanHistory(null, WaterLogic.PCT_MAX);
+        pct[29] = 120;
+        pct[28] = 50;
+        pct[0] = 100;                            // 30 days ago: outside
+        var gd = WaterLogic.goalDays(pct, 40);
+        Test.assertEqual(gd[0], 1);
+        Test.assertEqual(gd[1], 2);              // open day not counted
+        gd = WaterLogic.goalDays(pct, 100);
+        Test.assertEqual(gd[0], 2);
+        Test.assertEqual(gd[1], 3);
+        // Dates.
+        var d = WaterLogic.dateOf(WaterLogic.dayNumber(2026, 12, 9));
+        Test.assertEqual(d[0], 2026);
+        Test.assertEqual(d[1], 12);
+        Test.assertEqual(d[2], 9);
+        d = WaterLogic.dateOf(WaterLogic.dayNumber(2028, 2, 29));
+        Test.assertEqual(d[1], 2);
+        Test.assertEqual(d[2], 29);
+        d = WaterLogic.dateOf(0);
+        Test.assertEqual(d[0], 1970);
+        Test.assertEqual(WaterLogic.weekday(0), 4);                                  // Thursday
+        Test.assertEqual(WaterLogic.weekday(WaterLogic.dayNumber(2026, 12, 6)), 0);  // Sunday
+        // Evening summary button is a valid action.
+        Test.assert(WaterLogic.actionId([Reminder.ACTION_NIGHT, 100, 5, 500], 100, -1) != null);
+        Test.assert(WaterLogic.actionId([9, 100, 5, 500], 100, -1) == null);
+        return true;
+    }
+
+    // v4 -> v5: 7-day history kept as the last days, milestones from the best streak,
+    // nothing lost; rollover counts lifetime / best day once; milestones never clear.
+    (:test)
+    function testMigrationV4AndRollover(logger as Test.Logger) as Boolean {
+        Application.Storage.clearValues();
+        var today = Store.today();
+        Application.Storage.setValue(Store.K_SCHEMA, 4);
+        Application.Storage.setValue(Store.K_DAY, today - 1);
+        Application.Storage.setValue(Store.K_TOTAL, 3000);
+        Application.Storage.setValue(Store.K_GOAL, 2500);
+        Application.Storage.setValue(Store.K_BEST, 31);
+        Application.Storage.setValue(Store.K_STREAK, 5);
+        Application.Storage.setValue(Store.K_LAST_GOAL_DAY, today - 1);
+        Application.Storage.setValue(Store.K_HISTORY, [10, 20, 30, 40, 50, 60, 100]);
+        Application.Storage.setValue(Store.K_HIST_DAY, today - 1);
+        Store.load();
+        Test.assertEqual(Reminder.readNum(Store.K_SCHEMA, -100, 100000, -99), 5);
+        Test.assertEqual(Store.history.size(), 30);
+        Test.assertEqual(Store.history[0], WaterLogic.HIST_NONE);
+        Test.assertEqual(Store.history[22], 10);             // old days kept, shifted by the roll
+        Test.assertEqual(Store.history[28], 100);
+        Test.assertEqual(Store.history[29], 120);            // yesterday 3000 / 2500
+        Test.assertEqual(Store.histMl[28], WaterLogic.HIST_NONE); // migrated: ml unknown
+        Test.assertEqual(Store.histMl[29], 3000);
+        Test.assertEqual(Store.medals, 3);                   // 7 and 30 days from the best streak
+        Test.assertEqual(Store.lifetime, 3000);
+        Test.assertEqual(Store.bestDayMl, 3000);
+        Test.assertEqual(Store.bestDay, today - 1);
+        Test.assertEqual(Store.streak, 5);
+        // Loading again (same day) changes nothing: idempotent.
+        Store.load();
+        Test.assertEqual(Store.lifetime, 3000);
+        Test.assertEqual(Store.history[29], 120);
+        // 100 L: lit on the addition that crosses it, animated, never cleared by undo.
+        Application.Storage.setValue(Store.K_LIFETIME, 99000);
+        Store.load();
+        Store.addWater(500);
+        Test.assertEqual(Store.lastAnim & WaterLogic.ANIM_MEDAL_VOL, 0);
+        Store.addWater(600);
+        Test.assert((Store.lastAnim & WaterLogic.ANIM_MEDAL_VOL) != 0);
+        Test.assert((Store.medals & WaterLogic.MEDAL_VOL) != 0);
+        Store.undoLast();
+        Test.assert((Store.medals & WaterLogic.MEDAL_VOL) != 0);
+        Store.load();
+        Test.assert((Store.medals & WaterLogic.MEDAL_VOL) != 0);
+        Test.assert(Store.pace);                             // pace absent = on
+        Store.setPace(false);
+        Test.assert(!Reminder.readBool(Reminder.K_PACE, true));
+        Application.Storage.clearValues();
         return true;
     }
 
@@ -165,6 +370,9 @@ module WaterLogicTest {
         Test.assertEqual(Store.K_DAY, Reminder.K_DAY);
         Test.assertEqual(Store.K_GOAL, Reminder.K_GOAL);
         Test.assertEqual(Store.K_BOTTLE, Reminder.K_BOTTLE);
+        Test.assertEqual(Store.K_STREAK, 5);
+        Test.assertEqual(Store.K_BEST, 6);
+        Test.assertEqual(Store.K_LAST_GOAL_DAY, 7);
         return true;
     }
 
@@ -444,32 +652,40 @@ module WaterLogicTest {
     (:test)
     function testHistoryRoll(logger as Test.Logger) as Boolean {
         var N = WaterLogic.HIST_NONE;
-        var h = WaterLogic.cleanHistory([10, 20, 30, 40, 50, 60, 70]);
-        var r = WaterLogic.rollHistory(h, 100, 140, 101);         // next day
-        Test.assertEqual(r.size(), 7);
-        Test.assertEqual(r[0], 20);
-        Test.assertEqual(r[6], 140);
-        r = WaterLogic.rollHistory(h, 100, 80, 103);              // 2 days not opened -> 0
-        Test.assertEqual(r[4], 80);
-        Test.assertEqual(r[5], 0);
-        Test.assertEqual(r[6], 0);
-        Test.assertEqual(r[3], 70);
-        r = WaterLogic.rollHistory(h, 100, 80, 130);              // long absence
+        var P = WaterLogic.PCT_MAX;
+        var h = WaterLogic.cleanHistory([10, 20, 30, 40, 50, 60, 70], P);   // v4 (7 days) padded
+        Test.assertEqual(h.size(), 30);
+        Test.assertEqual(h[22], N);
+        Test.assertEqual(h[23], 10);
+        Test.assertEqual(h[29], 70);
+        var r = WaterLogic.rollHistory(h, 100, 140, 101, P);      // next day
+        Test.assertEqual(r.size(), 30);
+        Test.assertEqual(r[22], 10);
+        Test.assertEqual(r[29], 140);
+        r = WaterLogic.rollHistory(h, 100, 80, 103, P);           // 2 days not opened -> 0
+        Test.assertEqual(r[27], 80);
+        Test.assertEqual(r[28], 0);
+        Test.assertEqual(r[29], 0);
+        Test.assertEqual(r[26], 70);
+        r = WaterLogic.rollHistory(h, 100, 80, 200, P);           // long absence
         Test.assertEqual(r[0], 0);
-        Test.assertEqual(r[6], 0);
-        r = WaterLogic.rollHistory(h, 100, 2000, 107);            // pct clamped; 7-day gap: old day at [0]
+        Test.assertEqual(r[29], 0);
+        r = WaterLogic.rollHistory(h, 100, 2000, 130, P);         // pct clamped; 30-day gap: old day at [0]
         Test.assertEqual(r[0], 999);
-        r = WaterLogic.rollHistory(h, -1, 50, 101);               // unknown day: no data
-        Test.assertEqual(r[6], N);
-        r = WaterLogic.rollHistory(h, 400, 50, 101);              // invalid future day
+        r = WaterLogic.rollHistory(h, -1, 50, 101, P);            // unknown day: no data
+        Test.assertEqual(r[29], N);
+        r = WaterLogic.rollHistory(h, 400, 50, 101, P);           // invalid future day
         Test.assertEqual(r[0], N);
-        var c = WaterLogic.cleanHistory([1, "x", -5, 1000, 50, 100, 0]);
-        Test.assertEqual(c[1], N);
-        Test.assertEqual(c[2], N);
-        Test.assertEqual(c[3], N);
-        Test.assertEqual(c[4], 50);
-        Test.assertEqual(WaterLogic.cleanHistory([1, 2]).size(), 7);
-        Test.assertEqual(WaterLogic.cleanHistory(null)[0], N);
+        r = WaterLogic.rollHistory(h, 100, 150000, 101, WaterLogic.TOTAL_MAX);   // ml clamped
+        Test.assertEqual(r[29], WaterLogic.TOTAL_MAX);
+        var c = WaterLogic.cleanHistory([1, "x", -5, 1000, 50, 100, 0], P);
+        Test.assertEqual(c[24], N);
+        Test.assertEqual(c[25], N);
+        Test.assertEqual(c[26], N);
+        Test.assertEqual(c[27], 50);
+        Test.assertEqual(WaterLogic.cleanHistory([1, 2], P).size(), 30);
+        Test.assertEqual(WaterLogic.cleanHistory([1, 2], P)[29], N);
+        Test.assertEqual(WaterLogic.cleanHistory(null, P)[0], N);
         return true;
     }
 
@@ -556,13 +772,15 @@ module WaterLogicTest {
         Application.Storage.setValue(Store.K_DAY, today - 3);
         Store.load();
         var h = Store.history;
-        Test.assertEqual(h[4], 84);                                // 2100 / 2500
-        Test.assertEqual(h[5], 0);
-        Test.assertEqual(h[6], 0);
-        Test.assertEqual(h[3], WaterLogic.HIST_NONE);
+        Test.assertEqual(h[27], 84);                               // 2100 / 2500
+        Test.assertEqual(h[28], 0);
+        Test.assertEqual(h[29], 0);
+        Test.assertEqual(h[26], WaterLogic.HIST_NONE);
+        Test.assertEqual(Store.histMl[27], 2100);
+        Test.assertEqual(Store.histMl[28], 0);
         Test.assertEqual(Store.smartExtra, 0);
         Test.assertEqual(Store.goal, 2000);
-        Test.assertEqual((Application.Storage.getValue(Store.K_HISTORY) as Array).size(), 7);
+        Test.assertEqual((Application.Storage.getValue(Store.K_HISTORY) as Array).size(), 30);
         Application.Storage.clearValues();
         return true;
     }
@@ -586,7 +804,7 @@ module WaterLogicTest {
         Application.Storage.setValue(Store.K_LAST_ACTION, 777);
         Application.Storage.setValue(Reminder.K_NOTIF_INTERVAL, 120);
         Store.load();
-        Test.assertEqual(Reminder.readNum(Store.K_SCHEMA, -100, 100000, -99), 4);
+        Test.assertEqual(Reminder.readNum(Store.K_SCHEMA, -100, 100000, -99), Store.SCHEMA_VERSION);
         Test.assertEqual(Store.total, 1200);
         Test.assertEqual(Store.goal, 3100);
         Test.assertEqual(Store.weight, 815);                       // no second conversion
@@ -600,7 +818,8 @@ module WaterLogicTest {
         Test.assert(!Store.smart);
         Test.assertEqual(Store.dayGoal(), 3100);
         Test.assertEqual(Store.history[0], WaterLogic.HIST_NONE);
-        Test.assertEqual(Store.history[6], WaterLogic.HIST_NONE);
+        Test.assertEqual(Store.history[29], WaterLogic.HIST_NONE);
+        Test.assertEqual(Store.medals, 1);                         // best 8: 7-day milestone, no animation
         Application.Storage.clearValues();
         return true;
     }
@@ -699,8 +918,9 @@ module WaterLogicTest {
         Application.Storage.setValue(Store.K_HIST_DAY, today);       // already rolled
         Store.load();
         Test.assertEqual(Store.total, 0);
-        Test.assertEqual(Store.history[6], 77);                      // not rolled again
-        Test.assertEqual(Store.history[0], 1);
+        Test.assertEqual(Store.history[29], 77);                     // not rolled again
+        Test.assertEqual(Store.history[23], 1);
+        Test.assertEqual(Store.lifetime, 0);                         // nor counted
         Test.assert(!WaterLogic.shouldRoll(today, today));
         Test.assert(WaterLogic.shouldRoll(today - 1, today));
         Test.assert(WaterLogic.shouldRoll(-1, today));
@@ -709,7 +929,8 @@ module WaterLogicTest {
         Application.Storage.setValue(Store.K_TOTAL, 1250);
         Application.Storage.setValue(Store.K_HIST_DAY, today - 1);
         Store.load();
-        Test.assertEqual(Store.history[6], 50);
+        Test.assertEqual(Store.history[29], 50);
+        Test.assertEqual(Store.lifetime, 1250);
         Test.assertEqual(Reminder.readNum(Store.K_HIST_DAY, 0, 0x7FFFFFFF, -1), today);
         // Smart goal: a last start far in the future is invalid; the day is recounted.
         Application.Storage.setValue(Store.K_SMART, true);
@@ -764,6 +985,84 @@ module WaterLogicTest {
     function testCapsDots(logger as Test.Logger) as Boolean {
         logger.debug("Caps.DOTS_LEFT = " + Caps.DOTS_LEFT.toString());
         Test.assertEqual(Caps.DOTS_LEFT, Caps.SOUNDS);   // both true only on the Forerunner builds
+        return true;
+    }
+
+    // Every storage key is unique across Store and Reminder (review 18).
+    (:test)
+    function testKeysUnique(logger as Test.Logger) as Boolean {
+        var keys = [Store.K_SCHEMA, Store.K_TOTAL, Store.K_DAY, Store.K_GOAL, Store.K_WEIGHT,
+            Store.K_STREAK, Store.K_BEST, Store.K_LAST_GOAL_DAY, Store.K_VIBRATION,
+            Store.K_PREV_STREAK, Store.K_PREV_LAST, Store.K_PREV_BEST, Store.K_GOAL_ANIM_DAY,
+            Reminder.K_NOTIF_ON, Reminder.K_NOTIF_MODE, Reminder.K_NOTIF_START, Reminder.K_NOTIF_END,
+            Reminder.K_NOTIF_INTERVAL, Reminder.K_LAST_LOG, Reminder.K_LAST_REMIND, Store.K_SOUNDS,
+            Store.K_UNDO, Store.K_TIP_HOLD, Store.K_BOTTLE, Store.K_LAST_ACTION, Store.K_HISTORY,
+            Store.K_SMART, Store.K_SMART_EXTRA, Store.K_SMART_LAST, Store.K_HIST_DAY, Reminder.K_UNITS,
+            Reminder.K_NIGHT_DAY, Reminder.K_REG_AT, Reminder.K_PACE, Store.K_HIST_ML, Store.K_LIFETIME,
+            Store.K_BEST_DAY_ML, Store.K_BEST_DAY, Store.K_MEDALS] as Array<Number>;
+        for (var i = 0; i < keys.size(); i++) {
+            for (var j = i + 1; j < keys.size(); j++) {
+                if (keys[i] == keys[j]) {
+                    logger.error("duplicate key " + keys[i].toString());
+                    return false;
+                }
+            }
+            Test.assert(keys[i] != 38);     // reserved (dropped before release)
+        }
+        return true;
+    }
+
+    // Invalid values of the v5 keys fall back to their defaults without touching the rest (M8).
+    (:test)
+    function testInvalidV5(logger as Test.Logger) as Boolean {
+        Application.Storage.clearValues();
+        var today = Store.today();
+        Application.Storage.setValue(Store.K_SCHEMA, 5);
+        Application.Storage.setValue(Store.K_DAY, today);
+        Application.Storage.setValue(Store.K_TOTAL, 800);
+        Application.Storage.setValue(Store.K_HIST_DAY, today);
+        Application.Storage.setValue(Store.K_HISTORY, [1, 2, 3]);           // wrong size
+        Application.Storage.setValue(Store.K_HIST_ML, "x");
+        Application.Storage.setValue(Store.K_MEDALS, 99);                   // > 31
+        Application.Storage.setValue(Store.K_LIFETIME, -5);
+        Application.Storage.setValue(Store.K_BEST_DAY_ML, 2000);            // without K_BEST_DAY
+        Application.Storage.setValue(Reminder.K_PACE, 3);
+        Application.Storage.setValue(Reminder.K_NIGHT_DAY, "y");
+        Store.load();
+        Test.assertEqual(Store.total, 800);
+        Test.assertEqual(Store.history.size(), 30);
+        Test.assertEqual(Store.history[29], WaterLogic.HIST_NONE);
+        Test.assertEqual(Store.histMl[0], WaterLogic.HIST_NONE);
+        Test.assertEqual(Store.medals, 0);
+        Test.assertEqual(Store.lifetime, 0);
+        Test.assertEqual(Store.bestDayMl, -1);
+        Test.assert(Store.pace);
+        Test.assertEqual(Reminder.readNum(Reminder.K_NIGHT_DAY, 0, Reminder.DAY_MAX, -1), -1);
+        // Best day in the future is invalid (M2).
+        Application.Storage.setValue(Store.K_BEST_DAY_ML, 2000);
+        Application.Storage.setValue(Store.K_BEST_DAY, today + 5);
+        Store.load();
+        Test.assertEqual(Store.bestDayMl, -1);
+        Test.assertEqual(Store.bestDay, -1);
+        // Best day including today: a tie keeps the older date (review B2).
+        Application.Storage.setValue(Store.K_BEST_DAY_ML, 800);
+        Application.Storage.setValue(Store.K_BEST_DAY, today - 3);
+        Store.load();
+        Test.assertEqual(Store.bestDayNow()[1], today - 3);
+        Store.addWater(100);
+        Test.assertEqual(Store.bestDayNow()[0], 900);
+        Test.assertEqual(Store.bestDayNow()[1], today);
+        // Custom mode with an invalid interval: one rule for the window (review B3).
+        Application.Storage.setValue(Reminder.K_NOTIF_MODE, Reminder.MODE_CUSTOM);
+        Application.Storage.setValue(Reminder.K_NOTIF_START, 600);
+        Application.Storage.setValue(Reminder.K_NOTIF_END, 1200);
+        Application.Storage.setValue(Reminder.K_NOTIF_INTERVAL, 50);
+        Store.load();
+        var sch = Reminder.schedule();
+        Test.assertEqual(Store.effStart(), sch[0]);
+        Test.assertEqual(Store.effEnd(), sch[1]);
+        Test.assertEqual(Store.intervalMin(), sch[2]);
+        Application.Storage.clearValues();
         return true;
     }
 }

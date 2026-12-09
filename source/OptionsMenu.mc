@@ -22,11 +22,7 @@ module MenuUtil {
     }
 
     function streakLabel() as String {
-        var n = Store.currentStreak();
-        if (n == 1) {
-            return WatchUi.loadResource(Rez.Strings.StreakDaysOne) as String;
-        }
-        return Lang.format(WatchUi.loadResource(Rez.Strings.StreakDaysMany) as String, [n]);
+        return Units.days(Store.currentStreak());
     }
 
     // Saved weight, or empty when none was saved yet (spec 03).

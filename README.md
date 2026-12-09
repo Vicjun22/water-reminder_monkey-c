@@ -16,12 +16,15 @@ O objetivo deste projeto é construir um aplicativo de hidratação completo e c
 - Desfazer: aviso de 4 s logo após cada registro e item Desfazer no menu (até 5 registros do dia)
 - Meta diária pelo peso (35 ml por kg), manual ou inteligente (+500 ml por hora de treino, até +1.500 ml por dia)
 - Animações com vibração ao bater a meta do dia e ao alcançar a melhor sequência; sons do app nos modelos Forerunner
-- Conquistas com a sequência atual, a melhor sequência e o histórico dos últimos 7 dias
+- Conquistas em 5 páginas com scroll infinito: sequências (e quanto falta para o recorde), gráfico de 7 dias com a linha da meta, calendário de 30 dias, medalhas (7, 30, 100 e 365 dias; 100 L bebidos) e estatísticas
 - Lembretes com o app fechado: horário padrão (8h às 22h, de 1 em 1 hora) ou personalizado, com botão "+ garrafa" direto na notificação
-- Lembretes inteligentes: não avisam durante um treino, depois que a meta foi batida nem logo após um registro
+- Lembretes inteligentes: por ritmo (só quando você está atrasado), silenciosos em "Não perturbe", no horário de sono, durante um treino, depois que a meta foi batida e logo após um registro
+- Resumo da noite, 1 hora antes do fim dos lembretes: quanto falta para a meta ou para um novo recorde
+- Marcador de ritmo no anel e no glance: onde você deveria estar agora
 - Pergunta pós-treino para registrar a água bebida durante a atividade
-- Glance com o resumo do dia no carrossel de widgets
-- Unidades ml/kg ou oz/lb, conforme a configuração do relógio
+- Glance com o resumo do dia, o ritmo e o próximo lembrete no carrossel de widgets
+- Complicação para mostradores compatíveis (Face It e mostradores Connect IQ) com o progresso do dia
+- Unidades ml/kg ou oz/lb: automático (segue o relógio), métrico ou imperial
 - Virada automática do dia, mesmo com o app aberto à meia-noite ou fechado por vários dias
 - Dados preservados ao atualizar o aplicativo (migração automática entre versões)
 - Navegação completa por botões e por toque
@@ -97,6 +100,8 @@ water-reminder_monkey-c
 ├─ docs
 │  ├─ art
 │  ├─ audits
+│  ├─ market
+│  ├─ reviews
 │  ├─ screens
 │  └─ tests
 ├─ resources
@@ -119,7 +124,9 @@ Onde:
 - `docs` contém a documentação do projeto:
   - `art` contém o ícone do aplicativo em SVG e o script que gera os ícones em cada tamanho.
   - `audits` contém os relatórios de auditoria de segurança e de performance.
-  - `tests` contém os relatórios de teste de navegação.
+  - `market` contém as análises de mercado (concorrentes e oportunidades).
+  - `reviews` contém as revisões de código limpo.
+  - `tests` contém os relatórios de teste no simulador.
   - `screens` contém as especificações de cada tela (layout, navegação por botão e toque, textos).
   - `strings.md` contém a tabela de textos nos três idiomas e os limites de caracteres.
   - `extending.md` explica como adicionar novos dispositivos e novos idiomas.
@@ -146,6 +153,7 @@ source/
 ├── ReminderService.mc     # Serviço de lembretes em segundo plano
 ├── Feedback.mc            # Vibração e sons
 ├── Units.mc               # Conversão ml/oz e kg/lb
+├── Publish.mc            # Complicação de mostrador (progresso do dia)
 ├── Workouts.mc            # Leitura dos treinos (meta inteligente e pós-treino)
 ├── WaterGlance.mc         # Glance (resumo no carrossel de widgets)
 ├── Caps.mc                # Recursos disponíveis por dispositivo
@@ -155,13 +163,14 @@ source/
 
 ## Privacidade
 
-O aplicativo usa apenas três permissões, e todos os dados ficam salvos somente no relógio:
+O aplicativo não se conecta à internet nem ao celular, e todos os dados ficam salvos somente no relógio. Ele usa quatro permissões:
 
 | Permissão     | Para quê                                                                          |
 | ------------- | --------------------------------------------------------------------------------- |
 | Background    | Lembretes e pergunta pós-treino com o app fechado                                 |
 | Notifications | Mostrar os lembretes e a pergunta pós-treino                                      |
-| UserProfile   | Ler apenas o início e a duração dos treinos, para a meta inteligente e o pós-treino |
+| UserProfile   | Ler apenas o início e a duração dos treinos (meta inteligente e pós-treino) e o horário de sono (silenciar lembretes); nada é gravado nem exibido |
+| ComplicationPublisher | Publicar o progresso do dia em % para os mostradores que você escolher |
 
 ## Próximas versões
 

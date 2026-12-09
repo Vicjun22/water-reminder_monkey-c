@@ -34,3 +34,6 @@ developer_key
 .cache/
 # === Claude Code (configurações locais) ===
 .claude/settings.local.json
+
+# Capturas dos testes no simulador (grandes; ficam só no computador)
+docs/tests/*-shots/

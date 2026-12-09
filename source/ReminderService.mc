@@ -5,14 +5,16 @@ import Toybox.Lang;
 import Toybox.Notifications;
 import Toybox.System;
 import Toybox.Time;
+import Toybox.UserProfile;
 
 // Background service (spec 09).
 // A) Reminder: one recurring temporal event (Duration = interval); each run decides
 //    with Reminder.shouldRemind and shows a notification.
 // B) Post-workout question: activity completed event; asks for workouts >= 10 min,
 //    ignoring the reminder window and the goal.
-// Both have one action button, "+<bottle> <unit>". Reads only the keys it needs and
-// writes only K_LAST_REMIND.
+// C) Evening summary (0.6.0): once a day near the end of the window, if the goal is open.
+// All have one action button, "+<bottle> <unit>". Reads only the keys it needs and
+// writes only K_LAST_REMIND and K_NIGHT_DAY. Nothing when "Do not disturb" or asleep.
 (:background)
 class ReminderService extends System.ServiceDelegate {
 
@@ -23,7 +25,21 @@ class ReminderService extends System.ServiceDelegate {
     function onTemporalEvent() as Void {
         // An exception here must never take the service down.
         try {
-            remind();
+            var now = Time.now();
+            var today = Reminder.dayOf(now);
+            // Read once, shared by the decision and the complication (audit P2-1).
+            var stored = Reminder.readNum(Reminder.K_DAY, 0, Reminder.DAY_MAX, -1);
+            var total = Reminder.todayTotal(today);
+            var goal = Reminder.goalToday(today);
+            try {
+                remind(now, today, total, goal);
+            } catch (e) {
+            }
+            // The background never changes the total: the watch face complication only
+            // needs it when the day turned without the app (0 % of the new day).
+            if (stored != today && stored != today + 1) {
+                Publish.update(total, goal);
+            }
         } catch (e) {
         }
         // End the process now instead of waiting for the system timeout (battery).
@@ -32,13 +48,16 @@ class ReminderService extends System.ServiceDelegate {
 
     function onActivityCompleted(activity as { :sport as Activity.Sport, :subSport as Activity.SubSport }) as Void {
         try {
-            if (Toybox has :Notifications) {
-                var sec = Time.now().value();
+            if (Toybox has :Notifications && !quiet()) {
+                var now = Time.now();
+                var sec = now.value();
                 if (Reminder.shouldAskPost(Reminder.readBool(Reminder.K_NOTIF_ON, true),
                         Workouts.lastDuration(sec))) {
-                    var today = Reminder.dayOf(Time.now());
-                    notify(Rez.Strings.PostWorkoutTitle, Reminder.ACTION_POST, today, sec,
-                        Reminder.todayTotal(today), Reminder.goalToday(today));
+                    var today = Reminder.dayOf(now);
+                    var imp = Reminder.imperial();
+                    var unit = Reminder.volUnit(imp);
+                    notify(Rez.Strings.PostWorkoutTitle, progress(Reminder.todayTotal(today),
+                        Reminder.goalToday(today), imp, unit), Reminder.ACTION_POST, today, sec, imp, unit);
                 }
             }
         } catch (e) {
@@ -46,45 +65,71 @@ class ReminderService extends System.ServiceDelegate {
         Background.exit(null);
     }
 
-    private function remind() as Void {
+    private function remind(now as Time.Moment, today as Number, total as Number, goal as Number) as Void {
         if (!(Toybox has :Notifications) || !Reminder.readBool(Reminder.K_NOTIF_ON, true)) {
-            return;
+            return;     // 1) reminders off
         }
         // Cheap checks first (most runs stop here): window, then goal.
         var ct = System.getClockTime();
         var nowMin = ct.hour * 60 + ct.min;
         var sch = Reminder.schedule();
-        if (nowMin < sch[0] || nowMin > sch[1]) {
+        if (nowMin < sch[0] || nowMin > sch[1] || total >= goal) {
             return;
         }
-        var now = Time.now();
-        var today = Reminder.dayOf(now);
-        var goal = Reminder.goalToday(today);
-        var total = Reminder.todayTotal(today);
-        if (total >= goal) {
-            return;
-        }
-        // Full decision (same pure function as the tests).
+        // Full decision (same pure function as the tests). "Do not disturb" / sleep and
+        // the workout are checked only if something would be shown (audit P2-3).
         var sec = now.value();
-        if (!Reminder.shouldRemind(nowMin, sch[0], sch[1], total, goal, sec,
+        var r = Reminder.shouldRemind(nowMin, sch[0], sch[1], total, goal, sec,
                 Reminder.readNum(Reminder.K_LAST_LOG, 0, Reminder.DAY_MAX, -1),
                 Reminder.readNum(Reminder.K_LAST_REMIND, 0, Reminder.DAY_MAX, -1),
-                sch[2] * 60, inActivity())) {
+                sch[2], false, false, Reminder.readBool(Reminder.K_PACE, true),
+                Reminder.readNum(Reminder.K_NIGHT_DAY, 0, Reminder.DAY_MAX, -1) == today);
+        if (r == Reminder.DECIDE_NONE || quiet() || inActivity()) {
+            return;     // 3) / 4): nothing written, the next run tries again
+        }
+        var imp = Reminder.imperial();
+        var unit = Reminder.volUnit(imp);     // loaded once per notification (audit P3-6)
+        if (r == Reminder.DECIDE_NIGHT) {
+            // Marked before showing: never two summaries on one day (one per run anyway).
+            Application.Storage.setValue(Reminder.K_NIGHT_DAY, today);
+            Application.Storage.setValue(Reminder.K_LAST_REMIND, sec);
+            night(today, sec, goal - total, imp, unit);
             return;
         }
         Application.Storage.setValue(Reminder.K_LAST_REMIND, sec);
-        notify(Rez.Strings.ReminderTitle, Reminder.ACTION_ADD, today, sec, total, goal);
+        notify(Rez.Strings.ReminderTitle, progress(total, goal, imp, unit), Reminder.ACTION_ADD, today, sec, imp, unit);
     }
 
-    // Notification with the progress in the body and one "+<bottle>" button.
+    // Evening summary (spec 09 C): record variant if meeting the goal today beats the
+    // best streak, otherwise "<left> to reach your goal".
+    private function night(today as Number, sec as Number, left as Number, imp as Boolean, unit as String) as Void {
+        var leftText = Reminder.volLeft(left, imp).toString() + " " + unit;
+        var rec = Reminder.nightRecord(today,
+            Reminder.readNum(Reminder.K_STREAK, 0, Reminder.STREAK_MAX, 0),
+            Reminder.readNum(Reminder.K_LAST_GOAL_DAY, -1, Reminder.DAY_MAX, -1),
+            Reminder.readNum(Reminder.K_BEST, 0, Reminder.STREAK_MAX, 0));
+        if (rec > 0) {
+            notify(Rez.Strings.NightRecordTitle,
+                Lang.format(Application.loadResource(Rez.Strings.NightRecordBody) as String, [leftText, rec]),
+                Reminder.ACTION_NIGHT, today, sec, imp, unit);
+        } else {
+            notify(Rez.Strings.NightTitle,
+                Lang.format(Application.loadResource(Rez.Strings.NightBody) as String, [leftText]),
+                Reminder.ACTION_NIGHT, today, sec, imp, unit);
+        }
+    }
+
+    // "1250 / 2500 ml"
+    private function progress(total as Number, goal as Number, imp as Boolean, unit as String) as String {
+        return Lang.format(Application.loadResource(Rez.Strings.ReminderBody) as String,
+            [Reminder.volNum(total, imp), Reminder.volNum(goal, imp), unit]);
+    }
+
+    // Notification with one "+<bottle>" button.
     // Action payload: type + day + time of this notification, so the app adds it
     // at most once and never on another day (idempotent).
-    private function notify(title as ResourceId, type as Number, today as Number, sec as Number,
-            total as Number, goal as Number) as Void {
-        var imp = Reminder.imperial();
-        var unit = Reminder.volUnit(imp);
-        var body = Lang.format(Application.loadResource(Rez.Strings.ReminderBody) as String,
-            [Reminder.volNum(total, imp), Reminder.volNum(goal, imp), unit]);
+    private function notify(title as ResourceId, body as String, type as Number, today as Number,
+            sec as Number, imp as Boolean, unit as String) as Void {
         // The ml go in the payload: the button adds exactly what it shows (audit B3).
         var ml = Reminder.bottle();
         var label = "+" + Reminder.volNum(ml, imp).toString() + " " + unit;
@@ -96,6 +141,29 @@ class ReminderService extends System.ServiceDelegate {
                 { :label => label, :data => [type, today, sec, ml] }
             ] as Array<Notifications.Action>
         });
+    }
+
+    // "Do not disturb" on, or the user's sleep time (0.6.0). getProfile() is read ONLY
+    // for sleepTime / wakeTime (CLAUDE.md): never another field, never stored or shown.
+    private function quiet() as Boolean {
+        var ds = System.getDeviceSettings();
+        if ((ds has :doNotDisturb) && ds.doNotDisturb == true) {   // null-safe (audit M4)
+            return true;
+        }
+        if (!(Toybox has :UserProfile) || !(UserProfile has :getProfile)) {
+            return false;
+        }
+        var p = UserProfile.getProfile();
+        if (p == null || !(p has :sleepTime) || !(p has :wakeTime)) {
+            return false;
+        }
+        var sl = p.sleepTime;
+        var wk = p.wakeTime;
+        if (sl == null || wk == null) {
+            return false;
+        }
+        var ct = System.getClockTime();
+        return Reminder.inSleep(ct.hour * 3600 + ct.min * 60 + ct.sec, sl.value() % 86400, wk.value() % 86400);
     }
 
     // Workout running or paused on the watch. Any doubt -> false (do not block).

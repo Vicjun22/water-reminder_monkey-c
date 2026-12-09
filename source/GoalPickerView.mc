@@ -107,7 +107,7 @@ class GoalPickerView extends WatchUi.View {
 
     // oz grid starting at the valid value nearest to a stored ml value (500 ml -> 16 oz).
     private function gridOz(lo as Number, hi as Number, step as Number, ml as Number) as Void {
-        var k = ((ml / 29.5735 - lo) / step + 0.5).toNumber();
+        var k = ((ml / Reminder.ML_PER_OZ - lo) / step + 0.5).toNumber();
         grid(lo, hi, step, lo + (k < 0 ? 0 : k) * step);
     }
 

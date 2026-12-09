@@ -1,4 +1,6 @@
-# Strings — WaterReminder (Etapas 1 a 4 + ajustes v0.5.0)
+# Strings — WaterReminder (Etapas 1 a 4 + ajustes v0.5.0 + v0.6.0)
+
+> **Estado atual (v0.6.0, após as correções): 97 chaves** nos três arquivos (74 da v0.5.0 + 22 novas). Ver a seção "v0.6.0" no fim.
 
 Arquivos:
 - `resources/strings/strings.xml` — inglês (padrão e fallback para qualquer outro idioma do relógio)
@@ -276,3 +278,98 @@ Fonte: CLAUDE.md, "Ajustes pré-Etapa 5". Nenhuma tem `scope` (só o app usa; gl
 ### Casos críticos
 1. **AchWeekTitle (EN, 11)** — perto do limite de 12 no topo. Fallback: "7 days" (6), igual a PT/ES.
 2. **UnitsAuto (PT/ES, 10)** — folga boa nos 14. Se o item tiver sub-rótulo, continua cabendo.
+
+---
+
+## v0.6.0 — Conquistas PRO, resumo noturno, ritmo e glance
+
+Fontes: CLAUDE.md ("Conquistas PRO e resumo noturno — v0.6.0") e specs 07, 08, 09, 10 (a 01 não tem strings novas).
+Contagem no pior caso, placeholders substituídos (valor indicado). `!!` = no limite; `!` = atenção.
+
+### Escopo (SDK 9.3, `Core_Topics/Resources.html`, conferido)
+> "All background scoped resources will be available to the glance and foreground application. All glance scoped resources will be available to the foreground application, but not to the background service."
+
+- `StreakDaysMany` → `scope="background"` (app + `$2$` da noturna de recorde; cobre também o glance, se um dia precisar).
+- `TimeAm` / `TimePm` → `scope="glance"` (app + glance; o background não usa hora).
+- `StreakDaysOne` continua sem escopo: a noturna de recorde só sai com `rec ≥ 2`, sempre plural.
+- Noturnas → `background`; `GlanceNext` → `glance`; demais novas sem escopo (só app).
+
+### Tabela
+
+| id | EN | PT | ES | nº car. EN/PT/ES (pior caso) | limite | onde aparece / escopo |
+|---|---|---|---|---|---|---|
+| AchNearOne | Beat it today! | Supere hoje! | ¡Supéralo hoy! | 14 / 12 / 14 | 17 | Conquistas p.1, y=79%, XTINY/TINY, logo abaixo de "Melhor: N dias" |
+| AchNearMany | Record in $1$ days | Recorde em $1$ dias | Récord en $1$ días | 16 / 17 / 16 (`$1$`=3) | 17 | Idem `!!` PT |
+| AchToday | Today | Hoje | Hoy | 5 / 4 / 3 | 10 | p.2, y=14%, data da barra selecionada |
+| DateDM | $2$/$1$ | $1$/$2$ | $1$/$2$ | 5 ("12/12") | 5 | p.2 y=14%; dentro de AchBestDayVal (p.5) |
+| AchNoData | No data | Sem dados | Sin datos | 7 / 9 / 9 | 9 | p.2 y=23% e valores da p.5 `!!` PT/ES |
+| AchMonthTitle | Last 30 days | 30 dias | 30 días | 12 / 7 / 7 | 12 | p.3, título y=14% `!!` EN |
+| AchMedalsTitle | Milestones | Marcos | Hitos | 10 / 6 / 5 | 12 | p.4, título y=14% |
+| AchStatsTitle | Stats | Estatísticas | Estadísticas | 5 / 12 / 12 | 12 | p.5, título y=14% `!!` PT/ES |
+| AchStatAvg | 7-day avg | Média 7 dias | Media 7 días | 9 / 12 / 12 | 12 | p.5, rótulo esq., y=29% `!!` PT/ES |
+| AchStatTotal | Lifetime | Total bebido | Total bebido | 8 / 12 / 12 | 12 | p.5, rótulo esq., y=41% `!!` PT/ES |
+| AchStatGoal | Goal reached | Dias na meta | Meta lograda | 12 / 12 / 12 | 12 | p.5, rótulo esq., y=53% `!!` |
+| AchGoalDaysVal | $1$ of $2$ | $1$ de $2$ | $1$ de $2$ | 8 ("30 de 30") | 8 | p.5, valor dir., y=53% `!!` |
+| AchStatBest | Best day | Melhor dia | Mejor día | 8 / 10 / 9 | 18 | p.5, y=65%, XTINY |
+| AchBestDayVal | $1$ on $2$ | $1$ em $2$ | $1$ el $2$ | 16 ("3381 oz on 12/12"); métrico 15 ("12,3 L em 12/12") | 16 | p.5, y=75%, TINY→XTINY `!!` |
+| AnimMedalTitle | New milestone! | Novo marco! | ¡Nuevo hito! | 14 / 11 / 12 | 14 | Animação de marco (07-C), y=66%, SMALL `!!` EN |
+| NotifPace | Pace mode | Por ritmo | Por ritmo | 9 / 9 / 9 | 14 | Menu Lembretes, item 2 (toggle) |
+| NotifPaceSub | Only if behind | Só fora do ritmo | Solo si te atrasas | 14 / 16 / 18 | 18 | Sub-rótulo fixo do item 2 `!!` ES |
+| NightRecordTitle | Record in sight! | Recorde à vista! | ¡Récord a la vista! | 16 / 16 / 19 | 20 | Noturna de recorde, título — `background` `!` ES |
+| NightRecordBody | $1$ to reach $2$ | Faltam $1$ para $2$ | Faltan $1$ para $2$ | 25 / 28 / 28 ("6000 ml", "365 dias") | 28 | Noturna de recorde, corpo — `background` `!!` PT/ES |
+| NightTitle | Final stretch! | Reta final! | ¡Recta final! | 14 / 11 / 13 | 20 | Noturna comum, título — `background` |
+| NightBody | $1$ to reach your goal | Faltam $1$ para a meta | Faltan $1$ para la meta | 26 / 26 / 27 ("6000 ml") | 28 | Noturna comum, corpo — `background` `!` |
+| GlanceNext | Next: $1$ | Próximo: $1$ | Próxima: $1$ | 14 / 17 / 17 ("10:30 PM"); 24 h: 11 / 14 / 14 | 17 | Glance, y=85%, XTINY, após o traço — `glance` `!!` PT/ES em 12 h |
+| StreakDaysMany | $1$ days | $1$ dias | $1$ días | 8 | 12 | alterada: `scope="background"` |
+| TimeAm / TimePm | AM / PM | AM / PM | AM / PM | 2 | 2 | alteradas: `scope="glance"` |
+
+Casos reais (não o extremo): "Recorde em 3 dias" 17, "Faltam 750 ml para 8 dias" 25, "Faltam 750 ml para a meta" 25, "3,4 L em 12/12" 14, "Próximo: 14:00" 14.
+
+### Para o programador
+
+- **DateDM**: passar **sempre** `[dia, mês]`, inteiros sem zero à esquerda: `Lang.format(fmt, [info.day, info.month])` (com `Gregorian.info(m, Time.FORMAT_SHORT)`, `month` é número). A ordem de exibição fica no resource: EN `$2$/$1$` (mês/dia, padrão EUA, como o Garmin em inglês), PT/ES `$1$/$2$` (dia/mês). O código nunca troca a ordem.
+- **AchBestDayVal**: `$1$` = volume já formatado com unidade ("3,4 L" / "115 oz"), `$2$` = resultado de `DateDM`.
+- **AchGoalDaysVal**: `$1$` = dias com meta, `$2$` = dias com dado.
+- **AchNearMany**: `$1$` = 2 ou 3 (sempre plural). N = 1 usa `AchNearOne`, sem número.
+- **NightRecordBody**: `$1$` = falta com unidade ("750 ml" / "26 oz", oz arredondado para cima), `$2$` = `StreakDaysMany` já formatado com `rec`. **NightBody**: `$1$` = falta com unidade.
+- **GlanceNext**: `$1$` = hora pronta ("14:00" ou "10:30 PM" com `TimeAm`/`TimePm`). Se não couber em 88% do glance, desenhar só a hora (spec 10).
+- Números sem separador de milhar ("6000 ml"); litros com `DecimalSep` + 1 dígito ("3,4 L" / "3.4 L").
+
+### Escolhas de texto
+
+- **Noturna, tom**: nada de cobrança ("Você ainda não…"). Títulos curtos e positivos: "Reta final!" / "¡Recta final!" / "Final stretch!" (é verdade a qualquer hora da janela noturna, sem prometer "quase lá" a quem está longe da meta) e "Recorde à vista!" para a variante de recorde. O corpo dá o dado objetivo: "Faltam 750 ml para a meta" / "Faltam 750 ml para 8 dias". Troquei "Meta de hoje" (sugestão da spec) por "Reta final!": a meta já aparece no corpo e o título passa a motivar.
+- **EN "to reach"**: "750 ml to reach 8 days" e "750 ml to reach your goal" (mesmo padrão nas duas variantes). "left for 8 days" soava como "durante 8 dias".
+- **AchNearOne**: "Recorde hoje!" (sugestão da spec) pode ser lido como "você fez um recorde hoje". "Supere hoje!" / "¡Supéralo hoy!" / "Beat it today!" se apoia na linha "Melhor: 14 dias" logo acima e é um convite claro.
+- **AchStatGoal**: a frase única de meta atingida ("Meta atingida!" / "¡Meta lograda!" / "Goal reached!") foi mantida. EN "Goal reached" e ES "Meta lograda" usam a mesma frase sem exclamação; PT "Meta atingida" tem 13 (> 12), por isso **"Dias na meta"** (12), que não cria outra forma de dizer "meta atingida" ("Meta batida" foi abolida).
+- **AchStatTotal EN = "Lifetime"**: termo das estatísticas totais do Garmin em inglês ("Lifetime totals"); "Total drunk" é ambíguo em inglês. PT/ES "Total bebido".
+- **NotifPaceSub**: neutro em gênero. PT "Só se atrasado" (masculino) → "Só fora do ritmo"; ES "Solo si vas atrás" (pouco idiomático) → "Solo si te atrasas".
+- **GlanceNext ES = "Próxima"**: concorda com "Alertas" (feminino), nome dos lembretes em ES. PT "Próximo" concorda com "lembrete".
+- **AchMonthTitle EN = "Last 30 days"**, paralelo a "Last 7 days" da página anterior. PT/ES "30 dias"/"30 días", paralelo a "7 dias"/"7 días".
+- **AchMedalsTitle ES = "Hitos"** (marco = hito); "Logros" já é o nome da tela inteira.
+
+### Casos críticos (v0.6.0)
+
+1. **NightRecordBody (PT/ES, 28 com "6000 ml" e "365 dias")** — no limite; só no extremo (365 dias de sequência + 6 L faltando às 21h). Caso real 25. O sistema quebra o corpo em 2 linhas; validar no fr255 real. Fallback: "Mais $1$: $2$!" (PT 21 / ES "Otros $1$: $2$!" 22 / EN "$1$ more: $2$!" 21).
+2. **AchStatAvg / AchStatTotal / AchStatGoal (12)** — no limite do rótulo, mas o que vale é rótulo + 3% + valor ≤ 74% (regra da spec: valor e depois rótulo descem para XTINY, nunca truncar). Pior par: "Dias na meta" + "30 de 30" (20 car.) e "Média 7 dias" + "Sem dados" (21). Fallback de rótulo: "Média" / "Total" / "Na meta" (PT), "Media" / "Total" / "Logradas" (ES), "Average" / "Total" / "Goal met" (EN).
+3. **AchStatsTitle (PT/ES, 12)** — "Estatísticas" é o termo Garmin; título com 50% de largura em XTINY. Fallback: "Resumo" / "Resumen" (6/7).
+4. **AchBestDayVal (16)** — "3381 oz on 12/12" é o extremo (`TOTAL_MAX`); métrico 15. **Atenção**: com 99999 ml o arredondamento dá "100,0 L" → 17. Sugestão: ≥ 100 L mostrar inteiro ("100 L", mesma regra do total bebido na spec 08), voltando a 15.
+5. **GlanceNext (PT/ES, 17 em 12 h)** — no limite só com relógio em 12 h ("Próximo: 10:30 PM"); em 24 h 14. Fallback da spec: só a hora.
+6. **AnimMedalTitle (EN, 14)** — no limite em SMALL a 66% (mesma folga de GoalReached). Fallback: "Milestone!" (10).
+7. **AchMonthTitle (EN, 12)** — fallback "30 days" (7).
+8. **NotifPaceSub (ES, 18)** — no limite do sub-rótulo. Fallback: "Si vas atrasado" (15, masculino) ou "Solo con atraso" (15).
+9. **Concordância "Faltam 1 oz"** — só se faltar exatamente 1 (ml ou oz); raro e aceito (o mesmo vale para "Faltan"). Não vale uma string a mais.
+10. **DateDM em inglês** — o EN é também o idioma de fallback (alemão, francês etc. usam dia/mês). Escolhido mês/dia por ser o padrão do Garmin em inglês; o risco de leitura errada é baixo porque "Hoje"/"Today" cobre o dia atual e o contexto é sempre um dos últimos 30 dias.
+
+
+## Correções v0.6.0 (decisões do comandante)
+
+| id | EN | PT | ES | Observação |
+|---|---|---|---|---|
+| NightRecordBody | $1$ left: $2$-day record | $1$ p/ recorde: $2$ dias | $1$ p/ récord: $2$ días | `$2$` passa a ser **o número** da sequência (não mais `StreakDaysMany`). Pior caso ("7500 ml", 365): EN 28, PT 28, ES 27. A sugestão "p/ recorde de $2$ dias" daria 30 no pior caso; trocado "de" por ":" para caber em 28 |
+| AchMedalsTitle | Milestones | Medalhas | Medallas | |
+| AnimMedalTitle | New milestone! | Nova medalha! | ¡Nueva medalla! | ES 15 (> 14): cai para TINY pelo `drawFit` se não couber em SMALL |
+| NotifPaceSub | Only if behind | Só se atrasado | Solo si te atrasas | |
+| AchNearOne | Beat it today! | Bata o recorde! | ¡Supéralo hoy! | PT 15 (≤ 17) |
+| AchStatGoal | Goal 30 days | Meta 30 dias | Meta 30 días | 12 |
+| GlancePace | On pace | No ritmo | Al día | **nova**, `scope="glance"`; linha de estado do glance |
+| StreakDaysMany | — | — | — | perde o `scope="background"` (a noturna não usa mais) |
