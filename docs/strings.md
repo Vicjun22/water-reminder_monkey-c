@@ -1,11 +1,11 @@
-# Strings — WaterReminder (Etapas 1 a 4)
+# Strings — WaterReminder (Etapas 1 a 4 + ajustes v0.5.0)
 
 Arquivos:
 - `resources/strings/strings.xml` — inglês (padrão e fallback para qualquer outro idioma do relógio)
 - `resources-por/strings/strings.xml` — português do Brasil
 - `resources-spa/strings/strings.xml` — espanhol neutro
 
-Os três arquivos têm exatamente as mesmas **73 chaves** (55 até a Etapa 2 + 18 das Etapas 3–4). Nenhuma foi removida ainda: as que vão sair estão marcadas com `[REMOVE]` nos XML e listadas na seção "Etapas 3 e 4" no fim deste arquivo, junto com a tabela das novas.
+Os três arquivos têm exatamente as mesmas **74 chaves** (estado da v0.5.0, já com as 8 dos ajustes pré-Etapa 5). Nenhuma foi removida ainda: as que vão sair estão marcadas com `[REMOVE]` nos XML e listadas na seção "Etapas 3 e 4" no fim deste arquivo, junto com a tabela das novas.
 
 ## Limites usados (pior caso 260×260)
 
@@ -249,3 +249,30 @@ Portanto: string usada pelo background **e** pelo glance leva só `scope="backgr
 5. **SetSmartGoalSub (EN/ES, 18)** — no limite do sub-rótulo. Alternativas: "After workouts" (14) / "Sube al entrenar" (16).
 6. **PostWorkoutTitle (ES, 20)** — no limite conservador do título do sistema. EN: o "Drink in workout?" da spec não é idiomático e "Drank during workout?" tem 21; escolhido "Log workout water?" (18), que combina com o botão "+500 ml". Alternativa ES: "¿Tomaste agua?" (14).
 7. **SetBottle (PT, 13)** — dentro dos 14, mas "Minha garrafa" tem "M" e "g" largos. Alternativa: "Garrafa" (7).
+
+---
+
+## Ajustes pré-Etapa 5 (v0.5.0) — strings novas
+
+Fonte: CLAUDE.md, "Ajustes pré-Etapa 5". Nenhuma tem `scope` (só o app usa; glance e background não leem estes textos). Nenhuma tem placeholder.
+
+| id | EN | PT | ES | nº car. (EN/PT/ES) | limite | onde aparece |
+|---|---|---|---|---|---|---|
+| SetUnits | Units | Unidades | Unidades | 5 / 8 / 8 | 14 | Item de Ajustes (sub-rótulo = opção ativa: UnitsAuto/UnitsMetric/UnitsImperial) |
+| UnitsTitle | Units | Unidades | Unidades | 5 / 8 / 8 | 12 | Título do Menu2 Unidades (topo) |
+| UnitsAuto | Automatic | Automático | Automático | 9 / 10 / 10 | 14 | Item (padrão; segue o relógio) |
+| UnitsMetric | Metric | Métrico | Métrico | 6 / 7 / 7 | 14 | Item |
+| UnitsMetricSub | ml, kg | ml, kg | ml, kg | 6 | 18 | Sub-rótulo de UnitsMetric |
+| UnitsImperial | Imperial | Imperial | Imperial | 8 / 8 / 8 | 14 | Item |
+| UnitsImperialSub | oz, lb | oz, lb | oz, lb | 6 | 18 | Sub-rótulo de UnitsImperial |
+| AchWeekTitle | Last 7 days | 7 dias | 7 días | 11 / 6 / 6 | 12 | Conquistas, página 2 (gráfico), título no topo `!` EN |
+
+### Escolhas
+- **Automático** é o termo que o Garmin usa nas próprias configurações (ex.: brilho, backlight, "Auto"). "Do relógio" (10) foi descartado: no Menu2 sem contexto pode soar como origem dos dados, não como "seguir o ajuste do sistema". Sugestão ao programador: o sub-rótulo de UnitsAuto pode mostrar o resultado atual (`UnitsMetricSub`/`UnitsImperialSub`), reaproveitando as chaves sem custo extra.
+- **Imperial** em vez de "Statute": o Garmin EN (EUA) usa "Statute" nas unidades de distância, mas o termo é pouco conhecido fora dos EUA e quase só aplica a milhas; "Imperial" é entendido em EN/PT/ES e o sub-rótulo "oz, lb" desfaz qualquer dúvida. Mesmo texto nos 3 idiomas.
+- **Métrico / Imperial** no masculino (PT/ES) concordam com "sistema", forma usada pelo Garmin PT-BR/ES.
+- **AchWeekTitle**: o gráfico mostra os 7 dias terminando hoje (não a semana do calendário), então "This week"/"Semana" seria impreciso. PT "Últimos 7 dias" e ES "Últimos 7 días" têm 14 (> 12); ficou "7 dias"/"7 días", forma usada nos resumos do Garmin. EN "Last 7 days" (11) cabe.
+
+### Casos críticos
+1. **AchWeekTitle (EN, 11)** — perto do limite de 12 no topo. Fallback: "7 days" (6), igual a PT/ES.
+2. **UnitsAuto (PT/ES, 10)** — folga boa nos 14. Se o item tiver sub-rótulo, continua cabendo.

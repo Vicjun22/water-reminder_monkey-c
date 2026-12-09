@@ -43,6 +43,8 @@
     <string id="WeekdayLetters">SMTWTFS</string>
     <string id="UnitDayOne">day</string>
     <string id="UnitDayMany">days</string>
+    <!-- Page 2 title: the chart shows the 7 days ending today, not the calendar week -->
+    <string id="AchWeekTitle">Last 7 days</string>
 
     <!-- Goal by weight -->
     <string id="WeightTitle">Weight</string>
@@ -58,6 +60,13 @@
     <string id="NotifStateOff">Off</string>
     <string id="SetBottle">My bottle</string>
     <string id="BottleTitle">Bottle</string>
+    <string id="SetUnits">Units</string>
+    <string id="UnitsTitle">Units</string>
+    <string id="UnitsAuto">Automatic</string>
+    <string id="UnitsMetric">Metric</string>
+    <string id="UnitsMetricSub">ml, kg</string>
+    <string id="UnitsImperial">Imperial</string>
+    <string id="UnitsImperialSub">oz, lb</string>
     <string id="SetSmartGoal">Smart goal</string>
     <string id="SetSmartGoalSub">Adds after workout</string>
     <string id="SetVibration">Vibration</string>

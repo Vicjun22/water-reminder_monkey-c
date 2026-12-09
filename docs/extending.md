@@ -12,8 +12,13 @@ Nenhum código depende de ID de aparelho, resolução ou idioma. Layout em % de 
    <id>.excludeAnnotations = no_sounds
    ```
    Isso troca `Caps.SOUNDS` para `true` naquele build (`source/Caps.mc`). Habilitar só em aparelhos com alto-falante/buzzer que toque `Attention.playTone` de verdade (hoje: fr255, fr255m, fr265; nunca os vívoactive).
+4b. **Lado do indicador de página** (Conquistas, 2 páginas; `Caps.DOTS_LEFT`): por padrão o aparelho novo tem os pontos à **direita** (seguro para relógios com botões à direita, como os vívoactive). Se as teclas que trocam de página (UP/DOWN) ficam à esquerda, como nos Forerunner, acrescentar `dots_right` no `excludeAnnotations` do aparelho em `monkey.jungle`, junto com o que já houver:
+   ```
+   <id>.excludeAnnotations = no_sounds;dots_right
+   ```
+   (sem sons: `<id>.excludeAnnotations = sounds;dots_right`). Hoje à esquerda: fr255, fr255m, fr265.
 5. Compilar com `-l 3 -w` (zero avisos) e testar no simulador: tela principal, menus, pickers, animações, toque (se houver), todos os caminhos por botão, o **glance** (área do glance vem de `dc.getWidth()/getHeight()`, nada a configurar) e a notificação do lembrete com o botão "+garrafa".
-   - Unidades: nada a fazer. O app segue `DeviceSettings.weightUnits` (`UNIT_STATUTE` → oz/lb); testar trocando a unidade no simulador.
+   - Unidades: nada a fazer. Ajustes → Unidades (Automático / Métrico / Imperial, chave `K_UNITS` = 30); Automático segue `DeviceSettings.weightUnits`. Uma função decide para app, glance e background: `Reminder.imperial()`. Testar as 3 opções e a unidade do relógio no simulador.
 6. Se o aparelho não tiver UP/DOWN ou MENU, nada muda no código: toda ação já tem caminho por toque/swipe e pelos botões disponíveis (ver specs em `docs/screens/`).
 
 ## Novo idioma

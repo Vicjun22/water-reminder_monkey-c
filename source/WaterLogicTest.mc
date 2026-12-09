@@ -722,4 +722,48 @@ module WaterLogicTest {
         Application.Storage.clearValues();
         return true;
     }
+
+    // 0.5.0: the units choice only changes the display; stored values never change.
+    (:test)
+    function testUnitsChoice(logger as Test.Logger) as Boolean {
+        Application.Storage.clearValues();
+        Application.Storage.setValue(Store.K_GOAL, 2500);
+        Application.Storage.setValue(Store.K_BOTTLE, 500);
+        Application.Storage.setValue(Store.K_WEIGHT, 700);
+        Store.load();
+        Units.init();
+        Test.assertEqual(Store.units, Reminder.UNITS_AUTO);          // absent = automatic
+        Test.assertEqual(Reminder.imperial(), Reminder.deviceImperial());
+        Store.setUnits(Reminder.UNITS_IMPERIAL);
+        Test.assert(Reminder.imperial());
+        Test.assert(Units.imp);
+        Test.assertEqual(Units.vol(500), "17 " + Units.volUnit());
+        Store.setUnits(Reminder.UNITS_METRIC);
+        Test.assert(!Reminder.imperial());
+        Test.assert(!Units.imp);
+        Test.assertEqual(Units.vol(500), "500 " + Units.volUnit());
+        Store.setUnits(7);                                           // invalid: ignored
+        Test.assertEqual(Store.units, Reminder.UNITS_METRIC);
+        Store.load();
+        Test.assertEqual(Store.goal, 2500);                          // nothing converted
+        Test.assertEqual(Store.bottle, 500);
+        Test.assertEqual(Store.weight, 700);
+        Test.assertEqual(Store.units, Reminder.UNITS_METRIC);
+        Application.Storage.setValue(Reminder.K_UNITS, "x");         // invalid stored -> automatic
+        Test.assertEqual(Reminder.imperial(), Reminder.deviceImperial());
+        Test.assert(Reminder.imperialFor(Reminder.UNITS_IMPERIAL));
+        Test.assert(!Reminder.imperialFor(Reminder.UNITS_METRIC));
+        Store.setUnits(Reminder.UNITS_AUTO);
+        Units.init();
+        Application.Storage.clearValues();
+        return true;
+    }
+
+    // Build capability: page dots side (left only where monkey.jungle says so).
+    (:test)
+    function testCapsDots(logger as Test.Logger) as Boolean {
+        logger.debug("Caps.DOTS_LEFT = " + Caps.DOTS_LEFT.toString());
+        Test.assertEqual(Caps.DOTS_LEFT, Caps.SOUNDS);   // both true only on the Forerunner builds
+        return true;
+    }
 }

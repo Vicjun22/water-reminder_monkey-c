@@ -25,6 +25,11 @@ module Reminder {
     const K_BOTTLE = 23;            // v3: favorite bottle, ml
     const K_SMART = 26;             // v4: Boolean, smart goal on (default off)
     const K_SMART_EXTRA = 27;       // v4: ml added to today's goal by workouts (day = K_DAY)
+    const K_UNITS = 30;             // 0.5.0: UNITS_*; absent / invalid = automatic (no migration)
+
+    const UNITS_AUTO = 0;           // follow the watch (weightUnits)
+    const UNITS_METRIC = 1;
+    const UNITS_IMPERIAL = 2;
 
     const MODE_STD = 0;
     const MODE_CUSTOM = 1;
@@ -148,8 +153,24 @@ module Reminder {
 
     // ---- Units (spec 11): stored values are always ml; display follows the watch ----
 
-    // Watch set to statute units -> oz / lb.
+    // Effective unit, the single decision point for app, glance and background (spec 11):
+    // the user's choice in Settings, or the watch's weightUnits when automatic.
     function imperial() as Boolean {
+        return imperialFor(readNum(K_UNITS, UNITS_AUTO, UNITS_IMPERIAL, UNITS_AUTO));
+    }
+
+    function imperialFor(choice as Number) as Boolean {
+        if (choice == UNITS_METRIC) {
+            return false;
+        }
+        if (choice == UNITS_IMPERIAL) {
+            return true;
+        }
+        return deviceImperial();
+    }
+
+    // What "automatic" would use: watch set to statute units -> oz / lb.
+    function deviceImperial() as Boolean {
         return System.getDeviceSettings().weightUnits == System.UNIT_STATUTE;
     }
 

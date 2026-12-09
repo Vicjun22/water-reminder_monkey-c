@@ -1,7 +1,10 @@
 project.manifest = manifest.xml
 
-# App sounds (Caps.SOUNDS): off by default for every device; on only where listed.
-base.excludeAnnotations = sounds
-fr255.excludeAnnotations = no_sounds
-fr255m.excludeAnnotations = no_sounds
-fr265.excludeAnnotations = no_sounds
+# Build capabilities (source/Caps.mc). Safe default for every device: no app sounds,
+# page dots on the right. Each device listed here turns a feature on.
+#   no_sounds  excluded -> Caps.SOUNDS = true       (has a speaker / buzzer)
+#   dots_right excluded -> Caps.DOTS_LEFT = true (page buttons UP/DOWN on the left)
+base.excludeAnnotations = sounds;dots_left
+fr255.excludeAnnotations = no_sounds;dots_right
+fr255m.excludeAnnotations = no_sounds;dots_right
+fr265.excludeAnnotations = no_sounds;dots_right

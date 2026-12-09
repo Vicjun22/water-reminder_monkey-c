@@ -18,8 +18,8 @@ class WaterGlanceView extends WatchUi.GlanceView {
 
     // Cached: strings and unit once; title / its font measured once; value text only
     // rebuilt when total or goal change (onUpdate runs often with liveUpdates).
-    private var _imp as Boolean;
-    private var _unit as String;
+    private var _imp as Boolean = false;
+    private var _unit as String = "";
     private var _sep as String = "";
     private var _title as String;
     private var _titleFont as Graphics.FontDefinition? = null;
@@ -30,9 +30,14 @@ class WaterGlanceView extends WatchUi.GlanceView {
 
     function initialize() {
         GlanceView.initialize();
-        _imp = Reminder.imperial();
         _title = Application.loadResource(Rez.Strings.AppName) as String;
-        if (_imp) {
+        loadUnit(Reminder.imperial());
+    }
+
+    // Unit strings for the effective unit (user choice or watch, spec 11).
+    private function loadUnit(imp as Boolean) as Void {
+        _imp = imp;
+        if (imp) {
             _unit = Reminder.volUnit(true);
         } else {
             _unit = Application.loadResource(Rez.Strings.UnitL) as String;
@@ -64,6 +69,12 @@ class WaterGlanceView extends WatchUi.GlanceView {
         dc.setColor(TEXT_2, Graphics.COLOR_TRANSPARENT);
         dc.drawText(0, h * 20 / 100, titleFont, _title, vc);
 
+        // The unit is part of the cache key: a change in Settings shows on the next draw.
+        var imp = Reminder.imperial();
+        if (imp != _imp) {
+            loadUnit(imp);
+            _lastTotal = -1;
+        }
         if (total != _lastTotal || goal != _lastGoal) {
             _lastTotal = total;
             _lastGoal = goal;
