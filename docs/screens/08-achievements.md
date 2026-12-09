@@ -5,7 +5,7 @@ Mostrar a sequência atual e a melhor sequência em tamanho grande (página 1) e
 
 ## Decisões (v0.5.0)
 - **Uma View só** (`AchievementsView`) com estado `_page` (1 ou 2). Trocar de página = mudar `_page` + `requestUpdate()`. Sem `switchToView`, sem animação, sem timer (memória e bateria). Entra sempre na página 1.
-- **Sem volta circular** nas teclas e no swipe, como as páginas de widget nativas: UP na página 1 e DOWN na página 2 não fazem nada (consumidos, sem redesenho, sem vibração).
+- **Scroll infinito** (pedido do usuário, v0.5.0): DOWN / swipe para cima na última página volta à primeira; UP / swipe para baixo na primeira vai à última. Implementado de forma genérica (`PAGES`), vale para qualquer número de páginas.
 - **START / botão de cima e toque alternam as páginas** (1 → 2, 2 → 1). Motivo: no vívoactive não há UP/DOWN e o botão de baixo é BACK; sem isso não haveria caminho por botão para a página 2. Com 2 páginas, "alternar" é o mesmo que "ir para a outra".
 - BACK sai das Conquistas de qualquer página (volta para Opções), nunca volta para a página 1.
 

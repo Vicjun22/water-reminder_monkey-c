@@ -7,7 +7,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ### Adicionado
 - Ajustes → **Unidades**: Automático (segue o relógio, padrão), Métrico (ml, kg) ou Imperial (oz, lb). Vale para o app, o glance e o lembrete. Trocar a unidade só muda a exibição: nenhum valor salvo é convertido.
-- Conquistas em duas páginas: sequências (número maior) e gráfico dos últimos 7 dias, com indicador de página. DOWN / deslizar para cima vai para a página 2; UP / deslizar para baixo volta; START ou toque alternam; BACK sai de qualquer página.
+- Conquistas em duas páginas, com scroll infinito: sequências (número maior) e gráfico dos últimos 7 dias, com indicador de página. DOWN / deslizar para cima vai para a página 2; UP / deslizar para baixo volta; START ou toque alternam; BACK sai de qualquer página.
 
 ### Alterado
 - O lado do indicador de página segue os botões de cada aparelho (esquerda nos Forerunner, direita nos vívoactive), definido por configuração de compilação.

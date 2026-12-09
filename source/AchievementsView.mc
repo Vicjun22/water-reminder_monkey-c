@@ -52,16 +52,27 @@ class AchievementsView extends WatchUi.View {
         _dow = (Gregorian.info(Time.now(), Time.FORMAT_SHORT).day_of_week as Number) - 1;
     }
 
-    // Page change: no wrap; redraw only if it changed.
+    static const PAGES = 2;
+
+    // Page change; redraw only if it changed.
     function setPage(p as Number) as Void {
-        if (p != _page && (p == 1 || p == 2)) {
+        if (p != _page && p >= 1 && p <= PAGES) {
             _page = p;
             WatchUi.requestUpdate();
         }
     }
 
+    // Infinite scroll (user request): the last page wraps to the first and back.
+    function nextPage() as Void {
+        setPage(_page % PAGES + 1);
+    }
+
+    function prevPage() as Void {
+        setPage((_page + PAGES - 2) % PAGES + 1);
+    }
+
     function togglePage() as Void {
-        setPage(_page == 1 ? 2 : 1);
+        nextPage();
     }
 
     function onUpdate(dc as Graphics.Dc) as Void {
@@ -191,12 +202,12 @@ class AchievementsDelegate extends WatchUi.BehaviorDelegate {
     }
 
     function onNextPage() as Boolean {
-        _view.setPage(2);
+        _view.nextPage();
         return true;
     }
 
     function onPreviousPage() as Boolean {
-        _view.setPage(1);
+        _view.prevPage();
         return true;
     }
 
