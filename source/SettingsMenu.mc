@@ -17,7 +17,7 @@ enum SettingId {
 class SettingsMenu extends WatchUi.Menu2 {
 
     // App version (not translatable; the manifest has no version field).
-    static const VERSION = "0.6.0";
+    static const VERSION = "1.0.0";
 
     static function open() as Void {
         WatchUi.pushView(new SettingsMenu(), new SettingsDelegate(), WatchUi.SLIDE_LEFT);

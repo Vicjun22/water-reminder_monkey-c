@@ -206,6 +206,7 @@ Correções pós-verificação (2026-12-09; relatórios docs/audits/*-v0.6.0.md,
 - **Análise de mercado**: novo agente `market-analyst` (`.claude/agents/market-analyst.md`); relatórios em `docs/market/`. Primeiro relatório: `docs/market/2026-12-09-hidratacao.md` — concorrentes nos 5 aparelhos: Hydration Tracking (Garmin, nota 2,7), DrinkUp (5,0 em 7 avaliações, o mais parecido), Water Tracker PRO (pago). Diferenciais nossos: único sem permissão de comunicação, silêncio no treino/meta/logo após beber, pós-treino, botões + toque, PT/ES. Recomendações: lembrete por ritmo (só quando atrasado), respeitar "Não perturbe"/sono, loja focada em privacidade, marcador de ritmo no anel/glance, complicação; manter grátis na 1.0.0.
 
 ### Etapa 5 — Publicação (aprovada)
+- **2026-12-09**: v1.0.0 (mesmo código da 0.6.0, `VERSION` 1.0.0) enviada pelo usuário à Connect IQ Store como **app público** (decisão do usuário: o beta da Garmin exige outro app ID para virar público). Pacote `dist/WaterReminder-1.0.0.iq` (fora do git). Textos em `docs/store/listing.md`, guia em `docs/store/README.md`, `PRIVACY.md`. Teste no relógio real passa a ser feito após a publicação; correções viram 1.0.x.
 - Revisão do `beta-user` de todas as telas e fluxos.
 - Página da loja nos 3 idiomas (descrição, novidades, aviso de privacidade: nenhum dado sai do relógio) e roteiro de capturas de tela por aparelho.
 - Teste em relógio real e beta fechado na loja Connect IQ (feito pelo usuário; a equipe prepara o roteiro).
