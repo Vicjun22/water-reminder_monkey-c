@@ -3,7 +3,8 @@ import Toybox.Time;
 import Toybox.UserProfile;
 
 // Reads the watch's activity history (UserProfile permission): only start time and
-// duration of activities, nothing else, never UserProfile.getProfile().
+// duration of activities, nothing else. Workouts never calls getProfile(); only
+// ReminderService.quiet() reads getProfile(), and only sleepTime / wakeTime (CLAUDE.md).
 // Used by the app (smart goal) and by the background (post-workout question).
 // Never builds a list of the whole history: at most MAX_ITEMS entries are visited
 // and only what is needed is kept (audit B4 / performance P2-1).

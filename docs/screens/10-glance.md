@@ -71,3 +71,55 @@ Do sistema: UP/DOWN ou swipe percorrem o carrossel; START / toque no glance abre
 v0.5.0: nenhuma string nova no glance. As strings do menu Unidades (06) não entram no escopo glance.
 
 Se o título ficar em caixa alta no padrão nativo, usar `toUpper()` no código, não outra string.
+
+---
+
+## v0.6.0 — Glance mais vivo e marcador de ritmo (vale sobre o resto deste arquivo)
+
+### Estados da linha de baixo (y = 85%)
+
+| Estado | Desenho |
+|---|---|
+| total > 0, meta não batida | barra normal (trilho TRACK + progresso WATER) **+ marcador de ritmo** (abaixo) |
+| total ≥ meta | barra inteira SUCCESS, sem marcador (sem mudança) |
+| **total = 0 e há próximo lembrete** | traço WATER mínimo + `GlanceNext` ("Próximo: 14:00"); **sem trilho cinza, sem marcador** |
+| **total = 0 e não há próximo lembrete** (lembretes desligados) | trilho TRACK + traço WATER mínimo no início + marcador de ritmo (se dentro da janela). Sem texto |
+
+```
+total = 0, com próximo lembrete            total = 0, lembretes desligados
++------------------------------------+     +------------------------------------+
+| Water Reminder                     |     | Water Reminder                     |
+| 0,0 / 2,5 L                        |     | 0,0 / 2,5 L                        |
+| ▬  Próximo: 14:00                  |     | ▬░░░░░░░░░|░░░░░░░░░░░░░░░░░░░░░░ |
++------------------------------------+     +------------------------------------+
+```
+
+- **Traço mínimo**: retângulo arredondado WATER em x = 0, largura 8% da largura do glance (mín. 2 × altura da barra), altura = altura da barra, centro y = 85%. Diz "o dia começou, ainda vazio" sem o cinza "morto".
+- **Texto**: x = largura do traço + 4%, centro y = 85%, à esquerda; XTINY; TEXT_2. Largura disponível = 88% do glance (fr255: 155 px). Se não couber, desenhar só a hora (sem o rótulo); nunca truncar.
+- **Hora**: formato do relógio (`is24Hour`): 24 h "14:00"; 12 h "2:00 PM" (`TimeAm`/`TimePm`, mesmo formato da 09). Depois do fim da janela, mostra o início de amanhã (só a hora; o contexto basta).
+- **Próximo lembrete**: regra do parecer (`1º registro + k·I ≥ max(agora, último lembrete + I, último registro + I, início)`), em `Reminder` `(:glance)`. Com "Por ritmo" ligado (09) o horário mostrado é o próximo disparo possível, não a garantia de lembrete (com total 0 dentro da janela, o usuário está sempre atrasado, então coincidem).
+- **Quando não há próximo**: só com lembretes desligados (meta batida não ocorre com total 0). Mostrar a barra vazia com o traço mínimo, sem texto: nada de mensagem negativa ("Lembretes desligados") no carrossel; o usuário desligou de propósito.
+- Cache: o texto só é refeito quando muda o minuto do próximo lembrete ou a unidade/idioma de hora; o cálculo é aritmético e roda no `onUpdate` só quando total = 0.
+- Validar em fr255: XTINY (~20 px) centrado em 85% de 93 px vai de ~69 a ~89 px; o valor (MEDIUM, centro 52%) termina em ~65 px. Se encostar, valor sobe para 48%.
+
+### Marcador de ritmo na barra
+- Posição: x = `largura × fração` (fração da janela de lembretes, igual à 01), limitada a [pen/2, largura − pen/2].
+- Forma: retângulo vertical, largura max(2, 1% da largura) (fr255: 2 px; demais: 3 px), altura = altura da barra + 2 × max(2, 25% da altura da barra), centrado em y = 85%. Ultrapassa a barra em cima e embaixo para ser lido sobre WATER e sobre TRACK.
+- Cor: TEXT. MIP: cor sólida, sem alpha. AMOLED: poucos pixels.
+- Desenhado depois da barra. **Não desenhar** fora da janela, com meta batida ou no estado "total = 0 com próximo lembrete".
+- Sem timer: o sistema chama `onUpdate` (`liveUpdates`); a posição é recalculada a cada chamada (aritmética simples).
+
+### Strings v0.6.0 (pior caso: área do fr255, 176 px)
+
+| ID | Status | Posição | Limite | Escopo | Sugestão EN / PT / ES |
+|---|---|---|---|---|---|
+| `GlanceNext` | **nova** | y=85%, XTINY, após o traço; `$1$` = hora ("14:00" / "10:30 PM") | ≤ 17 com "10:30 PM" (rótulo ≤ 9 com ": ") | **glance** | "Next: $1$" / "Próximo: $1$" / "Próximo: $1$" |
+| `TimeAm` / `TimePm` | alteradas (escopo) | hora em 12 h | ≤ 2 | passam a ter `scope="glance"` | "AM" / "PM" |
+
+## Correções v0.6.0 (decisões do comandante; valem sobre as seções acima)
+- **Linha de estado** sempre que a meta não está batida e os lembretes estão ligados (não só com total 0): ritmo ligado, dentro da janela e não atrasado → `GlancePace` ("No ritmo"); senão → `GlanceNext` ("Próximo: 14:00"). Lembretes desligados ou meta batida: sem linha de estado.
+- **Layout da linha de baixo (85%)**: com total 0 → traço mínimo + texto depois dele (como antes). Com total > 0 → barra encurtada para `largura − texto − 4%` e o texto à direita dela, em XTINY TEXT_2. Se o texto passar de 55% da largura, mostra só a hora. Sem linha de estado, a barra ocupa a largura toda.
+- **Marcador de ritmo** sempre que houver barra (posição relativa à largura da barra), dentro da janela.
+- **Próximo lembrete**: com "Por ritmo" ligado, pula o horário de início (às 8:00 ninguém está atrasado). Depois do fim da janela, mostra o primeiro disparo de amanhã.
+- **Instantâneo por minuto**: o Storage é lido uma vez por minuto do relógio; uma mudança aparece em até 1 min.
+- **Título**: encurtado pela corda útil (0,96r) da tela redonda na altura do título, supondo a faixa do glance centrada na vertical e com a borda direita no máximo na borda da tela (bug B2 do vívoactive 6).

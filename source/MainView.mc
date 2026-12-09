@@ -1,5 +1,6 @@
 import Toybox.Graphics;
 import Toybox.Lang;
+import Toybox.Math;
 import Toybox.System;
 import Toybox.Timer;
 import Toybox.WatchUi;
@@ -40,7 +41,6 @@ class MainView extends WatchUi.View {
     // Animation state (0 = none).
     private var _anim as Number = 0;
     private var _queue as Number = 0;
-    private var _pair as Boolean = false;     // goal + record in sequence
     private var _frame as Number = 0;
     private var _from as Number = 0;          // total before the addition (ring start)
     private var _afterAnim as Number = 0;     // ml for the undo notice after the animation
@@ -55,6 +55,7 @@ class MainView extends WatchUi.View {
 
     private var _track as Number = Ui.TRACK;
     private var _full as Number = Ui.SUCCESS;   // full ring outside the animation
+    private var _amoled as Boolean = false;
 
     // Texts that depend on the data, rebuilt only when the data changes.
     private var _days as String = "";
@@ -63,8 +64,6 @@ class MainView extends WatchUi.View {
     private var _tipText as String = "";
 
     private var _sStreakLabel as String;
-    private var _sDaysOne as String;
-    private var _sDaysMany as String;
     private var _sOfGoal as String;
     private var _sMore as String;
     private var _sUndo as String;
@@ -75,8 +74,6 @@ class MainView extends WatchUi.View {
         View.initialize();
         _timer = new Timer.Timer();
         _sStreakLabel = WatchUi.loadResource(Rez.Strings.StreakLabel) as String;
-        _sDaysOne = WatchUi.loadResource(Rez.Strings.StreakDaysOne) as String;
-        _sDaysMany = WatchUi.loadResource(Rez.Strings.StreakDaysMany) as String;
         _sOfGoal = WatchUi.loadResource(Rez.Strings.MainOfGoal) as String;
         _sMore = WatchUi.loadResource(Rez.Strings.HintMore) as String;
         // Touch screens say "Tap to undo"; button-only watches "BACK to undo" (by capability).
@@ -85,8 +82,8 @@ class MainView extends WatchUi.View {
         _sUndoMenu = WatchUi.loadResource(Rez.Strings.UndoHintMenu) as String;
         _sHold = WatchUi.loadResource(Rez.Strings.HintHold) as String;
         // Darker track only where the screen needs burn-in protection (AMOLED), by capability.
-        var ds = System.getDeviceSettings();
-        if ((ds has :requiresBurnInProtection) && ds.requiresBurnInProtection) {
+        _amoled = Ui.amoled();
+        if (_amoled) {
             _track = Ui.TRACK_AMOLED;
             _full = Ui.SUCCESS_RING_AMOLED;
         }
@@ -95,7 +92,7 @@ class MainView extends WatchUi.View {
     // Rebuilds the data-dependent texts (on show, after an addition, after an animation).
     private function refreshTexts() as Void {
         var n = Store.currentStreak();
-        _days = (n == 1) ? _sDaysOne : Lang.format(_sDaysMany, [n]);
+        _days = Units.days(n);
         _goalText = "/ " + Units.vol(Store.dayGoal());
         _pctText = WaterLogic.percent(Store.total, Store.dayGoal()).toString() + "% " + _sOfGoal;
         _tipText = Lang.format(_sHold, [Units.vol(Store.bottle)]);
@@ -198,7 +195,7 @@ class MainView extends WatchUi.View {
         }
     }
 
-    // "+N ml" for 2 s; BACK or a tap on the lower band undoes it.
+    // "+N ml" for NOTICE_MS (4 s); BACK or a tap on the lower band undoes it.
     private function showAdded(ml as Number) as Void {
         showNotice("+" + Units.vol(ml), Ui.SUCCESS, NOTICE_MS, true);
     }
@@ -334,7 +331,6 @@ class MainView extends WatchUi.View {
         _notice = null;
         _undoable = false;
         _queue = flags;
-        _pair = (flags == (WaterLogic.ANIM_GOAL | WaterLogic.ANIM_BEST));
         _from = before;
         _afterAnim = added;
         nextAnim();
@@ -363,10 +359,16 @@ class MainView extends WatchUi.View {
         if (_anim == WaterLogic.ANIM_GOAL) {
             _line1 = WatchUi.loadResource(Rez.Strings.GoalReached) as String;
             _line2 = Lang.format(WatchUi.loadResource(Rez.Strings.AnimGoalToday) as String, [Units.vol(Store.total)]);
-        } else {
+        } else if (_anim == WaterLogic.ANIM_BEST) {
             var n = Store.best;
             _line1 = WatchUi.loadResource(Rez.Strings.AnimBestTitle) as String;
-            _line2 = (n == 1) ? _sDaysOne : Lang.format(_sDaysMany, [n]);
+            _line2 = Units.days(n);
+        } else {
+            // Milestone (spec 07 C): "30 days" or the 100 L volume label.
+            _line1 = WatchUi.loadResource(Rez.Strings.AnimMedalTitle) as String;
+            _line2 = (_anim == WaterLogic.ANIM_MEDAL_SEQ)
+                ? Units.days(Store.lastMedalDays)
+                : Units.summary(WaterLogic.MEDAL_VOL_ML);
         }
         _frame = 1;
         Feedback.animCue(_anim);    // one cue at the start of each animation
@@ -382,8 +384,9 @@ class MainView extends WatchUi.View {
             // Still phase: one single timer, one redraw.
             _frame = FRAME_STILL;
             _timer.stop();
+            // The last one rests 2 s; before another one, goal 1 s, the others 1.5 s.
             var pause = 2000;
-            if (_pair) {
+            if (_queue != 0) {
                 pause = (_anim == WaterLogic.ANIM_GOAL) ? 1000 : 1500;
             }
             _timer.start(method(:onTimer), pause, false);
@@ -447,6 +450,9 @@ class MainView extends WatchUi.View {
         var reached = total >= goal;
 
         drawRing(dc, cx, h / 2, r, reached ? 360 : ringDeg(total, goal), reached);
+        if (!reached) {
+            drawPace(dc, w, h / 2, r, goal);
+        }
 
         // Streak
         Ui.drawFit(dc, cx, Ui.pct(h, 0.19), _sStreakLabel, Graphics.FONT_XTINY, Ui.pct(w, 0.55), Ui.TEXT_2);
@@ -524,21 +530,50 @@ class MainView extends WatchUi.View {
         dc.setPenWidth(1);
     }
 
+    // Pace marker (spec 01, 0.6.0): short radial line where the ring would be on pace now.
+    // Only inside the reminder window and away from 12 o'clock (first / last 3% of the
+    // turn, where it would sit on the start of the arc). No timer: computed per redraw.
+    private function drawPace(dc as Graphics.Dc, w as Number, cy as Number, r as Number, goal as Number) as Void {
+        var ct = System.getClockTime();
+        var p = Reminder.paceAt(goal, ct.hour * 60 + ct.min, [Store.effStart(), Store.effEnd(), Store.intervalMin()]);
+        if (p < 0 || p * 100 < goal * 3 || p * 100 > goal * 97) {
+            return;
+        }
+        var a = Math.toRadians(90.0 - 360.0 * p / goal);
+        var c = Math.cos(a);
+        var sn = Math.sin(a);
+        var pen = Ui.pct(w, 0.01);
+        var minPen = _amoled ? 2 : 3;       // MIP: solid and thick enough to read
+        dc.setPenWidth(pen < minPen ? minPen : pen);
+        dc.setColor(Ui.TEXT, Graphics.COLOR_TRANSPARENT);
+        var cx = w / 2;
+        dc.drawLine(cx + (r * 0.90 * c).toNumber(), cy - (r * 0.90 * sn).toNumber(),
+            cx + (r * 0.99 * c).toNumber(), cy - (r * 0.99 * sn).toNumber());
+        dc.setPenWidth(1);
+    }
+
     private function drawAnim(dc as Graphics.Dc, w as Number, h as Number, cx as Number, r as Number) as Void {
         var f = _frame;
+        var goal = Store.dayGoal();
         if (_anim == WaterLogic.ANIM_GOAL && f < FRAMES) {
-            var d0 = ringDeg(_from, Store.dayGoal());
+            var d0 = ringDeg(_from, goal);
             drawRing(dc, cx, h / 2, r, d0 + (360 - d0) * f / FRAMES, false);
-        } else {
+        } else if (_anim == WaterLogic.ANIM_GOAL || Store.total >= goal) {
             drawRing(dc, cx, h / 2, r, 360, true);
+        } else {
+            drawRing(dc, cx, h / 2, r, ringDeg(Store.total, goal), false);  // 100 L without the goal
         }
+        var col = Ui.STREAK;
         if (_anim == WaterLogic.ANIM_GOAL) {
             drawDrop(dc, w, h, cx, f);
-            Ui.drawFit(dc, cx, Ui.pct(h, 0.66), _line1, Graphics.FONT_SMALL, Ui.pct(w, 0.78), Ui.SUCCESS);
-        } else {
+            col = Ui.SUCCESS;
+        } else if (_anim == WaterLogic.ANIM_BEST) {
             drawRecord(dc, w, h, cx, f);
-            Ui.drawFit(dc, cx, Ui.pct(h, 0.66), _line1, Graphics.FONT_SMALL, Ui.pct(w, 0.78), Ui.STREAK);
+        } else {
+            col = (_anim == WaterLogic.ANIM_MEDAL_SEQ) ? Ui.STREAK : Ui.WATER;
+            drawMedalAnim(dc, w, h, cx, f, col);
         }
+        Ui.drawFit(dc, cx, Ui.pct(h, 0.66), _line1, Graphics.FONT_SMALL, Ui.pct(w, 0.78), col);
         Ui.drawFit(dc, cx, Ui.pct(h, 0.77), _line2, Graphics.FONT_TINY, Ui.pct(w, 0.66), Ui.TEXT_2);
     }
 
@@ -576,17 +611,45 @@ class MainView extends WatchUi.View {
 
     // Flame growing (0.4 / 0.7 / 1.0) then rays A, B, A+B.
     private function drawRecord(dc as Graphics.Dc, w as Number, h as Number, cx as Number, f as Number) as Void {
-        var scale = (f == 1) ? 0.4 : ((f == 2) ? 0.7 : 1.0);
-        Ui.drawFlame(dc, cx, Ui.pct(h, 0.56), h * 0.32 * scale);
+        Ui.drawFlame(dc, cx, Ui.pct(h, 0.56), h * 0.32 * frameScale(f));
+        drawRays(dc, w, h, cx, f, Ui.STREAK);
+    }
+
+    private function frameScale(f as Number) as Float {
+        return (f == 1) ? 0.4 : ((f == 2) ? 0.7 : 1.0);
+    }
+
+    // Milestone (spec 07 C): medal at (50%, 40%), R = 16% of the screen, growing like
+    // the flame; the number appears on frame 3; then the same rays as the record.
+    private function drawMedalAnim(dc as Graphics.Dc, w as Number, h as Number, cx as Number,
+            f as Number, col as Number) as Void {
+        var R = (Ui.pct(w < h ? w : h, 0.16) * frameScale(f)).toNumber();
+        var text = null;
+        var font = Graphics.FONT_NUMBER_MILD;
+        if (_anim == WaterLogic.ANIM_MEDAL_SEQ && f >= 3) {
+            text = Store.lastMedalDays.toString();
+            font = Ui.medalNumberFont(dc, text, Ui.large(w) ? Graphics.FONT_NUMBER_MEDIUM : Graphics.FONT_NUMBER_MILD,
+                (R * 1.4).toNumber());
+        }
+        Ui.drawMedal(dc, cx, Ui.pct(h, 0.40), R, col, text, font, true, _anim == WaterLogic.ANIM_MEDAL_VOL);
+        drawRays(dc, w, h, cx, f, col);
+    }
+
+    // Rays around (50%, 40%): frame 4 set A, frame 5 set B, still phase both. No ray may
+    // reach line 1 (tester B1): each ray ends at least 2% of the height above the top of
+    // the line-1 text; one that would get too short (the bottom one on 260 px) is not drawn.
+    private function drawRays(dc as Graphics.Dc, w as Number, h as Number, cx as Number, f as Number,
+            col as Number) as Void {
         if (f < 4) {
             return;
         }
         var cy = Ui.pct(h, 0.40);
         var r0 = w * 0.22;
         var r1 = w * 0.27;
+        var maxDown = Ui.pct(h, 0.66) - dc.getFontHeight(Graphics.FONT_SMALL) / 2 - Ui.pct(h, 0.02) - cy;
         var pen = Ui.pct(w, 0.015);
         dc.setPenWidth(pen < 2 ? 2 : pen);
-        dc.setColor(Ui.STREAK, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(col, Graphics.COLOR_TRANSPARENT);
         // f 4: set A (0, 90, 180, 270); f 5: set B (45, ...); still: both.
         var first = (f == 5) ? 1 : 0;
         var stepK = (f == FRAME_STILL) ? 1 : 2;
@@ -594,8 +657,15 @@ class MainView extends WatchUi.View {
             var dir = RAYS[k] as Array<Float>;
             var c = dir[0];
             var s = dir[1];
+            var end = r1;
+            if (s < 0 && -s * end > maxDown) {
+                end = maxDown / -s;
+            }
+            if (end - r0 < w * 0.02) {
+                continue;
+            }
             dc.drawLine(cx + (r0 * c).toNumber(), cy - (r0 * s).toNumber(),
-                cx + (r1 * c).toNumber(), cy - (r1 * s).toNumber());
+                cx + (end * c).toNumber(), cy - (end * s).toNumber());
         }
         dc.setPenWidth(1);
     }

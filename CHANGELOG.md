@@ -3,6 +3,28 @@
 Todas as mudanças relevantes do **Water Reminder** são registradas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.6.0] - 2026-12-09
+
+### Adicionado
+- Conquistas em cinco páginas, com scroll infinito: sequências (com aviso de "falta pouco para o recorde"), últimos 7 dias (barras, linha tracejada da meta, valor de hoje e valor do dia ao selecionar uma barra), últimos 30 dias (calendário de pontos), medalhas e estatísticas.
+- Medalhas: 7, 30, 100 e 365 dias de sequência e 100 L bebidos. Ao ganhar uma medalha, animação com vibração (e som nos Forerunner). Medalhas de sequência já conquistadas acendem na atualização, sem animação.
+- Estatísticas: média dos últimos 7 dias, total bebido (contado a partir desta versão), dias com meta batida nos últimos 30 dias e melhor dia.
+- Notificação noturna: com os lembretes ligados, perto do fim do horário dos lembretes (padrão 21h às 22h), no máximo uma por dia e só se a meta ainda não foi batida. Avisa quanto falta para a meta ou para um novo recorde de sequência. Depois dela, nenhum outro lembrete no dia.
+- Lembretes → **Por ritmo** (ligado por padrão): o lembrete comum só aparece se você estiver atrasado em relação ao ritmo esperado do dia.
+- Marcador de ritmo no anel da tela principal e na barra do glance: onde você deveria estar agora.
+- Glance com linha de estado enquanto a meta está aberta e os lembretes ligados: "No ritmo" ou o horário do próximo lembrete.
+- Complicação de mostrador com o progresso do dia em %, para mostradores Connect IQ compatíveis e o Face It. Com os lembretes desligados, ela só atualiza (inclusive na virada do dia) quando o app é aberto.
+
+### Alterado
+- Nenhum lembrete, pergunta pós-treino ou notificação noturna com o relógio em "Não perturbe" ou no horário de sono.
+- Histórico ampliado de 7 para 30 dias, guardando também os ml de cada dia. A atualização mantém os 7 dias já registrados.
+- No AMOLED, medalhas acesas são desenhadas como anel, com menos área acesa.
+
+### Privacidade
+- O app continua sem nenhuma conexão: nada sai do relógio.
+- Nova permissão `ComplicationPublisher`: o % do dia (só esse número) fica visível para os mostradores compatíveis que você escolher usar. Nenhum outro dado é compartilhado.
+- `UserProfile` agora também lê o horário de sono configurado no relógio, só para silenciar os lembretes enquanto você dorme. Esse horário não é gravado nem exibido. Do histórico de atividades continuam sendo lidos só o início e a duração dos treinos.
+
 ## [0.5.0] - 2026-12-09
 
 ### Adicionado

@@ -28,6 +28,7 @@
     <!-- Animations -->
     <string id="AnimGoalToday">$1$ today</string>
     <string id="AnimBestTitle">New record!</string>
+    <string id="AnimMedalTitle">New milestone!</string>
 
     <!-- Options -->
     <string id="OptionsTitle">Options</string>
@@ -45,6 +46,25 @@
     <string id="UnitDayMany">days</string>
     <!-- Page 2 title: the chart shows the 7 days ending today, not the calendar week -->
     <string id="AchWeekTitle">Last 7 days</string>
+    <!-- Page 1, "close to the record": One = beat it today; Many: $1$ = 2 or 3 -->
+    <string id="AchNearOne">Beat it today!</string>
+    <string id="AchNearMany">Record in $1$ days</string>
+    <!-- Page 2, selected bar date. DateDM: ALWAYS pass [day, month]; $1$ = day, $2$ = month,
+         no leading zero. EN shows month/day (US), PT/ES day/month. -->
+    <string id="AchToday">Today</string>
+    <string id="DateDM">$2$/$1$</string>
+    <string id="AchNoData">No data</string>
+    <string id="AchMonthTitle">Last 30 days</string>
+    <string id="AchMedalsTitle">Milestones</string>
+    <string id="AchStatsTitle">Stats</string>
+    <string id="AchStatAvg">7-day avg</string>
+    <string id="AchStatTotal">Lifetime</string>
+    <string id="AchStatGoal">Goal 30 days</string>
+    <!-- $1$ = days with goal reached, $2$ = days with data (last 30) -->
+    <string id="AchGoalDaysVal">$1$ of $2$</string>
+    <string id="AchStatBest">Best day</string>
+    <!-- $1$ = volume ("3.4 L" / "115 oz"), $2$ = DateDM already formatted -->
+    <string id="AchBestDayVal">$1$ on $2$</string>
 
     <!-- Goal by weight -->
     <string id="WeightTitle">Weight</string>
@@ -79,6 +99,8 @@
     <!-- Reminders -->
     <string id="NotifTitle">Reminders</string>
     <string id="NotifEnabled">Enabled</string>
+    <string id="NotifPace">Pace mode</string>
+    <string id="NotifPaceSub">Only if behind</string>
     <string id="NotifMode">Schedule</string>
     <string id="NotifModeStd">Default</string>
     <string id="NotifModeCustom">Custom</string>
@@ -89,6 +111,16 @@
     <!-- $1$ = total, $2$ = goal, $3$ = UnitMl / UnitOz -->
     <string id="ReminderBody" scope="background">$1$ / $2$ $3$</string>
     <string id="PostWorkoutTitle" scope="background">Log workout water?</string>
+    <!-- Evening summary. $1$ = amount left with unit ("750 ml"), $2$ = record streak number ("8") -->
+    <string id="NightRecordTitle" scope="background">Record in sight!</string>
+    <string id="NightRecordBody" scope="background">$1$ left: $2$-day record</string>
+    <string id="NightTitle" scope="background">Final stretch!</string>
+    <string id="NightBody" scope="background">$1$ to reach your goal</string>
+
+    <!-- Glance: $1$ = time ("14:00" / "10:30 PM") -->
+    <string id="GlanceNext" scope="glance">Next: $1$</string>
+    <!-- Glance status line: pace mode on and not behind (0.6.0) -->
+    <string id="GlancePace" scope="glance">On pace</string>
 
     <!-- Units and number format -->
     <string id="UnitMl" scope="background">ml</string>
@@ -99,6 +131,6 @@
     <string id="UnitLb">lb</string>
     <string id="UnitMin">min</string>
     <string id="UnitHour">h</string>
-    <string id="TimeAm">AM</string>
-    <string id="TimePm">PM</string>
+    <string id="TimeAm" scope="glance">AM</string>
+    <string id="TimePm" scope="glance">PM</string>
 </strings>

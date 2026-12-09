@@ -10,17 +10,20 @@ module Store {
     // v1: Etapa 1. v2: Etapa 2 (reminders, goal animation day, app sounds, last log).
     // v3: Etapa 3 (weight in tenths of kg, undo stack, hold tip, favorite bottle,
     //     last notification action). v4: Etapa 4 (7-day history, smart goal).
-    const SCHEMA_VERSION = 4;
+    // v5: 0.6.0 (30-day history in % and ml, lifetime total, best day, milestones).
+    const SCHEMA_VERSION = 5;
 
-    // Storage keys (never reuse or renumber). 13-19 and 23 live in Reminder (background).
+    // Storage keys (never reuse or renumber). Keys 5-7, 13-19, 23, 26-27 and 30-33 are
+    // defined in Reminder (background / glance). 38 is reserved (dropped before release).
+    // Next free key: 40.
     const K_SCHEMA = 0;
     const K_TOTAL = 1;          // ml drunk on K_DAY
     const K_DAY = 2;            // local day number of K_TOTAL
     const K_GOAL = 3;           // daily goal, ml
     const K_WEIGHT = 4;         // v1-v2: kg; v3: tenths of kg
-    const K_STREAK = 5;         // streak ending at K_LAST_GOAL_DAY
-    const K_BEST = 6;           // best streak
-    const K_LAST_GOAL_DAY = 7;  // last day number with goal met, -1 = never
+    const K_STREAK = Reminder.K_STREAK;             // streak ending at K_LAST_GOAL_DAY (5)
+    const K_BEST = Reminder.K_BEST;                 // best streak (6)
+    const K_LAST_GOAL_DAY = Reminder.K_LAST_GOAL_DAY; // last day with goal met, -1 = never (7)
     const K_VIBRATION = 8;      // Boolean
     const K_PREV_STREAK = 9;    // undo data for "Reset today" / Undo below the goal
     const K_PREV_LAST = 10;
@@ -31,11 +34,16 @@ module Store {
     const K_TIP_HOLD = 22;      // v3: Boolean, hold-START tip already seen
     const K_BOTTLE = Reminder.K_BOTTLE; // v3: favorite bottle, ml (23)
     const K_LAST_ACTION = 24;   // v3: reminder time (epoch s) of the last notification action used
-    const K_HISTORY = 25;       // v4: Array<Number>[7], % of goal of the 7 days before K_DAY, -1 = none
+    const K_HISTORY = 25;       // v4: Array<Number>[7]; v5: [30], % of goal of the days before K_DAY, -1 = none
     const K_SMART = Reminder.K_SMART;             // v4: Boolean, smart goal (26)
     const K_SMART_EXTRA = Reminder.K_SMART_EXTRA; // v4: ml added to K_DAY's goal (27)
-    const K_HIST_DAY = 29;      // v4 (0.4.2): day K_HISTORY was last rolled to; absent = -1
     const K_SMART_LAST = 28;    // v4: start (epoch s) of the last workout counted, -1 = none
+    const K_HIST_DAY = 29;      // v4 (0.4.2): day K_HISTORY was last rolled to; absent = -1
+    const K_HIST_ML = 34;       // v5: Array<Number>[30], ml of the same days, -1 = unknown (migrated)
+    const K_LIFETIME = 35;      // v5: ml of the days closed since 0.6.0 (today not included)
+    const K_BEST_DAY_ML = 36;   // v5: best day total, ml; absent = none
+    const K_BEST_DAY = 37;      // v5: day number of K_BEST_DAY_ML
+    const K_MEDALS = 39;        // v5: milestone bits (WaterLogic.MEDAL_*), never cleared
 
     // Old weight range in whole kg (v1-v2).
     const OLD_WEIGHT_MIN = 30;
@@ -62,7 +70,13 @@ module Store {
     var bottle as Number = Reminder.BOTTLE_DEFAULT;
     var lastAction as Number = -1;
     var history as Array<Number> = [] as Array<Number>;
+    var histMl as Array<Number> = [] as Array<Number>;
     var histDay as Number = -1;
+    var lifetime as Number = 0;
+    var bestDayMl as Number = -1;
+    var bestDay as Number = -1;
+    var medals as Number = 0;
+    var pace as Boolean = true;
     var smart as Boolean = false;
     var smartExtra as Number = 0;
     var smartLast as Number = -1;
@@ -77,14 +91,11 @@ module Store {
     var lastAnim as Number = 0;
     var lastBefore as Number = 0;
     var lastCrossed as Boolean = false;
+    var lastMedalDays as Number = 0;    // streak milestone of the last addition (animation)
 
     // Local calendar day number for "now".
     function today() as Number {
         return Reminder.dayOf(Time.now());
-    }
-
-    function readNum(key as Number, lo as Number, hi as Number, def as Number) as Number {
-        return Reminder.readNum(key, lo, hi, def);
     }
 
     // Absent or invalid -> safe default; a valid stored value is kept.
@@ -120,8 +131,8 @@ module Store {
             fillBool(K_SOUNDS, true);
             if (Application.Storage.getValue(K_GOAL_ANIM_DAY) == null) {
                 // Goal already met today under v1: do not celebrate it again.
-                var d = readNum(K_DAY, 0, DAY_MAX, -1);
-                var lg = readNum(K_LAST_GOAL_DAY, -1, DAY_MAX, -1);
+                var d = Reminder.readNum(K_DAY, 0, DAY_MAX, -1);
+                var lg = Reminder.readNum(K_LAST_GOAL_DAY, -1, DAY_MAX, -1);
                 Application.Storage.setValue(K_GOAL_ANIM_DAY, (d >= 0 && lg == d) ? d : -1);
             }
             // K_LAST_LOG / K_LAST_REMIND stay absent (= never) until first use.
@@ -140,9 +151,23 @@ module Store {
         var h = Application.Storage.getValue(K_HISTORY);
         if (!(h instanceof Array)) {
             Application.Storage.setValue(K_HISTORY,
-                WaterLogic.cleanHistory(null) as Array<Application.Storage.ValueType>);
+                WaterLogic.cleanHistory(null, WaterLogic.PCT_MAX) as Array<Application.Storage.ValueType>);
         }
         // K_SMART_EXTRA / K_SMART_LAST stay absent (= 0 / none) until first use.
+        // v4 -> v5. 7-day history -> 30 days (older days -1); ml unknown for migrated days.
+        // Idempotent: a 30-day history is kept as is; existing keys are never overwritten.
+        h = WaterLogic.cleanHistory(Application.Storage.getValue(K_HISTORY), WaterLogic.PCT_MAX);
+        Application.Storage.setValue(K_HISTORY, h as Array<Application.Storage.ValueType>);
+        if (!(Application.Storage.getValue(K_HIST_ML) instanceof Array)) {
+            Application.Storage.setValue(K_HIST_ML,
+                WaterLogic.cleanHistory(null, WaterLogic.TOTAL_MAX) as Array<Application.Storage.ValueType>);
+        }
+        fillNum(K_LIFETIME, 0, WaterLogic.LIFE_MAX, 0);     // 100 L count from 0.6.0 on
+        // Streak milestones already earned light up without animation (OR: never clears).
+        var m = Reminder.readNum(K_MEDALS, 0, WaterLogic.MEDAL_ALL, 0);
+        Application.Storage.setValue(K_MEDALS,
+            m | WaterLogic.medalBits(Reminder.readNum(K_BEST, 0, WaterLogic.STREAK_MAX, 0), 0));
+        // K_BEST_DAY_ML / K_BEST_DAY / K_NIGHT_DAY / K_REG_AT / K_PACE stay absent until first use.
         Application.Storage.setValue(K_SCHEMA, SCHEMA_VERSION);
     }
 
@@ -153,49 +178,68 @@ module Store {
             // Storage write failed (e.g. full): go on with validated values in memory;
             // the migration is retried on the next start.
         }
-        total = readNum(K_TOTAL, 0, WaterLogic.TOTAL_MAX, 0);
-        day = readNum(K_DAY, 0, DAY_MAX, -1);
-        goal = readNum(K_GOAL, WaterLogic.GOAL_MIN, WaterLogic.GOAL_MAX, WaterLogic.GOAL_DEFAULT);
-        var w = readNum(K_WEIGHT, WaterLogic.WEIGHT_MIN, WaterLogic.WEIGHT_MAX, -1);
+        total = Reminder.readNum(K_TOTAL, 0, WaterLogic.TOTAL_MAX, 0);
+        day = Reminder.readNum(K_DAY, 0, DAY_MAX, -1);
+        goal = Reminder.readNum(K_GOAL, WaterLogic.GOAL_MIN, WaterLogic.GOAL_MAX, WaterLogic.GOAL_DEFAULT);
+        var w = Reminder.readNum(K_WEIGHT, WaterLogic.WEIGHT_MIN, WaterLogic.WEIGHT_MAX, -1);
         weightSaved = (w >= 0);
         weight = weightSaved ? w : WaterLogic.WEIGHT_DEFAULT;
-        streak = readNum(K_STREAK, 0, WaterLogic.STREAK_MAX, 0);
-        best = readNum(K_BEST, 0, WaterLogic.STREAK_MAX, 0);
+        streak = Reminder.readNum(K_STREAK, 0, WaterLogic.STREAK_MAX, 0);
+        best = Reminder.readNum(K_BEST, 0, WaterLogic.STREAK_MAX, 0);
         if (best < streak) {
             best = streak;
         }
-        lastGoalDay = readNum(K_LAST_GOAL_DAY, -1, DAY_MAX, -1);
+        lastGoalDay = Reminder.readNum(K_LAST_GOAL_DAY, -1, DAY_MAX, -1);
         if (lastGoalDay > today() + 1) {
             lastGoalDay = -1;   // invalid future date: the streak restarts (memory only)
         }
-        prevStreak = readNum(K_PREV_STREAK, 0, WaterLogic.STREAK_MAX, 0);
-        prevLast = readNum(K_PREV_LAST, -1, DAY_MAX, -1);
-        prevBest = readNum(K_PREV_BEST, 0, WaterLogic.STREAK_MAX, 0);
+        prevStreak = Reminder.readNum(K_PREV_STREAK, 0, WaterLogic.STREAK_MAX, 0);
+        prevLast = Reminder.readNum(K_PREV_LAST, -1, DAY_MAX, -1);
+        prevBest = Reminder.readNum(K_PREV_BEST, 0, WaterLogic.STREAK_MAX, 0);
         vibration = Reminder.readBool(K_VIBRATION, true);
-        goalAnimDay = readNum(K_GOAL_ANIM_DAY, -1, DAY_MAX, -1);
+        goalAnimDay = Reminder.readNum(K_GOAL_ANIM_DAY, -1, DAY_MAX, -1);
         sounds = Reminder.readBool(K_SOUNDS, true);
         undo = WaterLogic.cleanUndo(Application.Storage.getValue(K_UNDO), total);
         tipSeen = Reminder.readBool(K_TIP_HOLD, false);
         bottle = Reminder.bottle();
-        lastAction = readNum(K_LAST_ACTION, 0, DAY_MAX, -1);
-        history = WaterLogic.cleanHistory(Application.Storage.getValue(K_HISTORY));
-        histDay = readNum(K_HIST_DAY, 0, DAY_MAX, -1);
-        smart = Reminder.readBool(K_SMART, false);
-        smartExtra = readNum(K_SMART_EXTRA, 0, WaterLogic.SMART_MAX, 0);
-        smartLast = readNum(K_SMART_LAST, 0, DAY_MAX, -1);
-        units = readNum(Reminder.K_UNITS, Reminder.UNITS_AUTO, Reminder.UNITS_IMPERIAL, Reminder.UNITS_AUTO);
-        notifOn = Reminder.readBool(Reminder.K_NOTIF_ON, true);
-        notifMode = readNum(Reminder.K_NOTIF_MODE, Reminder.MODE_STD, Reminder.MODE_CUSTOM, Reminder.MODE_STD);
-        notifStart = readNum(Reminder.K_NOTIF_START, 0, Reminder.TIME_LAST, -1);
-        notifEnd = readNum(Reminder.K_NOTIF_END, 0, Reminder.TIME_LAST, -1);
-        if (!Reminder.isValidTime(notifStart) || !Reminder.isValidTime(notifEnd)
-                || notifEnd < notifStart + Reminder.TIME_STEP) {
-            notifStart = Reminder.STD_START;
-            notifEnd = Reminder.STD_END;
+        lastAction = Reminder.readNum(K_LAST_ACTION, 0, DAY_MAX, -1);
+        history = WaterLogic.cleanHistory(Application.Storage.getValue(K_HISTORY), WaterLogic.PCT_MAX);
+        histMl = WaterLogic.cleanHistory(Application.Storage.getValue(K_HIST_ML), WaterLogic.TOTAL_MAX);
+        histDay = Reminder.readNum(K_HIST_DAY, 0, DAY_MAX, -1);
+        lifetime = Reminder.readNum(K_LIFETIME, 0, WaterLogic.LIFE_MAX, 0);
+        bestDayMl = Reminder.readNum(K_BEST_DAY_ML, 1, WaterLogic.TOTAL_MAX, -1);
+        bestDay = Reminder.readNum(K_BEST_DAY, 0, DAY_MAX, -1);
+        if (bestDayMl < 0 || bestDay < 0 || bestDay > today()) {   // a future date is invalid (M2)
+            bestDayMl = -1;
+            bestDay = -1;
         }
-        notifInterval = readNum(Reminder.K_NOTIF_INTERVAL, 30, 180, Reminder.STD_INTERVAL);
-        if (!Reminder.isValidInterval(notifInterval)) {
-            notifInterval = Reminder.STD_INTERVAL;
+        medals = Reminder.readNum(K_MEDALS, 0, WaterLogic.MEDAL_ALL, 0);
+        pace = Reminder.readBool(Reminder.K_PACE, true);
+        smart = Reminder.readBool(K_SMART, false);
+        smartExtra = Reminder.readNum(K_SMART_EXTRA, 0, WaterLogic.SMART_MAX, 0);
+        smartLast = Reminder.readNum(K_SMART_LAST, 0, DAY_MAX, -1);
+        units = Reminder.readNum(Reminder.K_UNITS, Reminder.UNITS_AUTO, Reminder.UNITS_IMPERIAL, Reminder.UNITS_AUTO);
+        notifOn = Reminder.readBool(Reminder.K_NOTIF_ON, true);
+        notifMode = Reminder.readNum(Reminder.K_NOTIF_MODE, Reminder.MODE_STD, Reminder.MODE_CUSTOM, Reminder.MODE_STD);
+        notifStart = Reminder.readNum(Reminder.K_NOTIF_START, 0, Reminder.TIME_LAST, -1);
+        notifEnd = Reminder.readNum(Reminder.K_NOTIF_END, 0, Reminder.TIME_LAST, -1);
+        notifInterval = Reminder.readNum(Reminder.K_NOTIF_INTERVAL, 30, 180, -1);
+        if (notifMode == Reminder.MODE_CUSTOM) {
+            // One rule for the window in effect: the same as the background and the glance.
+            var sch = Reminder.schedule();
+            notifStart = sch[0];
+            notifEnd = sch[1];
+            notifInterval = sch[2];
+        } else {
+            // Standard mode: the stored custom values only show in the Schedule submenu.
+            if (!Reminder.isValidTime(notifStart) || !Reminder.isValidTime(notifEnd)
+                    || notifEnd < notifStart + Reminder.TIME_STEP) {
+                notifStart = Reminder.STD_START;
+                notifEnd = Reminder.STD_END;
+            }
+            if (!Reminder.isValidInterval(notifInterval)) {
+                notifInterval = Reminder.STD_INTERVAL;
+            }
         }
         try {
             refreshDay();
@@ -216,11 +260,26 @@ module Store {
         // History is written only here (foreground), including days the app was not opened.
         // Idempotent by day number: an interrupted rollover never rolls the same day
         // twice (K_HIST_DAY first; at worst one day is lost, never duplicated).
+        // The totals of the closed day (lifetime, best day) are counted
+        // under the same guard, so they are never counted twice either.
         if (WaterLogic.shouldRoll(histDay, t)) {
-            history = WaterLogic.rollHistory(history, day, WaterLogic.percent(total, dayGoal()), t);
+            var pct = WaterLogic.percent(total, dayGoal());
+            history = WaterLogic.rollHistory(history, day, pct, t, WaterLogic.PCT_MAX);
+            histMl = WaterLogic.rollHistory(histMl, day, total, t, WaterLogic.TOTAL_MAX);
             histDay = t;
             Application.Storage.setValue(K_HIST_DAY, histDay);
             Application.Storage.setValue(K_HISTORY, history as Array<Application.Storage.ValueType>);
+            Application.Storage.setValue(K_HIST_ML, histMl as Array<Application.Storage.ValueType>);
+            if (day >= 0 && day < t && total > 0) {
+                lifetime = WaterLogic.clamp(lifetime + total, 0, WaterLogic.LIFE_MAX);
+                Application.Storage.setValue(K_LIFETIME, lifetime);
+                if (total > bestDayMl) {
+                    bestDayMl = total;
+                    bestDay = day;
+                    Application.Storage.setValue(K_BEST_DAY, bestDay);
+                    Application.Storage.setValue(K_BEST_DAY_ML, bestDayMl);
+                }
+            }
         }
         day = t;
         total = 0;
@@ -231,7 +290,37 @@ module Store {
         saveUndo();
         Application.Storage.setValue(K_SMART_EXTRA, smartExtra);
         Application.Storage.setValue(K_DAY, day);
+        publish();
         return true;
+    }
+
+    // Watch face complication: today's progress (0.6.0).
+    function publish() as Void {
+        Publish.update(total, dayGoal());
+    }
+
+    // Lifetime total including today (statistics, 100 L milestone).
+    function lifetimeNow() as Number {
+        return WaterLogic.clamp(lifetime + total, 0, WaterLogic.LIFE_MAX);
+    }
+
+    // Best day so far including today: [ml, day], ml <= 0 = none. Same rule as the
+    // rollover (strictly more): a tie keeps the older date (review B2).
+    function bestDayNow() as [Number, Number] {
+        if (total > 0 && total > bestDayMl) {
+            return [total, day];
+        }
+        return [bestDayMl, bestDay];
+    }
+
+    // Lights the milestones reached (definitive: never cleared). Returns the new bits.
+    function checkMedals() as Number {
+        var nb = WaterLogic.medalBits(best, lifetimeNow()) & ~medals;
+        if (nb != 0) {
+            medals |= nb;
+            Application.Storage.setValue(K_MEDALS, medals);
+        }
+        return nb;
     }
 
     function saveUndo() as Void {
@@ -304,11 +393,15 @@ module Store {
         lastCrossed = (lastBefore < g && total >= g);
         var oldBest = best;
         evaluateGoal();
-        lastAnim = WaterLogic.animFlags(lastCrossed, goalAnimDay == day, oldBest, best);
-        if (lastAnim != 0) {
+        // Milestone bits are written before the animation: closing the app mid-way never replays it.
+        var nb = checkMedals();
+        lastMedalDays = WaterLogic.medalDays(nb);
+        lastAnim = WaterLogic.animFlags(lastCrossed, goalAnimDay == day, oldBest, best, nb);
+        if ((lastAnim & WaterLogic.ANIM_GOAL) != 0) {
             goalAnimDay = day;
             Application.Storage.setValue(K_GOAL_ANIM_DAY, goalAnimDay);
         }
+        publish();
         return add;
     }
 
@@ -335,6 +428,7 @@ module Store {
         saveUndo();
         Application.Storage.setValue(K_TOTAL, total);
         uncountToday();
+        publish();
         return ml;
     }
 
@@ -347,6 +441,7 @@ module Store {
         Application.Storage.setValue(K_TOTAL, total);
         saveUndo();
         uncountToday();
+        publish();
     }
 
     function setGoal(ml as Number) as Void {
@@ -354,6 +449,8 @@ module Store {
         goal = WaterLogic.clamp(ml, WaterLogic.GOAL_MIN, WaterLogic.GOAL_MAX);
         Application.Storage.setValue(K_GOAL, goal);
         evaluateGoal();
+        checkMedals();      // a lower goal may complete a milestone (lit without animation)
+        publish();
     }
 
     // Tenths of kg.
@@ -394,6 +491,8 @@ module Store {
         Application.Storage.setValue(K_SMART, on);
         applySmart();
         evaluateGoal();     // a lower goal may already be met (audit I6)
+        checkMedals();
+        publish();
     }
 
     // Smart goal (Etapa 4), on app open: today's workouts not counted yet add
@@ -419,6 +518,7 @@ module Store {
             // Last start before extra: an interruption loses a workout, never counts one twice (B1).
             Application.Storage.setValue(K_SMART_LAST, smartLast);
             Application.Storage.setValue(K_SMART_EXTRA, smartExtra);
+            publish();      // today's goal changed (review B1)
         }
     }
 
@@ -440,6 +540,12 @@ module Store {
     function setSounds(on as Boolean) as Void {
         sounds = on;
         Application.Storage.setValue(K_SOUNDS, on);
+    }
+
+    // Pace mode (0.6.0): normal reminders only when behind. Read by the background.
+    function setPace(on as Boolean) as Void {
+        pace = on;
+        Application.Storage.setValue(Reminder.K_PACE, on);
     }
 
     // ---- Reminders ----
@@ -525,8 +631,14 @@ module Store {
             var cur = Background.getTemporalEventRegisteredTime();
             if (notifOn) {
                 var sec = intervalMin() * 60;
-                if (!(cur instanceof Time.Duration) || cur.value() != sec) {
+                // Registration time is kept for the glance "next reminder" (0.6.0); an event
+                // registered before 0.6.0 has none and is registered again once.
+                // A registration time in the future (clock moved back) is invalid too (M3).
+                var now = Time.now().value();
+                var reg = Reminder.readNum(Reminder.K_REG_AT, 0, DAY_MAX, -1);
+                if (!(cur instanceof Time.Duration) || cur.value() != sec || reg < 0 || reg > now) {
                     Background.registerForTemporalEvent(new Time.Duration(sec));
+                    Application.Storage.setValue(Reminder.K_REG_AT, now);
                 }
             } else if (cur != null) {
                 Background.deleteTemporalEvent();

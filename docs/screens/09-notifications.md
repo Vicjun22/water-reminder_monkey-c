@@ -1,7 +1,7 @@
 # 09 — Lembretes (Menu2 nativo + submenus + picker de hora)
 
 ## Objetivo
-Ligar/desligar os lembretes de beber água e escolher horário e intervalo. Também as notificações do sistema (lembrete com botão e pergunta pós-treino) e o que o app mostra quando é aberto por elas.
+Ligar/desligar os lembretes de beber água e escolher horário e intervalo. Também as notificações do sistema (lembrete com botão, pergunta pós-treino e, na v0.6.0, a noturna) e o que o app mostra quando é aberto por elas. **v0.6.0: ver a seção no fim do arquivo (lembrete por ritmo, "Não perturbe", noturna).**
 
 ## Menu principal (Menu2)
 
@@ -143,3 +143,68 @@ Se `NotifModeCustom` coincidir com `AddCustom` em todos os idiomas, a Localizaç
 
 ## Revisão de navegação v0.4.1 (vale sobre o resto deste arquivo)
 - Início, Fim e Intervalo ficam **sempre visíveis**, com os valores em vigor (no modo Padrão: 8:00, 22:00, 1 h). Editar qualquer um muda o modo para Personalizado automaticamente (partindo dos valores mostrados). Confirmar o picker sem mudar o valor não muda o modo.
+
+---
+
+## v0.6.0 — Lembrete por ritmo, "Não perturbe" e notificação noturna (vale sobre o resto deste arquivo)
+
+### Menu Lembretes (ordem final)
+
+| # | Tipo | id | Rótulo | Sub-rótulo | Padrão |
+|---|---|---|---|---|---|
+| 1 | Toggle | `NOTIF_ON` | `NotifEnabled` | — | ligado |
+| 2 | **Toggle (novo)** | `NOTIF_PACE` | `NotifPace` | `NotifPaceSub` (fixo, nos dois estados) | **ligado** |
+| 3 | Menu | `NOTIF_MODE` | `NotifMode` | `NotifModeStd` / `NotifModeCustom` | Padrão |
+| 4–6 | Menu | Início / Fim / Intervalo | (v0.4.1) | hora / intervalo | 8:00 / 22:00 / 1 h |
+
+- Item 2 fica logo abaixo de Ligados porque muda *quando* os lembretes saem, como o liga/desliga; horários vêm depois. Sempre visível (mesmo com lembretes desligados). Ação: alterna e salva (chave nova, ausente = ligado; migração não precisa gravar).
+- `ToggleMenuItem` com sub-rótulo fixo (string única, não `{:enabled, :disabled}`): o switch já mostra o estado; o sub-rótulo explica o efeito.
+- Navegação igual ao resto do menu (UP/DOWN/START/BACK; botão de cima/baixo; toque e swipe).
+
+### Regra do lembrete por ritmo (background)
+- Ligado: o lembrete **comum** só sai se `total < meta × fração`, com `fração = (agora − início) / (fim − início)` da janela de lembretes (a mesma do marcador de ritmo da 01/10). Fora da janela já não sai nada.
+- Desligado: comportamento da v0.5.0 (todas as outras condições continuam).
+- Não afeta a pergunta pós-treino nem a noturna (a noturna só depende de a meta não estar batida).
+
+### "Não perturbe" e sono (automático, sem ajuste)
+- Nenhum lembrete comum e nenhuma noturna enquanto o relógio estiver em "Não perturbe" ou no horário de sono. Sem item de menu e sem texto na tela: é o comportamento esperado de um app nativo.
+- Disparo bloqueado **não** grava `K_LAST_REMIND` nem `K_NIGHT_DAY`: o próximo disparo tenta de novo. Se a janela noturna passar inteira em "Não perturbe", não há noturna nesse dia.
+- A detecção (ex. `DeviceSettings.doNotDisturb`; horário de sono) é do especialista. Lembrete do CLAUDE.md: **nunca chamar `UserProfile.getProfile()`**; se o sono só puder vir dali, fica só o "Não perturbe" (muitos relógios o ligam sozinhos no sono).
+- A pergunta pós-treino segue a mesma regra (não sai em "Não perturbe").
+
+### C) Notificação noturna (resumo do dia)
+
+Regras (CLAUDE.md item 6 + parecer): lembretes ligados; janela `[F − max(60, I), F]`; no máximo uma por dia; só com a meta de hoje não batida; nunca junto com outro lembrete no mesmo disparo; ignora "registrou há menos de um intervalo" e o ritmo; respeita treino e "Não perturbe" (sem marcar).
+
+```
+Variante recorde                          Variante comum
++---------------------------+            +---------------------------+
+| Recorde à vista!          |  título    | Meta de hoje              |
+| Faltam 750 ml para 8 dias |  corpo     | Faltam 750 ml para a meta |
+|        [ +500 ml ]        |  botão     |        [ +500 ml ]        |
++---------------------------+            +---------------------------+
+```
+
+| Variante | Quando | Título | Corpo |
+|---|---|---|---|
+| **Recorde** | `rec = ((último dia com meta = ontem) ? sequência : 0) + 1`; `rec > melhor` **e** `rec ≥ 2` (mesma regra da animação 07, sem "recorde" no 1º dia de uso) | `NightRecordTitle` | `NightRecordBody`: `$1$` = falta, `$2$` = `StreakDaysMany` com `rec` |
+| **Comum** | todos os outros casos | `NightTitle` | `NightBody`: `$1$` = falta |
+
+- Falta = `meta − total` na unidade efetiva (11-units): `N + " " + UnitMl` ou oz **arredondado para cima** (nunca diz que falta menos do que falta). Ex.: "750 ml", "26 oz".
+- Botão: o mesmo do lembrete ("+" garrafa + unidade); `:data` = `{dia, hora do disparo, tipo = noturna}`; ao abrir, mesmo tratamento da tabela "O que o app mostra ao abrir".
+- Tocar no corpo abre a principal normal.
+
+### Strings v0.6.0 deste arquivo
+Limites de notificação: título ≤ 20 (1 linha no sistema), corpo ≤ 28 (o sistema quebra o corpo em 2 linhas; o antigo ≤ 20 era para caber em 1). **Validar no relógio real** (fr255 é o pior caso).
+
+| ID | Status | Posição | Limite | Escopo | Sugestão EN / PT / ES |
+|---|---|---|---|---|---|
+| `NotifPace` | **nova** | menu Lembretes, item 2 | ≤ 14 | app | "Pace mode" / "Por ritmo" / "Por ritmo" |
+| `NotifPaceSub` | **nova** | sub-rótulo do item 2 | ≤ 18 | app | "Only if behind" / "Só se atrasado" / "Solo si vas atrás" |
+| `NightRecordTitle` | **nova** | noturna recorde, título | ≤ 20 | **background** | "Record in sight!" / "Recorde à vista!" / "¡Récord a la vista!" |
+| `NightRecordBody` | **nova** | noturna recorde, corpo; `$1$` = "750 ml", `$2$` = "8 dias" | ≤ 28 com "6000 ml" e "365 dias" | **background** | "$1$ left for $2$" / "Faltam $1$ para $2$" / "Faltan $1$ para $2$" |
+| `NightTitle` | **nova** | noturna comum, título | ≤ 20 | **background** | "Today's goal" / "Meta de hoje" / "Meta de hoy" |
+| `NightBody` | **nova** | noturna comum, corpo; `$1$` = "750 ml" | ≤ 28 com "6000 ml" | **background** | "$1$ left to your goal" / "Faltam $1$ para a meta" / "Faltan $1$ para la meta" |
+| `StreakDaysMany` | alterada (escopo) | `$2$` do corpo recorde | ≤ 12 | passa a ter `scope="background"` | — |
+
+Reutilizadas no background: `UnitMl`, `UnitOz` (já com escopo).

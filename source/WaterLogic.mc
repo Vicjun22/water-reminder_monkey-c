@@ -11,6 +11,7 @@ module WaterLogic {
     const WEIGHT_MIN = 300;
     const WEIGHT_MAX = 2000;
     const WEIGHT_DEFAULT = 700;
+    const DKG_PER_LB = 4.53592;     // tenths of kg per pound
 
     const GOAL_MIN = Reminder.GOAL_MIN;
     const GOAL_MAX = Reminder.GOAL_MAX;
@@ -18,24 +19,41 @@ module WaterLogic {
 
     // Sanity ceiling for a day's total (ml). There is no cap at the goal.
     const TOTAL_MAX = Reminder.TOTAL_MAX;
-    const STREAK_MAX = 99999;
+    const STREAK_MAX = Reminder.STREAK_MAX;
 
     // Undo stack: last additions of today (spec 02).
     const UNDO_MAX = 5;
 
     // A new best streak is celebrated only from this value on (spec 07).
-    const RECORD_MIN = 2;
+    const RECORD_MIN = Reminder.RECORD_MIN;
 
-    // Animation flags (spec 07). Order of play: goal, then record.
+    // Animation flags (spec 07). Order of play: goal, streak milestone (replaces the
+    // record) or record, volume milestone.
     const ANIM_GOAL = 1;
     const ANIM_BEST = 2;
+    const ANIM_MEDAL_SEQ = 4;
+    const ANIM_MEDAL_VOL = 8;
+
+    // Milestones (spec 08 page 4): bit i = MEDAL_DAYS[i] days of streak; MEDAL_VOL = 100 L.
+    // MEDAL_SEQ_BITS = (1 << MEDAL_DAYS.size()) - 1, MEDAL_VOL = 1 << MEDAL_DAYS.size(),
+    // MEDAL_ALL = both: change them together with MEDAL_DAYS.
+    const MEDAL_DAYS = [7, 30, 100, 365] as Array<Number>;
+    const MEDAL_SEQ_BITS = 15;
+    const MEDAL_VOL = 16;
+    const MEDAL_VOL_ML = 100000;
+    const MEDAL_ALL = 31;
+
+    // Lifetime total (ml) ceiling: far beyond any real use, below 2^31.
+    const LIFE_MAX = 2000000000;
 
     // Feedback cues at the start of each animation.
     const CUE_VIBE = 1;
     const CUE_TONE = 2;
 
-    // 7-day history (spec 08): percent of the day's goal per day, -1 = no data.
-    const HIST_SIZE = 7;
+    // 30-day history (0.6.0, spec 08): percent of the day's goal per day and, in a
+    // parallel array, ml per day; -1 = no data. Index HIST_SIZE - 1 = yesterday.
+    const HIST_SIZE = 30;
+    const HIST_OLD_SIZE = 7;        // v4 history, migrated by padding the older days
     const HIST_NONE = -1;
     const PCT_MAX = 999;
 
@@ -75,11 +93,11 @@ module WaterLogic {
     }
 
     function dkgToLb(dkg as Number) as Number {
-        return (dkg / 4.53592 + 0.5).toNumber();
+        return (dkg / DKG_PER_LB + 0.5).toNumber();
     }
 
     function lbToDkg(lb as Number) as Number {
-        return (lb * 4.53592 + 0.5).toNumber();
+        return (lb * DKG_PER_LB + 0.5).toNumber();
     }
 
     // What an addition of n ml really adds: everything, up to TOTAL_MAX.
@@ -168,32 +186,75 @@ module WaterLogic {
     }
 
     function isNewRecord(oldBest as Number, newBest as Number) as Boolean {
-        return newBest > oldBest && newBest >= RECORD_MIN;
+        return Reminder.isNewRecord(oldBest, newBest);
     }
 
     // Animations for one addition. Both only the first time the goal is
     // crossed on a day (Reset today / Undo + crossing again does not replay them).
+    // newMedals: milestone bits lit by this addition. A streak milestone is always a
+    // record too: it replaces the record animation (spec 07 C).
     function animFlags(crossed as Boolean, animatedToday as Boolean,
-            oldBest as Number, newBest as Number) as Number {
-        if (!crossed || animatedToday) {
-            return 0;
+            oldBest as Number, newBest as Number, newMedals as Number) as Number {
+        var f = 0;
+        if (crossed && !animatedToday) {
+            f = ANIM_GOAL;
+            if (isNewRecord(oldBest, newBest)) {
+                f |= ANIM_BEST;
+            }
         }
-        var f = ANIM_GOAL;
-        if (isNewRecord(oldBest, newBest)) {
-            f |= ANIM_BEST;
+        if ((newMedals & MEDAL_SEQ_BITS) != 0) {
+            f = (f | ANIM_MEDAL_SEQ) & ~ANIM_BEST;
+        }
+        if ((newMedals & MEDAL_VOL) != 0) {
+            f |= ANIM_MEDAL_VOL;
         }
         return f;
     }
 
-    // Next animation to play from a queue of flags (goal first), 0 = none.
+    // Next animation to play from a queue of flags, 0 = none.
     function nextAnim(queue as Number) as Number {
-        if ((queue & ANIM_GOAL) != 0) {
-            return ANIM_GOAL;
-        }
-        if ((queue & ANIM_BEST) != 0) {
-            return ANIM_BEST;
+        var order = [ANIM_GOAL, ANIM_MEDAL_SEQ, ANIM_BEST, ANIM_MEDAL_VOL];
+        for (var i = 0; i < order.size(); i++) {
+            if ((queue & order[i]) != 0) {
+                return order[i];
+            }
         }
         return 0;
+    }
+
+    // Milestones reached by a best streak and a volume (ml) as bits.
+    function medalBits(best as Number, volMl as Number) as Number {
+        var b = 0;
+        for (var i = 0; i < MEDAL_DAYS.size(); i++) {
+            if (best >= MEDAL_DAYS[i]) {
+                b |= (1 << i);
+            }
+        }
+        if (volMl >= MEDAL_VOL_ML) {
+            b |= MEDAL_VOL;
+        }
+        return b;
+    }
+
+    // Largest streak milestone in bits (days), 0 = none.
+    function medalDays(bits as Number) as Number {
+        var d = 0;
+        for (var i = 0; i < MEDAL_DAYS.size(); i++) {
+            if ((bits & (1 << i)) != 0) {
+                d = MEDAL_DAYS[i];
+            }
+        }
+        return d;
+    }
+
+    // "Close to the record" (spec 08 page 1): days with the goal still needed to beat
+    // the best streak (1-3), 0 = do not show. cur counts today only if the goal is met.
+    function nearRecord(best as Number, cur as Number, metToday as Boolean) as Number {
+        var n = best - cur + 1;
+        if (best < RECORD_MIN || cur < 1 || n < 1 || n > 3 || (metToday && cur == best)) {
+            return 0;
+        }
+        return n;
     }
 
     // Cues played at the start of each animation.
@@ -215,7 +276,7 @@ module WaterLogic {
         return (86400 - s) * 1000 + MIDNIGHT_SLACK_MS;
     }
 
-    // Notification action payload check (spec 09): [ACTION_ADD / ACTION_POST, day, sec, ml]
+    // Notification action payload check (spec 09): [ACTION_ADD / POST / NIGHT, day, sec, ml]
     // for today, not processed yet (lastSec = last processed notification time, -1 = none),
     // ml = the bottle shown on the button (audit B3), in the bottle range.
     // Returns [sec to record, ml to add], or null to ignore.
@@ -230,7 +291,7 @@ module WaterLogic {
         if (!(t instanceof Number && d instanceof Number && s instanceof Number && ml instanceof Number)) {
             return null;
         }
-        if ((t != Reminder.ACTION_ADD && t != Reminder.ACTION_POST)
+        if ((t != Reminder.ACTION_ADD && t != Reminder.ACTION_POST && t != Reminder.ACTION_NIGHT)
                 || d != today || s < 0 || s == lastSec
                 || ml < Reminder.BOTTLE_MIN || ml > Reminder.BOTTLE_MAX) {
             return null;
@@ -238,19 +299,21 @@ module WaterLogic {
         return [s, ml];
     }
 
-    // ---- 7-day history ----
+    // ---- 30-day history ----
 
-    // Validated history from storage: HIST_SIZE Numbers in [-1, PCT_MAX]; bad entries -> -1.
-    function cleanHistory(v as Object?) as Array<Number> {
+    // Validated history from storage: HIST_SIZE Numbers in [-1, maxV]; bad entries -> -1.
+    // A v4 history (7 days) keeps its days as the most recent ones.
+    function cleanHistory(v as Object?, maxV as Number) as Array<Number> {
         var out = new Array<Number>[HIST_SIZE];
         for (var i = 0; i < HIST_SIZE; i++) {
             out[i] = HIST_NONE;
         }
-        if (v instanceof Array && v.size() == HIST_SIZE) {
-            for (var i = 0; i < HIST_SIZE; i++) {
+        if (v instanceof Array && (v.size() == HIST_SIZE || v.size() == HIST_OLD_SIZE)) {
+            var off = HIST_SIZE - v.size();
+            for (var i = 0; i < v.size(); i++) {
                 var e = v[i];
-                if (e instanceof Number && e >= HIST_NONE && e <= PCT_MAX) {
-                    out[i] = e;
+                if (e instanceof Number && e >= HIST_NONE && e <= maxV) {
+                    out[off + i] = e;
                 }
             }
         }
@@ -258,19 +321,19 @@ module WaterLogic {
     }
 
     // Day rollover: hist holds the HIST_SIZE days before oldDay (last = oldDay - 1).
-    // Returns the days before `today`: oldDay's percent, then 0 for each day the app
+    // Returns the days before `today`: oldDay's value, then 0 for each day the app
     // was not opened. oldDay unknown (< 0) or in the future: nothing is known (-1).
-    function rollHistory(hist as Array<Number>, oldDay as Number, oldPct as Number,
-            today as Number) as Array<Number> {
+    function rollHistory(hist as Array<Number>, oldDay as Number, oldVal as Number,
+            today as Number, maxV as Number) as Array<Number> {
         var out = hist.slice(0, null);
         if (oldDay < 0 || oldDay >= today) {
-            return (oldDay < 0 || oldDay > today + 1) ? cleanHistory(null) : out;
+            return (oldDay < 0 || oldDay > today + 1) ? cleanHistory(null, maxV) : out;
         }
         var gap = today - oldDay;
         if (gap > HIST_SIZE + 1) {
             gap = HIST_SIZE + 1;    // older entries would fall out anyway
         }
-        out.add(clamp(oldPct, 0, PCT_MAX));
+        out.add(clamp(oldVal, 0, maxV));
         for (var i = 1; i < gap; i++) {
             out.add(0);
         }
@@ -280,6 +343,58 @@ module WaterLogic {
     // History roll needed: not rolled to `today` yet (unknown or invalid future: yes).
     function shouldRoll(histDay as Number, today as Number) as Boolean {
         return histDay < today || histDay > today + 1;
+    }
+
+    // Average ml of the 7 complete days before today with a known ml, -1 = none.
+    function avg7(ml as Array<Number>) as Number {
+        var s = 0;
+        var n = 0;
+        for (var i = ml.size() - 7; i < ml.size(); i++) {
+            if (i >= 0 && ml[i] >= 0) {
+                s += ml[i];
+                n++;
+            }
+        }
+        return (n > 0) ? (s + n / 2) / n : -1;
+    }
+
+    // Last 30 days (29 in the history + today): [days with goal met, days with data].
+    // Today counts only once met (an open day is not a failure yet).
+    function goalDays(pct as Array<Number>, todayPct as Number) as [Number, Number] {
+        var met = 0;
+        var known = 0;
+        for (var i = pct.size() - (HIST_SIZE - 1); i < pct.size(); i++) {
+            if (i >= 0 && pct[i] >= 0) {
+                known++;
+                if (pct[i] >= 100) {
+                    met++;
+                }
+            }
+        }
+        if (todayPct >= 100) {
+            met++;
+            known++;
+        }
+        return [met, known];
+    }
+
+    // Local calendar date [year, month, day] of a day number (inverse of dayNumber).
+    function dateOf(z0 as Number) as [Number, Number, Number] {
+        var z = z0 + 719468;
+        var era = (z >= 0 ? z : z - 146096) / 146097;
+        var doe = z - era * 146097;
+        var yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+        var y = yoe + era * 400;
+        var doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+        var mp = (5 * doy + 2) / 153;
+        var d = doy - (153 * mp + 2) / 5 + 1;
+        var m = (mp < 10) ? mp + 3 : mp - 9;
+        return [(m <= 2) ? y + 1 : y, m, d];
+    }
+
+    // Day of the week of a day number, 0 = Sunday (1970-01-01 was a Thursday).
+    function weekday(dayNum as Number) as Number {
+        return ((dayNum % 7) + 11) % 7;
     }
 
     // ---- Smart goal ----

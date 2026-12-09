@@ -26,6 +26,13 @@ module Reminder {
     const K_SMART = 26;             // v4: Boolean, smart goal on (default off)
     const K_SMART_EXTRA = 27;       // v4: ml added to today's goal by workouts (day = K_DAY)
     const K_UNITS = 30;             // 0.5.0: UNITS_*; absent / invalid = automatic (no migration)
+    // 0.6.0 (schema v5)
+    const K_STREAK = 5;             // read by the evening summary (record variant)
+    const K_BEST = 6;
+    const K_LAST_GOAL_DAY = 7;
+    const K_NIGHT_DAY = 31;         // day of the last evening summary; written only by the background
+    const K_REG_AT = 32;            // epoch s when the temporal event was registered (glance "next")
+    const K_PACE = 33;              // Boolean, pace mode (absent = on)
 
     const UNITS_AUTO = 0;           // follow the watch (weightUnits)
     const UNITS_METRIC = 1;
@@ -43,6 +50,8 @@ module Reminder {
     const GOAL_MAX = 6000;
     const GOAL_DEFAULT = 2500;
     const TOTAL_MAX = 99999;
+    const STREAK_MAX = 99999;
+    const ML_PER_OZ = 29.5735;
     const DAY_MAX = 0x7FFFFFFF;
 
     const BOTTLE_MIN = 100;
@@ -52,6 +61,14 @@ module Reminder {
     // Notification action payload: [type, day number, epoch s of the notification].
     const ACTION_ADD = 1;           // reminder
     const ACTION_POST = 2;          // post-workout question (v4)
+    const ACTION_NIGHT = 3;         // evening summary (0.6.0)
+
+    // Background decision (0.6.0).
+    const DECIDE_NONE = 0;
+    const DECIDE_REMIND = 1;
+    const DECIDE_NIGHT = 2;
+    const NIGHT_MIN = 60;           // evening window: [end - max(60, interval), end]
+    const RECORD_MIN = 2;           // a new best streak counts only from 2 days (animation, summary)
 
     // Post-workout question only for workouts of at least 10 min.
     const POST_MIN_S = 600;
@@ -176,12 +193,21 @@ module Reminder {
 
     // ml -> oz, rounded (non-negative input).
     function mlToOz(ml as Number) as Number {
-        return (ml / 29.5735 + 0.5).toNumber();
+        return (ml / ML_PER_OZ + 0.5).toNumber();
     }
 
     // oz -> ml, rounded (non-negative input).
     function ozToMl(oz as Number) as Number {
-        return (oz * 29.5735 + 0.5).toNumber();
+        return (oz * ML_PER_OZ + 0.5).toNumber();
+    }
+
+    // Amount left in the display unit, never less than what is left (oz rounded up).
+    function volLeft(ml as Number, imp as Boolean) as Number {
+        if (!imp) {
+            return ml;
+        }
+        var oz = (ml / ML_PER_OZ).toNumber();
+        return (oz * ML_PER_OZ < ml) ? oz + 1 : oz;
     }
 
     // Volume as a whole number in the display unit.
@@ -204,26 +230,142 @@ module Reminder {
         return d >= 0 && d < win;
     }
 
-    // Pure decision: should a reminder be shown now?
-    // nowMin: local minutes since 0:00. Times in epoch seconds, -1 = never.
+    // ---- Pace, evening summary and the background decision (0.6.0) ----
+
+    // Where the user should be now: goal x elapsed fraction of the reminder window.
+    // Integers only; before the start 0, after the end the whole goal.
+    function paceTarget(goal as Number, nowMin as Number, startMin as Number, endMin as Number) as Number {
+        var w = endMin - startMin;
+        if (w <= 0) {
+            return goal;
+        }
+        var e = nowMin - startMin;
+        if (e < 0) {
+            e = 0;
+        } else if (e > w) {
+            e = w;
+        }
+        return goal * e / w;
+    }
+
+    // Behind the pace by more than half an interval (tol = goal x I / 2W).
+    function isBehind(total as Number, goal as Number, nowMin as Number, startMin as Number,
+            endMin as Number, intervalMin as Number) as Boolean {
+        var w = endMin - startMin;
+        if (w <= 0) {
+            return true;
+        }
+        return total < paceTarget(goal, nowMin, startMin, endMin) - goal * intervalMin / (2 * w);
+    }
+
+    // Evening window [end - max(60, I), end], never before the start of the window.
+    function inNight(nowMin as Number, startMin as Number, endMin as Number, intervalMin as Number) as Boolean {
+        var from = endMin - (intervalMin > NIGHT_MIN ? intervalMin : NIGHT_MIN);
+        if (from < startMin) {
+            from = startMin;
+        }
+        return nowMin >= from && nowMin <= endMin;
+    }
+
+    // Single record rule (animation and evening summary).
+    function isNewRecord(oldBest as Number, newBest as Number) as Boolean {
+        return newBest > oldBest && newBest >= RECORD_MIN;
+    }
+
+    // Streak reached if today's goal is met: a new record -> that value, else 0.
+    function nightRecord(today as Number, streak as Number, lastGoalDay as Number, best as Number) as Number {
+        var rec = ((lastGoalDay == today - 1) ? streak : 0) + 1;
+        return isNewRecord(best, rec) ? rec : 0;
+    }
+
+    // Pace target for the reminder window sch = [start, end, interval]; -1 outside it
+    // (no marker) or without a goal. Shared by the main ring and the glance.
+    function paceAt(goal as Number, nowMin as Number, sch as [Number, Number, Number]) as Number {
+        if (goal <= 0 || nowMin < sch[0] || nowMin > sch[1]) {
+            return -1;
+        }
+        return paceTarget(goal, nowMin, sch[0], sch[1]);
+    }
+
+    // Asleep: [sleep, wake) in seconds since 0:00, across midnight if sleep > wake.
+    function inSleep(nowS as Number, sleepS as Number, wakeS as Number) as Boolean {
+        if (sleepS == wakeS) {
+            return false;
+        }
+        if (sleepS < wakeS) {
+            return nowS >= sleepS && nowS < wakeS;
+        }
+        return nowS >= sleepS || nowS < wakeS;
+    }
+
+    // Pure decision of one background run (CLAUDE.md, 9 steps; step 1, reminders off, is
+    // checked by the caller). nowMin / times: local minutes; *Sec: epoch s, -1 = never.
+    // DECIDE_NIGHT: evening summary (the caller marks the day); DECIDE_REMIND: normal reminder.
+    // After the evening summary nothing else is shown that day (nightDone).
+    // The caller may pass quiet / inActivity = false and check them only on a positive
+    // result: steps 3-4 never write anything, so the outcome is the same (audit P2-3).
     function shouldRemind(nowMin as Number, startMin as Number, endMin as Number,
             total as Number, goal as Number, nowSec as Number, lastLog as Number,
-            lastRemind as Number, intervalSec as Number, inActivity as Boolean) as Boolean {
-        if (nowMin < startMin || nowMin > endMin) {
-            return false;
+            lastRemind as Number, intervalMin as Number, quiet as Boolean, inActivity as Boolean,
+            pace as Boolean, nightDone as Boolean) as Number {
+        // 2) outside the window, goal met, or the day already closed by the summary
+        if (nowMin < startMin || nowMin > endMin || total >= goal || nightDone) {
+            return DECIDE_NONE;
         }
-        if (total >= goal) {
-            return false;
+        // 3) Do not disturb / sleep, 4) workout: nothing, nothing written (next run retries)
+        if (quiet || inActivity) {
+            return DECIDE_NONE;
         }
-        if (inActivity) {
-            return false;
+        // 5) evening summary: once a day, ignores pace and "logged recently"
+        if (inNight(nowMin, startMin, endMin, intervalMin)) {
+            return DECIDE_NIGHT;
         }
-        if (isRecent(nowSec, lastLog, intervalSec)) {
-            return false;
+        // 6) pace mode: only when behind
+        if (pace && !isBehind(total, goal, nowMin, startMin, endMin, intervalMin)) {
+            return DECIDE_NONE;
         }
-        if (isRecent(nowSec, lastRemind, intervalSec - REMIND_SLACK_S)) {
-            return false;
+        // 7) logged recently, 8) reminded recently
+        var iv = intervalMin * 60;
+        if (isRecent(nowSec, lastLog, iv) || isRecent(nowSec, lastRemind, iv - REMIND_SLACK_S)) {
+            return DECIDE_NONE;
         }
-        return true;
+        return DECIDE_REMIND;
+    }
+
+    // Glance (spec 10): minute of the day of the next possible reminder, the first
+    // registration + k x I at or after max(now, last reminder + I, last log + I, start).
+    // With pace mode the start itself is skipped (nobody is behind at the start).
+    // Past the end of the window: the first one tomorrow. Times in the future (clock
+    // moved back) do not push it. regAt < 0 (unknown): the base itself.
+    function nextRemind(nowSec as Number, dayStart as Number, startMin as Number, endMin as Number,
+            intervalMin as Number, regAt as Number, lastRemind as Number, lastLog as Number,
+            pace as Boolean) as Number {
+        var iv = intervalMin * 60;
+        var base = nowSec;
+        if (lastRemind >= 0 && lastRemind <= nowSec && lastRemind + iv > base) {
+            base = lastRemind + iv;
+        }
+        if (lastLog >= 0 && lastLog <= nowSec && lastLog + iv > base) {
+            base = lastLog + iv;
+        }
+        var next = fireAt(base, dayStart + startMin * 60, regAt, iv, pace);
+        if (next > dayStart + endMin * 60) {
+            dayStart += 86400;
+            next = fireAt(dayStart + startMin * 60, dayStart + startMin * 60, regAt, iv, pace);
+        }
+        return (next - dayStart) / 60;
+    }
+
+    // First event time (regAt + k x I) at or after max(base, start); after the start with pace.
+    function fireAt(base as Number, startS as Number, regAt as Number, iv as Number, pace as Boolean) as Number {
+        var b = base;
+        var minS = pace ? startS + 1 : startS;
+        if (minS > b) {
+            b = minS;
+        }
+        if (regAt >= 0 && regAt < b && iv > 0) {
+            return regAt + ((b - regAt + iv - 1) / iv) * iv;
+        }
+        return b;
     }
 }
