@@ -1,11 +1,16 @@
 # 11 — Unidades oz / lb — Etapa 3
 
 ## Objetivo
-Seguir a unidade do relógio sem mudar nada guardado. Sem tela própria: regras de exibição e de entrada para todas as telas.
+Mostrar ml/kg ou oz/lb sem mudar nada guardado. Desde a v0.5.0 a unidade vem da escolha em Ajustes → Unidades (06), com Automático (segue o relógio) como padrão. Sem tela própria aqui: regras de exibição e de entrada para todas as telas.
 
-## Escolha da unidade
-- `System.getDeviceSettings().weightUnits == UNIT_STATUTE` → **imperial** (oz e lb); senão **métrica** (ml e kg).
-- Lida ao abrir o app (e no glance/background quando montam texto). Trocar no relógio só muda a exibição; nada é convertido no Storage.
+## Escolha da unidade (v0.5.0)
+- **Unidade efetiva** = escolha do usuário em Ajustes → Unidades (06):
+  - Métrico → **métrica** (ml e kg).
+  - Imperial → **imperial** (oz e lb).
+  - Automático (padrão; chave ausente ou inválida) → segue o relógio: `System.getDeviceSettings().weightUnits == UNIT_STATUTE` → imperial; senão métrica. É o comportamento da 0.4.2.
+- Uma função só decide (hoje `Reminder.imperial()`, que passa a ler a chave da escolha, sugestão `K_UNITS = 30`, 0/1/2), usada pelo app, pelo glance e pelo background. Nenhum outro lugar lê `weightUnits`.
+- Lida ao abrir o app, de novo ao escolher no menu Unidades (`Units.init()`), e no glance/background quando montam texto. Trocar a escolha ou a configuração do relógio só muda a exibição; **nada é convertido no Storage**.
+- Métrico com o relógio em imperial (ou o contrário) é válido em tudo: pickers, menu Adicionar, notificação e glance usam a unidade efetiva, nunca a do relógio.
 
 ## Armazenamento (do parecer técnico)
 - Água sempre em **ml** (inteiro). Peso em **décimos de kg** (migração do kg inteiro: ×10).
@@ -50,3 +55,5 @@ Seguir a unidade do relógio sem mudar nada guardado. Sem tela própria: regras 
 | `WeightGoalResult` | alterada | 04, y=81% | "Meta: $1$" (sem "ml"); ≤ 15 com `$1$` até "6000 ml" |
 | `AnimGoalToday` | alterada | 07 | "$1$ hoje" (sem "ml"); ver 07 |
 | `ReminderBody` | alterada (background) | 09 | ver 09 |
+
+Strings do menu Unidades (v0.5.0): `SetUnits`, `UnitsTitle`, `UnitsAuto`, `UnitsMetric`, `UnitsImperial`, `UnitsMetricSub`, `UnitsImperialSub` — posições e limites na 06. Nenhuma precisa de `scope` background/glance: lá só se usam `UnitMl`/`UnitOz`/`UnitL`, escolhidas pela unidade efetiva.

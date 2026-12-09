@@ -66,6 +66,7 @@ module Store {
     var smart as Boolean = false;
     var smartExtra as Number = 0;
     var smartLast as Number = -1;
+    var units as Number = Reminder.UNITS_AUTO;
     var notifOn as Boolean = true;
     var notifMode as Number = Reminder.MODE_STD;
     var notifStart as Number = Reminder.STD_START;
@@ -182,6 +183,7 @@ module Store {
         smart = Reminder.readBool(K_SMART, false);
         smartExtra = readNum(K_SMART_EXTRA, 0, WaterLogic.SMART_MAX, 0);
         smartLast = readNum(K_SMART_LAST, 0, DAY_MAX, -1);
+        units = readNum(Reminder.K_UNITS, Reminder.UNITS_AUTO, Reminder.UNITS_IMPERIAL, Reminder.UNITS_AUTO);
         notifOn = Reminder.readBool(Reminder.K_NOTIF_ON, true);
         notifMode = readNum(Reminder.K_NOTIF_MODE, Reminder.MODE_STD, Reminder.MODE_CUSTOM, Reminder.MODE_STD);
         notifStart = readNum(Reminder.K_NOTIF_START, 0, Reminder.TIME_LAST, -1);
@@ -418,6 +420,16 @@ module Store {
             Application.Storage.setValue(K_SMART_LAST, smartLast);
             Application.Storage.setValue(K_SMART_EXTRA, smartExtra);
         }
+    }
+
+    // Display units (0.5.0). Only the choice is stored: no saved value is converted.
+    function setUnits(choice as Number) as Void {
+        if (choice < Reminder.UNITS_AUTO || choice > Reminder.UNITS_IMPERIAL || choice == units) {
+            return;
+        }
+        units = choice;
+        Application.Storage.setValue(Reminder.K_UNITS, choice);
+        Units.init();
     }
 
     function setVibration(on as Boolean) as Void {

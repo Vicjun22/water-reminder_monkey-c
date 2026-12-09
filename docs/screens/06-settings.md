@@ -57,3 +57,59 @@ Reutilizadas: `SettingsTitle`, `SetNotifications`, `NotifStateOn/Off`, `SetVibra
 
 ## Revisão de navegação v0.4.1 (vale sobre o resto deste arquivo)
 - **Meta inteligente saiu de Ajustes**: é o 3º item do submenu Meta (03): Por peso / Manual / Meta inteligente (toggle `SetSmartGoal` + `SetSmartGoalSub`, desligada por padrão). Ajustes: Lembretes, Minha garrafa, Vibração, Sons do app, Zerar hoje, Versão.
+
+## Unidades — v0.5.0 (vale sobre o resto deste arquivo)
+
+### Lista de Ajustes
+
+| # | Tipo | id | Rótulo | Sub-rótulo | Ao escolher |
+|---|---|---|---|---|---|
+| 1 | `MenuItem` | `SET_NOTIF` | `SetNotifications` | `NotifStateOn` / `NotifStateOff` | abre 09 Lembretes |
+| 2 | `MenuItem` | `SET_BOTTLE` | `SetBottle` | volume na unidade efetiva ("500 ml" / "17 oz") | picker Garrafa |
+| 3 | `MenuItem` | `SET_UNITS` | `SetUnits` | escolha atual: `UnitsAuto` / `UnitsMetric` / `UnitsImperial` | abre o menu Unidades |
+| 4 | `ToggleMenuItem` | `SET_VIBRATION` | `SetVibration` | `SetVibrationSub` | alterna e salva |
+| 5 | `ToggleMenuItem` | `SET_SOUNDS` | `SetAppSounds` | — | só onde `Caps.SOUNDS` |
+| 6 | `MenuItem` | `SET_RESET` | `SetResetToday` | — | Confirmation `ConfirmResetToday` |
+| 7 | `MenuItem` | `SET_VERSION` | `SetVersion` | versão | sem ação |
+
+- Posição 3, logo abaixo de Minha garrafa: é uma preferência de exibição que muda o valor mostrado no item 2 (vista junto), e fica antes das preferências de feedback, como pede a ordem da lista.
+- `onShow` de Ajustes atualiza os sub-rótulos dos itens 1, **2 e 3** (ao voltar de Unidades, a garrafa já aparece na nova unidade). Os índices mudam: o item 2 continua no índice 1; Unidades fica no índice 2.
+
+### Menu Unidades (Menu2 nativo, escolha única)
+
+Título `UnitsTitle`.
+
+| # | Tipo | id | Rótulo | Sub-rótulo |
+|---|---|---|---|---|
+| 1 | `MenuItem` | `UNITS_AUTO` (0) | `UnitsAuto` | o que o relógio usa hoje: `UnitsMetricSub` ou `UnitsImperialSub` (de `weightUnits`) |
+| 2 | `MenuItem` | `UNITS_METRIC` (1) | `UnitsMetric` | `UnitsMetricSub` ("ml, kg") |
+| 3 | `MenuItem` | `UNITS_IMPERIAL` (2) | `UnitsImperial` | `UnitsImperialSub` ("oz, lb") |
+
+- Padrão nativo de lista de escolha única do Garmin: o menu abre **com o foco na opção atual**; escolher grava e volta para Ajustes (`popView`), onde o sub-rótulo do item 3 mostra a nova escolha. Sem `CheckboxMenuItem` (semântica de múltipla escolha) e sem ícone de marcação (memória).
+- O sub-rótulo de Automático mostra a unidade que ele vai usar, então o usuário vê o efeito antes de escolher, sem string nova.
+- Escolher a opção já atual: só volta (nada gravado).
+- Ao gravar: chave nova (sugestão `K_UNITS = 30` em `Reminder`, lida pelo app, glance e background; ausente ou inválida = 0 Automático, então não precisa migração e o comportamento da 0.4.2 se mantém). Recarregar `Units.init()` na hora. Nenhum valor salvo é convertido (ver 11).
+- Telas abertas por baixo (principal) pegam a unidade nova no `onShow`.
+
+### Navegação
+
+| Ação | FR255 / FR255m / FR265 | vívoactive 5 / 6 | Touch |
+|---|---|---|---|
+| Abrir Unidades | START no item | botão de cima | toque no item |
+| Navegar entre as 3 opções | UP / DOWN | — | swipe cima / baixo |
+| Escolher (grava e volta) | START | botão de cima | toque na opção |
+| Voltar sem mudar | BACK | botão de baixo | swipe para a direita |
+
+### Strings novas (pior caso 260×260)
+
+| ID | Posição | Limite | Sugestão EN / PT / ES |
+|---|---|---|---|
+| `SetUnits` | Ajustes, rótulo do item 3 | ≤ 14 | "Units" / "Unidades" / "Unidades" |
+| `UnitsTitle` | título do menu Unidades | ≤ 12 | "Units" / "Unidades" / "Unidades" |
+| `UnitsAuto` | item 1; também sub-rótulo do item 3 de Ajustes | ≤ 14 | "Automatic" / "Automático" / "Automático" |
+| `UnitsMetric` | item 2; também sub-rótulo | ≤ 14 | "Metric" / "Métrico" / "Métrico" |
+| `UnitsImperial` | item 3; também sub-rótulo | ≤ 14 | "Imperial" / "Imperial" / "Imperial" |
+| `UnitsMetricSub` | sub-rótulo dos itens 1 e 2 | ≤ 18 | "ml, kg" nos 3 |
+| `UnitsImperialSub` | sub-rótulo dos itens 1 e 3 | ≤ 18 | "oz, lb" nos 3 |
+
+Nenhuma dessas strings vai para o background nem para o glance (sem `scope`).

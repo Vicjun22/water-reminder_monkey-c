@@ -169,6 +169,11 @@ Só no relógio real: se o histórico já tem o treino quando `onActivityComplet
 - **Histórico**: array de 7 dias numa chave, gravado só pelo foreground na virada do dia.
 - **Ordem**: meia-noite + desfazer → garrafa → glance → unidades → notificação → histórico → meta inteligente/pós-treino.
 
+### Ajustes pré-Etapa 5 — v0.5.0 (implementada 2026-12-09; falta teste do usuário no simulador)
+Status: compila nos 5 com `-l 3 -w`; 32 testes passam (fr255, vivoactive6); app 40,3 KB, background 4,9 KB, glance 6,5 KB. `K_UNITS` = 30 (ausente = Automático); `Reminder.imperial()` é o único ponto de decisão da unidade (app, glance com unidade no cache, lembrete). Conquistas: View única com `_page`, sem timer; `Caps.DOTS_LEFT` via `monkey.jungle` (esquerda nos Forerunner, direita por padrão). Commit local no branch `feat/unidades-conquistas`, ainda sem push.
+- **Unidades no app**: o usuário não achou como trocar oz → ml (hoje só segue `weightUnits` do relógio). Novo item em Ajustes **Unidades**: Automático (segue o relógio, padrão — mantém o comportamento atual), Métrico (ml/kg), Imperial (oz/lb). Internamente continua tudo em ml e décimos de kg; trocar a unidade nunca altera valores salvos. O glance e o lembrete (background) respeitam a escolha.
+- **Conquistas em duas telas**: página 1 = sequência atual e melhor sequência; DOWN / swipe para cima → página 2 = gráfico da semana; UP / swipe para baixo volta à página 1; BACK sai das Conquistas a partir de qualquer página. Indicador de página no estilo Garmin. FR255 só botões; vívoactive por swipe (sem UP/DOWN).
+
 ### Etapa 5 — Publicação (aprovada)
 - Revisão do `beta-user` de todas as telas e fluxos.
 - Página da loja nos 3 idiomas (descrição, novidades, aviso de privacidade: nenhum dado sai do relógio) e roteiro de capturas de tela por aparelho.
@@ -184,7 +189,9 @@ Só no relógio real: se o histórico já tem o treino quando `onActivityComplet
   - Configurações: descrição e tópicos; Wiki e Projects desligados; só squash merge; apagar branch após merge.
   - Proteção (**depois** do push --force inicial): ruleset no `master` bloqueando force push e exclusão e exigindo PR (dono pode contornar); ruleset de tags bloqueando alteração e exclusão; nenhum colaborador.
   - Releases: `0.4.2` (pré-lançamento) e `1.0.0` (versão da loja) com notas.
-  - CI simples no GitHub Actions: validar XML e paridade das chaves das strings nos 3 idiomas. O README segue o padrão dos outros projetos do usuário (PT-BR; Objetivo, Funcionalidades, Tecnologias em tabela, Desenvolvimento, organização do repositório, Contribuição, Contato). Nunca commitar a chave de desenvolvedor (`.gitignore` cobre).
+  - CI simples no GitHub Actions: validar XML e paridade das chaves das strings nos 3 idiomas.
+  - **Feito em 2026-12-09**: commit `a293be4` com push --force no `master`; tag e Release `0.4.2` (pré-lançamento); descrição, 8 tópicos, Wiki/Projects/Discussions off, só squash, apagar branch após merge; reporte privado de vulnerabilidades ligado; rulesets ativos "Proteger master" (sem exclusão, sem force push, PR com 1 aprovação de code owner, check `strings` obrigatório) e "Proteger tags de versão" (sem criar/alterar/apagar tags), ambos com bypass para administradores do repositório (o dono). Único colaborador: Vicjun22. CI "Validar textos" passou.
+  - **Daqui em diante** mudanças no `master` exigem PR (o dono pode contornar como admin); novas tags só pelo dono. O README segue o padrão dos outros projetos do usuário (PT-BR; Objetivo, Funcionalidades, Tecnologias em tabela, Desenvolvimento, organização do repositório, Contribuição, Contato). Nunca commitar a chave de desenvolvedor (`.gitignore` cobre).
 
 ## Dados e atualizações (regra permanente)
 - Atualizar o app **nunca** apaga ou reinicia dados do usuário: total do dia, meta, peso, sequências, notificações e demais ajustes permanecem.

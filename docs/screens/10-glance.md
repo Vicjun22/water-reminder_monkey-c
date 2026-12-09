@@ -40,7 +40,10 @@ Ver o total do dia e o progresso sem abrir o app. Abrir o app pelo glance é do 
 
 ## Formato do valor
 
-| Unidade (11-units) | Formato | Exemplo |
+A unidade é a **efetiva** (11-units, v0.5.0): a escolha do usuário em Ajustes → Unidades; se for Automático, o `weightUnits` do relógio. Lida pela mesma função `Reminder.imperial()` do app; o glance nunca lê `weightUnits` direto.
+- Hoje a unidade é lida só no `initialize` do glance. Se a view do glance sobreviver a uma sessão do app (conferir no simulador: trocar a unidade no app, sair e olhar o glance), ler a escolha também no `onUpdate` e incluí-la na condição do cache junto com total e meta (uma leitura de Storage a mais, só refaz o texto quando muda).
+
+| Unidade efetiva | Formato | Exemplo |
 |---|---|---|
 | métrica | litros com 1 casa: `total_L + " / " + meta_L + " " + UnitL` | "1,2 / 2,5 L" (EN "1.2 / 2.5 L") |
 | imperial | oz inteiros: `total + " / " + meta + " " + UnitOz` | "41 / 85 oz" |
@@ -64,5 +67,7 @@ Do sistema: UP/DOWN ou swipe percorrem o carrossel; START / toque no glance abre
 | `UnitL` | nova | valor | ≤ 2 ("L" nos 3) |
 | `DecimalSep` | nova | valor | exatamente 1 ("." / "," / ",") |
 | `UnitOz` | nova (definida na 11) | valor | ≤ 3 |
+
+v0.5.0: nenhuma string nova no glance. As strings do menu Unidades (06) não entram no escopo glance.
 
 Se o título ficar em caixa alta no padrão nativo, usar `toUpper()` no código, não outra string.

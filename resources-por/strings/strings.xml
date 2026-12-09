@@ -42,6 +42,8 @@
     <string id="WeekdayLetters">DSTQQSS</string>
     <string id="UnitDayOne">dia</string>
     <string id="UnitDayMany">dias</string>
+    <!-- Título da página 2: o gráfico mostra os 7 dias até hoje, não a semana do calendário -->
+    <string id="AchWeekTitle">7 dias</string>
 
     <!-- Meta por peso -->
     <string id="WeightTitle">Peso</string>
@@ -57,6 +59,13 @@
     <string id="NotifStateOff">Desativados</string>
     <string id="SetBottle">Minha garrafa</string>
     <string id="BottleTitle">Garrafa</string>
+    <string id="SetUnits">Unidades</string>
+    <string id="UnitsTitle">Unidades</string>
+    <string id="UnitsAuto">Automático</string>
+    <string id="UnitsMetric">Métrico</string>
+    <string id="UnitsMetricSub">ml, kg</string>
+    <string id="UnitsImperial">Imperial</string>
+    <string id="UnitsImperialSub">oz, lb</string>
     <string id="SetSmartGoal">Meta dinâmica</string>
     <string id="SetSmartGoalSub">Soma após treinos</string>
     <string id="SetVibration">Vibração</string>

@@ -3,6 +3,15 @@
 Todas as mudanças relevantes do **Water Reminder** são registradas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.5.0] - 2026-12-09
+
+### Adicionado
+- Ajustes → **Unidades**: Automático (segue o relógio, padrão), Métrico (ml, kg) ou Imperial (oz, lb). Vale para o app, o glance e o lembrete. Trocar a unidade só muda a exibição: nenhum valor salvo é convertido.
+- Conquistas em duas páginas: sequências (número maior) e gráfico dos últimos 7 dias, com indicador de página. DOWN / deslizar para cima vai para a página 2; UP / deslizar para baixo volta; START ou toque alternam; BACK sai de qualquer página.
+
+### Alterado
+- O lado do indicador de página segue os botões de cada aparelho (esquerda nos Forerunner, direita nos vívoactive), definido por configuração de compilação.
+
 ## [0.4.2] - 2026-12-09
 
 Primeira versão publicada no GitHub (pré-lançamento, ainda não enviada à Connect IQ Store).
