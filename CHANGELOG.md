@@ -3,6 +3,13 @@
 Todas as mudanças relevantes do **Water Reminder** são registradas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.0.0] - 2026-12-09
+
+Primeira versão pública, enviada à Connect IQ Store. Mesmo código da 0.6.0.
+
+### Adicionado
+- Página da loja em inglês, português e espanhol (`docs/store/`) e política de privacidade (`PRIVACY.md`).
+
 ## [0.6.0] - 2026-12-09
 
 ### Adicionado

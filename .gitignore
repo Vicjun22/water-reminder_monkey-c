@@ -37,3 +37,6 @@ developer_key
 
 # Capturas dos testes no simulador (grandes; ficam só no computador)
 docs/tests/*-shots/
+
+# Pacotes para a loja (gerados)
+dist/

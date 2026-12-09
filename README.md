@@ -169,7 +169,7 @@ O aplicativo não se conecta à internet nem ao celular, e todos os dados ficam 
 | ------------- | --------------------------------------------------------------------------------- |
 | Background    | Lembretes e pergunta pós-treino com o app fechado                                 |
 | Notifications | Mostrar os lembretes e a pergunta pós-treino                                      |
-| UserProfile   | Ler apenas o início e a duração dos treinos (meta inteligente e pós-treino) e o horário de sono (silenciar lembretes); nada é gravado nem exibido |
+| UserProfile   | Ler apenas o início e a duração dos treinos (meta inteligente e pós-treino) e o horário de sono (silenciar lembretes). Só o horário de início do último treino contado fica salvo no relógio, para não contá-lo duas vezes; nada é exibido nem sai do relógio |
 | ComplicationPublisher | Publicar o progresso do dia em % para os mostradores que você escolher |
 
 ## Próximas versões
