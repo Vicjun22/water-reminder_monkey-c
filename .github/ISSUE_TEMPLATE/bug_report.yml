@@ -1,0 +1,52 @@
+name: Reportar um problema
+description: Algo não funciona como deveria no relógio.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: device
+    attributes:
+      label: Dispositivo
+      options:
+        - Forerunner 255
+        - Forerunner 255 Music
+        - Forerunner 265
+        - vívoactive 5
+        - vívoactive 6
+        - Outro
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Idioma do relógio
+      options:
+        - Português
+        - English
+        - Español
+        - Outro
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versão do app
+      description: Ajustes → Versão
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passos para reproduzir
+      placeholder: |
+        1. Abrir o app
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: O que você esperava e o que aconteceu
+    validations:
+      required: true

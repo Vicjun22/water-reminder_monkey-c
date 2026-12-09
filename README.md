@@ -1,0 +1,194 @@
+# Water Reminder (Connect IQ)
+
+Este repositório contém o **Water Reminder**, um aplicativo de lembrete de água para relógios Garmin, desenvolvido em **Monkey C** com o SDK Connect IQ. O foco é registrar o consumo de água em poucos cliques, lembrar o usuário de beber água ao longo do dia e manter uma sequência de dias com a meta batida, tudo com aparência de aplicativo nativo Garmin.
+
+O aplicativo é **100% offline**: não usa internet, não se conecta ao celular e nenhum dado sai do relógio.
+
+## Objetivo
+
+O objetivo deste projeto é construir um aplicativo de hidratação completo e com qualidade de loja para o ecossistema Garmin Connect IQ, com telas adaptadas a cada tamanho de tela redonda, suporte a botões e toque, três idiomas e o menor consumo possível de bateria e memória.
+
+## Funcionalidades
+
+- Tela principal com o total bebido / meta do dia, anel de progresso, percentual real (inclusive acima de 100%) e sequência de dias
+- Registro de água pela garrafa favorita, opções rápidas ou quantidade personalizada
+- Atalho: segurar START por 1,5 s (ou toque longo na tela) adiciona a garrafa favorita
+- Desfazer: aviso de 4 s logo após cada registro e item Desfazer no menu (até 5 registros do dia)
+- Meta diária pelo peso (35 ml por kg), manual ou inteligente (+500 ml por hora de treino, até +1.500 ml por dia)
+- Animações com vibração ao bater a meta do dia e ao alcançar a melhor sequência; sons do app nos modelos Forerunner
+- Conquistas com a sequência atual, a melhor sequência e o histórico dos últimos 7 dias
+- Lembretes com o app fechado: horário padrão (8h às 22h, de 1 em 1 hora) ou personalizado, com botão "+ garrafa" direto na notificação
+- Lembretes inteligentes: não avisam durante um treino, depois que a meta foi batida nem logo após um registro
+- Pergunta pós-treino para registrar a água bebida durante a atividade
+- Glance com o resumo do dia no carrossel de widgets
+- Unidades ml/kg ou oz/lb, conforme a configuração do relógio
+- Virada automática do dia, mesmo com o app aberto à meia-noite ou fechado por vários dias
+- Dados preservados ao atualizar o aplicativo (migração automática entre versões)
+- Navegação completa por botões e por toque
+
+## Dispositivos compatíveis
+
+| Dispositivo          | ID Connect IQ | Tela              | Toque |
+| -------------------- | ------------- | ----------------- | ----- |
+| Forerunner 255       | `fr255`       | 260×260 MIP       | Não   |
+| Forerunner 255 Music | `fr255m`      | 260×260 MIP       | Não   |
+| Forerunner 265       | `fr265`       | 416×416 AMOLED    | Sim   |
+| vívoactive 5         | `vivoactive5` | 390×390 AMOLED    | Sim   |
+| vívoactive 6         | `vivoactive6` | 390×390 AMOLED    | Sim   |
+
+O Forerunner 265 Music usa o mesmo ID do Forerunner 265 (`fr265`) no SDK.
+
+## Idiomas
+
+O aplicativo segue o idioma do relógio: **Inglês**, **Português** e **Espanhol**. Para qualquer outro idioma, o aplicativo é exibido em inglês.
+
+## Tecnologias
+
+| Tecnologia     | Versão     | Documentação                                                 |
+| -------------- | ---------- | ------------------------------------------------------------ |
+| Monkey C       | SDK 9.3.0  | [Connect IQ Docs](https://developer.garmin.com/connect-iq/)  |
+| Connect IQ SDK | 9.3.0      | [SDK Download](https://developer.garmin.com/connect-iq/sdk/) |
+| API mínima     | 5.2.0      | [API Docs](https://developer.garmin.com/connect-iq/api-docs/) |
+| VS Code        | Última     | [VS Code Docs](https://code.visualstudio.com/docs)           |
+| Java           | JDK 17     | [Java Docs](https://docs.oracle.com/en/java/javase/17/)      |
+
+## Desenvolvimento
+
+### Primeiros Passos:
+
+Para iniciar o desenvolvimento, certifique-se de ter o **VS Code** com a extensão oficial **Monkey C** da Garmin, o **Connect IQ SDK** (pelo SDK Manager, com os dispositivos acima baixados) e uma **chave de desenvolvedor** configurada na extensão. Em seguida:
+
+1. Abra a pasta do projeto no VS Code.
+2. Pressione `Ctrl+F5` e escolha o dispositivo para compilar e rodar no simulador.
+3. Para trocar o idioma, use o menu do simulador **Settings → Language**.
+4. Para disparar um lembrete sem esperar o intervalo, use **Simulation → Background Events → Temporal Event**.
+
+### Compilação pela linha de comando:
+
+```bash
+# Compilar para um dispositivo
+monkeyc -d fr265 -f monkey.jungle -o bin/WaterReminder.prg -y <caminho>/developer_key -l 3 -w
+
+# Rodar no simulador (com o simulador aberto)
+monkeydo bin/WaterReminder.prg fr265
+```
+
+## Testes
+
+A lógica de datas, sequência, meta, lembretes e migração de dados tem testes unitários em `source/WaterLogicTest.mc`:
+
+```bash
+# Compilar com os testes e rodar no simulador
+monkeyc -d fr255 -f monkey.jungle -o bin/test.prg -y <caminho>/developer_key -l 3 -t
+monkeydo bin/test.prg fr255 /t
+```
+
+## Build
+
+Para gerar o pacote da Connect IQ Store, use no VS Code `Ctrl+Shift+P` → `Monkey C: Export Project`. O arquivo `.iq` gerado é o que deve ser enviado no Developer Dashboard da Garmin.
+
+## A organização do repositório
+
+```text
+water-reminder_monkey-c
+├─ .claude
+│  └─ agents
+├─ .github
+├─ docs
+│  ├─ art
+│  ├─ audits
+│  ├─ screens
+│  └─ tests
+├─ resources
+├─ resources-por
+├─ resources-spa
+├─ resources-fr265
+├─ resources-vivoactive5
+├─ resources-vivoactive6
+├─ source
+├─ CHANGELOG.md
+├─ CLAUDE.md
+├─ LICENSE
+├─ manifest.xml
+└─ monkey.jungle
+```
+
+Onde:
+- `.claude/agents` contém a equipe de agentes de IA usada no desenvolvimento (especialista Connect IQ, designer, programador, tester, auditores e outros), e o `CLAUDE.md` contém a especificação que todos seguem.
+- `.github` contém os modelos de issue e Pull Request, o CODEOWNERS e a verificação automática dos textos.
+- `docs` contém a documentação do projeto:
+  - `art` contém o ícone do aplicativo em SVG e o script que gera os ícones em cada tamanho.
+  - `audits` contém os relatórios de auditoria de segurança e de performance.
+  - `tests` contém os relatórios de teste de navegação.
+  - `screens` contém as especificações de cada tela (layout, navegação por botão e toque, textos).
+  - `strings.md` contém a tabela de textos nos três idiomas e os limites de caracteres.
+  - `extending.md` explica como adicionar novos dispositivos e novos idiomas.
+- `resources` contém os textos em inglês (idioma padrão) e o ícone base.
+- `resources-por` e `resources-spa` contêm os textos em português e espanhol.
+- `resources-<dispositivo>` contém o ícone no tamanho de cada dispositivo.
+- `source` contém o código Monkey C:
+
+```text
+source/
+├── WaterReminderApp.mc    # Ponto de entrada do aplicativo
+├── MainView.mc            # Tela principal (progresso, sequência, animações)
+├── MainDelegate.mc        # Botões e toque da tela principal
+├── AddWaterMenu.mc        # Menu de adicionar água
+├── GoalPickerView.mc      # Seletor de valores (peso, meta, quantidade)
+├── GoalPickerDelegate.mc  # Botões e toque do seletor
+├── OptionsMenu.mc         # Menu de opções e submenu Meta
+├── AchievementsView.mc    # Tela de conquistas
+├── SettingsMenu.mc        # Menu de ajustes
+├── NotifMenu.mc           # Menu de notificações
+├── Store.mc               # Persistência, validação e migração de dados
+├── WaterLogic.mc          # Regras de dia, sequência e meta (sem interface)
+├── Reminder.mc            # Regras dos lembretes (usado em segundo plano)
+├── ReminderService.mc     # Serviço de lembretes em segundo plano
+├── Feedback.mc            # Vibração e sons
+├── Units.mc               # Conversão ml/oz e kg/lb
+├── Workouts.mc            # Leitura dos treinos (meta inteligente e pós-treino)
+├── WaterGlance.mc         # Glance (resumo no carrossel de widgets)
+├── Caps.mc                # Recursos disponíveis por dispositivo
+├── Ui.mc                  # Paleta, fontes e utilitários de desenho
+└── WaterLogicTest.mc      # Testes unitários
+```
+
+## Privacidade
+
+O aplicativo usa apenas três permissões, e todos os dados ficam salvos somente no relógio:
+
+| Permissão     | Para quê                                                                          |
+| ------------- | --------------------------------------------------------------------------------- |
+| Background    | Lembretes e pergunta pós-treino com o app fechado                                 |
+| Notifications | Mostrar os lembretes e a pergunta pós-treino                                      |
+| UserProfile   | Ler apenas o início e a duração dos treinos, para a meta inteligente e o pós-treino |
+
+## Próximas versões
+
+- [ ] Testes em relógios reais (Forerunner 255 e vívoactive) e beta fechado
+- [ ] Publicação da versão 1.0.0 na Connect IQ Store, com página nos 3 idiomas
+
+## Histórico de versões
+
+As mudanças de cada versão estão no [CHANGELOG](CHANGELOG.md).
+
+## Licença
+
+Todos os direitos reservados. O código está disponível somente para consulta e estudo; veja a [LICENSE](LICENSE).
+
+## Contribuição
+
+Fique à vontade para abrir `issues` com sugestões, melhorias ou reportar erros. Você também pode abrir um `Pull Request` com contribuições.
+
+## Contato
+
+Para mais informações ou dúvidas, entre em contato:
+
+- **Email:** vicjun22@gmail.com
+- **LinkedIn:** [Victor Elias Ross Jr.](https://www.linkedin.com/in/victor-elias-ross-jr/)
+
+---
+
+Espero que este projeto ajude no seu aprendizado em Monkey C e no desenvolvimento para o ecossistema Garmin Connect IQ!
+
+Atenciosamente,

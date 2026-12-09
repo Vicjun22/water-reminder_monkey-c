@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- English (default / fallback). Placeholders use Lang.format style: $1$
+     Scopes: "background" strings are also available to glance and foreground;
+     "glance" strings are also available to foreground (SDK 9.3 Resources doc).
+     [REMOVE] = scheduled for removal once the code no longer uses it (see docs/strings.md). -->
+<strings>
+    <string id="AppName" scope="glance">Water Reminder</string>
+
+    <!-- Main screen -->
+    <string id="MainOfGoal">of goal</string>
+    <string id="StreakLabel">Streak</string>
+    <string id="StreakDaysOne">1 day</string>
+    <string id="StreakDaysMany">$1$ days</string>
+    <string id="GoalReached">Goal reached!</string>
+    <string id="HintMore">More</string>
+    <string id="UndoHint">BACK to undo</string>
+    <string id="UndoHintTouch">Tap to undo</string>
+    <string id="UndoHintMenu">Undo in menu</string>
+    <string id="HintHold">Hold: +$1$</string>
+
+    <!-- Add water -->
+    <string id="AddWaterTitle">Add water</string>
+    <string id="AddFavSub">Favorite</string>
+    <string id="AddCustom">Custom</string>
+    <string id="AddCustomTitle">Amount</string>
+    <string id="AddUndo">Undo</string>
+
+    <!-- Animations -->
+    <string id="AnimGoalToday">$1$ today</string>
+    <string id="AnimBestTitle">New record!</string>
+
+    <!-- Options -->
+    <string id="OptionsTitle">Options</string>
+    <string id="OptGoal">Goal</string>
+    <string id="GoalByWeight">By weight</string>
+    <string id="GoalManual">Manual</string>
+    <string id="OptAchievements">Achievements</string>
+    <string id="OptSettings">Settings</string>
+
+    <!-- Achievements -->
+    <string id="AchBestLine">Best: $1$</string>
+    <!-- 7 letters, index = Gregorian day_of_week - 1 (Sunday first) -->
+    <string id="WeekdayLetters">SMTWTFS</string>
+    <string id="UnitDayOne">day</string>
+    <string id="UnitDayMany">days</string>
+
+    <!-- Goal by weight -->
+    <string id="WeightTitle">Weight</string>
+    <string id="WeightGoalResult">Goal: $1$</string>
+
+    <!-- Manual goal -->
+    <string id="ManualGoalTitle">Daily goal</string>
+
+    <!-- Settings -->
+    <string id="SettingsTitle">Settings</string>
+    <string id="SetNotifications">Reminders</string>
+    <string id="NotifStateOn">On</string>
+    <string id="NotifStateOff">Off</string>
+    <string id="SetBottle">My bottle</string>
+    <string id="BottleTitle">Bottle</string>
+    <string id="SetSmartGoal">Smart goal</string>
+    <string id="SetSmartGoalSub">Adds after workout</string>
+    <string id="SetVibration">Vibration</string>
+    <string id="SetVibrationSub">In the app</string>
+    <string id="SetAppSounds">App sounds</string>
+    <string id="SetResetToday">Reset today</string>
+    <string id="ConfirmResetToday">Reset today's total?</string>
+    <string id="SetVersion">Version</string>
+
+    <!-- Reminders -->
+    <string id="NotifTitle">Reminders</string>
+    <string id="NotifEnabled">Enabled</string>
+    <string id="NotifMode">Schedule</string>
+    <string id="NotifModeStd">Default</string>
+    <string id="NotifModeCustom">Custom</string>
+    <string id="NotifStart">Start</string>
+    <string id="NotifEnd">End</string>
+    <string id="NotifInterval">Interval</string>
+    <string id="ReminderTitle" scope="background">Time to drink water</string>
+    <!-- $1$ = total, $2$ = goal, $3$ = UnitMl / UnitOz -->
+    <string id="ReminderBody" scope="background">$1$ / $2$ $3$</string>
+    <string id="PostWorkoutTitle" scope="background">Log workout water?</string>
+
+    <!-- Units and number format -->
+    <string id="UnitMl" scope="background">ml</string>
+    <string id="UnitOz" scope="background">oz</string>
+    <string id="UnitL" scope="glance">L</string>
+    <string id="DecimalSep" scope="glance">.</string>
+    <string id="UnitKg">kg</string>
+    <string id="UnitLb">lb</string>
+    <string id="UnitMin">min</string>
+    <string id="UnitHour">h</string>
+    <string id="TimeAm">AM</string>
+    <string id="TimePm">PM</string>
+</strings>

@@ -1,0 +1,7 @@
+project.manifest = manifest.xml
+
+# App sounds (Caps.SOUNDS): off by default for every device; on only where listed.
+base.excludeAnnotations = sounds
+fr255.excludeAnnotations = no_sounds
+fr255m.excludeAnnotations = no_sounds
+fr265.excludeAnnotations = no_sounds

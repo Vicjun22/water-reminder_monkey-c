@@ -1,0 +1,27 @@
+name: Sugerir uma melhoria
+description: Uma ideia para deixar o Water Reminder melhor.
+title: "[Sugestão] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: O que você quer fazer no relógio?
+      description: Descreva a situação do dia a dia (ex.: durante a corrida, ao acordar).
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Como você imagina a solução?
+  - type: dropdown
+    id: device
+    attributes:
+      label: Dispositivo que você usa
+      options:
+        - Forerunner 255
+        - Forerunner 255 Music
+        - Forerunner 265
+        - vívoactive 5
+        - vívoactive 6
+        - Outro

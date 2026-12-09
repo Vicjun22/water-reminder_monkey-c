@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Español neutro. Placeholders estilo Lang.format: $1$
+     Alcances: "background" también vale para glance y app; "glance" también vale para la app.
+     [REMOVE] = programada para eliminar cuando el código deje de usarla (ver docs/strings.md). -->
+<strings>
+    <string id="AppName" scope="glance">Water Reminder</string>
+
+    <!-- Pantalla principal -->
+    <string id="MainOfGoal">de la meta</string>
+    <string id="StreakLabel">Racha</string>
+    <string id="StreakDaysOne">1 día</string>
+    <string id="StreakDaysMany">$1$ días</string>
+    <string id="GoalReached">¡Meta lograda!</string>
+    <string id="HintMore">Más</string>
+    <string id="UndoHint">BACK deshace</string>
+    <string id="UndoHintTouch">Toca p/ deshacer</string>
+    <string id="UndoHintMenu">Deshacer en menú</string>
+    <string id="HintHold">Mantén: +$1$</string>
+
+    <!-- Añadir agua -->
+    <string id="AddWaterTitle">Añadir agua</string>
+    <string id="AddFavSub">Favorita</string>
+    <string id="AddCustom">Personalizado</string>
+    <string id="AddCustomTitle">Cantidad</string>
+    <string id="AddUndo">Deshacer</string>
+
+    <!-- Animaciones -->
+    <string id="AnimGoalToday">$1$ hoy</string>
+    <string id="AnimBestTitle">¡Nuevo récord!</string>
+
+    <!-- Opciones -->
+    <string id="OptionsTitle">Opciones</string>
+    <string id="OptGoal">Meta</string>
+    <string id="GoalByWeight">Por peso</string>
+    <string id="GoalManual">Manual</string>
+    <string id="OptAchievements">Logros</string>
+    <string id="OptSettings">Ajustes</string>
+
+    <!-- Logros -->
+    <string id="AchBestLine">Mejor: $1$</string>
+    <!-- 7 letras, índice = day_of_week de Gregorian - 1 (domingo primero) -->
+    <string id="WeekdayLetters">DLMXJVS</string>
+    <string id="UnitDayOne">día</string>
+    <string id="UnitDayMany">días</string>
+
+    <!-- Meta por peso -->
+    <string id="WeightTitle">Peso</string>
+    <string id="WeightGoalResult">Meta: $1$</string>
+
+    <!-- Meta manual -->
+    <string id="ManualGoalTitle">Meta diaria</string>
+
+    <!-- Ajustes -->
+    <string id="SettingsTitle">Ajustes</string>
+    <string id="SetNotifications">Alertas</string>
+    <string id="NotifStateOn">Activadas</string>
+    <string id="NotifStateOff">Desactivadas</string>
+    <string id="SetBottle">Mi botella</string>
+    <string id="BottleTitle">Botella</string>
+    <string id="SetSmartGoal">Meta dinámica</string>
+    <string id="SetSmartGoalSub">Suma tras entrenar</string>
+    <string id="SetVibration">Vibración</string>
+    <string id="SetVibrationSub">En la app</string>
+    <string id="SetAppSounds">Sonidos</string>
+    <string id="SetResetToday">Reiniciar hoy</string>
+    <string id="ConfirmResetToday">¿Reiniciar el total de hoy?</string>
+    <string id="SetVersion">Versión</string>
+
+    <!-- Alertas -->
+    <string id="NotifTitle">Alertas</string>
+    <string id="NotifEnabled">Activadas</string>
+    <string id="NotifMode">Horario</string>
+    <string id="NotifModeStd">Estándar</string>
+    <string id="NotifModeCustom">Personalizado</string>
+    <string id="NotifStart">Inicio</string>
+    <string id="NotifEnd">Fin</string>
+    <string id="NotifInterval">Intervalo</string>
+    <string id="ReminderTitle" scope="background">Hora de beber agua</string>
+    <!-- $1$ = total, $2$ = meta, $3$ = UnitMl / UnitOz -->
+    <string id="ReminderBody" scope="background">$1$ / $2$ $3$</string>
+    <string id="PostWorkoutTitle" scope="background">¿Bebiste entrenando?</string>
+
+    <!-- Unidades y formato de número -->
+    <string id="UnitMl" scope="background">ml</string>
+    <string id="UnitOz" scope="background">oz</string>
+    <string id="UnitL" scope="glance">L</string>
+    <string id="DecimalSep" scope="glance">,</string>
+    <string id="UnitKg">kg</string>
+    <string id="UnitLb">lb</string>
+    <string id="UnitMin">min</string>
+    <string id="UnitHour">h</string>
+    <string id="TimeAm">AM</string>
+    <string id="TimePm">PM</string>
+</strings>

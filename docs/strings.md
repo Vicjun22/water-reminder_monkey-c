@@ -1,0 +1,251 @@
+# Strings — WaterReminder (Etapas 1 a 4)
+
+Arquivos:
+- `resources/strings/strings.xml` — inglês (padrão e fallback para qualquer outro idioma do relógio)
+- `resources-por/strings/strings.xml` — português do Brasil
+- `resources-spa/strings/strings.xml` — espanhol neutro
+
+Os três arquivos têm exatamente as mesmas **73 chaves** (55 até a Etapa 2 + 18 das Etapas 3–4). Nenhuma foi removida ainda: as que vão sair estão marcadas com `[REMOVE]` nos XML e listadas na seção "Etapas 3 e 4" no fim deste arquivo, junto com a tabela das novas.
+
+## Limites usados (pior caso 260×260)
+
+| Posição | Limite |
+|---|---|
+| Topo/base da tela (títulos de Menu2, HintMore, linha de resultado) | 12–14 caracteres |
+| Rótulo central | até 18 |
+| Item de menu | até 20 |
+| Confirmação (2 linhas) | até 30 |
+
+Contagem = caracteres visíveis no pior caso, com placeholders já substituídos pelo valor mais longo possível. Acentos contam 1.
+
+## Tabela
+
+`!!` = caso crítico (no limite ou perto dele). `!` = atenção.
+
+| id | EN | PT | ES | nº car. (EN/PT/ES) | onde aparece |
+|---|---|---|---|---|---|
+| AppName | Water Reminder | Lembrete de Água | Aviso de agua | 14 / 16 / 13 | Lista de apps, título do glance, pop-up de wake `!` |
+| MainOfGoal | of goal | da meta | de la meta | 7 / 7 / 10 | Principal, centro, sob o total |
+| StreakLabel | Streak | Sequência | Racha | 6 / 9 / 5 | Principal, centro-baixo |
+| StreakDaysOne | 1 day | 1 dia | 1 día | 5 / 5 / 5 | Principal, ao lado/abaixo do rótulo |
+| StreakDaysMany | $1$ days | $1$ dias | $1$ días | 8 / 8 / 8 (com 999) | Idem |
+| GoalReached | Goal reached! | Meta atingida! | ¡Meta lograda! | 13 / 14 / 14 | Etapa 3: só na animação de meta (07), y=66% SMALL — ver "Etapas 3 e 4" |
+| HintMore | More | Mais | Más | 4 / 4 / 3 | Principal, base (dica de mais opções) |
+| AddWaterTitle | Add water | Adicionar água | Añadir agua | 9 / 14 / 11 | Título Menu2 (topo) `!!` |
+| Added500 | +500 ml | +500 ml | +500 ml | 7 / 7 / 7 | Aviso no centro após segurar START |
+| OptionsTitle | Options | Opções | Opciones | 7 / 6 / 8 | Título Menu2 (topo) |
+| OptGoalWeight | Goal by weight | Meta por peso | Meta por peso | 14 / 13 / 13 | Item de menu |
+| OptGoalManual | Manual goal | Meta manual | Meta manual | 11 / 11 / 11 | Item de menu |
+| OptSettings | Settings | Configurações | Configuración | 8 / 13 / 13 | Item de menu |
+| WeightTitle | Weight | Peso | Peso | 6 / 4 / 4 | Tela de peso, topo |
+| WeightGoalResult | Goal: $1$ ml | Meta: $1$ ml | Meta: $1$ ml | 14 / 14 / 14 (com 7.000) | Tela de peso, base `!!` |
+| ManualGoalTitle | Daily goal | Meta diária | Meta diaria | 10 / 11 / 11 | Tela de meta manual, topo |
+| SettingsTitle | Settings | Configurações | Configuración | 8 / 13 / 13 | Título Menu2 (topo) `!` |
+| SetVibration | Vibration | Vibração | Vibración | 9 / 8 / 9 | Item de menu (toggle) |
+| SetResetToday | Reset today | Zerar hoje | Reiniciar hoy | 11 / 10 / 13 | Item de menu |
+| ConfirmResetToday | Reset today's total? | Zerar o total de hoje? | ¿Reiniciar el total de hoy? | 20 / 22 / 28 | Confirmação, 2 linhas `!` |
+| SetAbout | About | Sobre | Acerca de | 5 / 5 / 9 | Item de menu — **removida** na Etapa 2 (substituída por SetVersion) |
+| AboutVersion | Version $1$ | Versão $1$ | Versión $1$ | 13 / 12 / 13 (com 1.0.0) | Sub-rótulo Sobre — **removida** na Etapa 2 |
+| UnitMl | ml | ml | ml | 2 | Ao lado de números |
+| UnitKg | kg | kg | kg | 2 | Tela de peso, ao lado do número |
+
+## Casos críticos
+
+1. **AddWaterTitle (PT "Adicionar água", 14)** — no teto do topo. Se não couber no título do Menu2 em 260×260, usar **"Adicionar"** (9); o contexto (lista de ml) já deixa claro.
+2. **WeightGoalResult (14 com "Meta: 7.000 ml")** — fica na base, onde a corda é curta. 200 kg × 35 ml = 7.000 ml, acima do máximo da meta manual (6.000). Opções: (a) limitar a meta por peso a 6.000 ml (recomendado por coerência com a meta manual; o texto continua com 14 caracteres); (b) se ainda não couber, desenhar só "$1$ ml" na base e o rótulo "Meta" uma linha acima, ou usar fonte menor. Validar no simulador fr255 em PT/ES.
+3. **SettingsTitle (PT "Configurações" / ES "Configuración", 13)** — cabe, mas é largo (letras largas: "C", "ç", "õ"). Alternativa curta se truncar: **"Ajustes"** (7, válido em PT e ES). OptSettings pode manter a forma longa (item de menu tem mais espaço).
+4. **ConfirmResetToday (ES, 28)** — dentro dos 30, em 2 linhas: "¿Reiniciar el total" / "de hoy?". Alternativa mais curta: "¿Borrar el total de hoy?" (24).
+5. **AppName (PT, 16)** — no título do glance pode truncar em 260×260. Alternativa: "Lembrete Água" não soa natural; se precisar, usar "Beber Água" (10).
+6. **GoalReached (ES, 15)** — centro, ok (até 18).
+
+## Recomendações de termos
+
+- **AppName**: recomendo localizar ("Lembrete de Água" / "Aviso de agua") em vez de manter "Water Reminder" em todos; o usuário encontra o app pelo nome no próprio idioma. **Evitar "Hidratação"/"Hidratación"**: é o nome do widget nativo Garmin de hidratação e geraria confusão na lista de apps.
+- **Sequência de dias**: EN "Streak", PT "Sequência", ES "Racha" (termo usado em apps populares na América Latina e Espanha). A tela mostra rótulo + valor ("Sequência" / "5 dias"), por isso o rótulo não repete "dias" e não precisa de "atual".
+- **Meta x objetivo (ES)**: usei "meta" em todo o espanhol por ser curto e entendido em toda a América Latina e na Espanha. Garmin ES usa "objetivo" em alguns lugares; trocar exigiria textos maiores ("¡Objetivo logrado!" = 18, no limite).
+- **"Zerar hoje"** (PT) é o termo natural no Brasil; ES "Reiniciar hoy".
+
+## Placeholders e plural (para o programador)
+
+- Placeholders seguem o estilo `Lang.format`: `$1$`.
+  ```
+  var fmt = WatchUi.loadResource(n == 1 ? Rez.Strings.StreakDaysOne : Rez.Strings.StreakDaysMany);
+  var txt = Lang.format(fmt, [n]);   // StreakDaysOne não tem placeholder; format devolve o texto igual
+  ```
+- Regra de plural nos três idiomas: `n == 1` → `StreakDaysOne`; qualquer outro valor (inclusive 0) → `StreakDaysMany` ("0 dias", "0 días", "0 days" estão corretos).
+- `WeightGoalResult` e `AboutVersion` recebem a string já formatada (número com separador do idioma; versão como "1.0.0", sem trocar pontos).
+
+## Formatação de números
+
+| Idioma | Milhar | Decimal | Exemplos |
+|---|---|---|---|
+| EN | `,` | `.` | 2,500 ml · 1.2 L |
+| PT | `.` | `,` | 2.500 ml · 1,2 L |
+| ES | `.` | `,` | 2.500 ml · 1,2 L |
+
+- ml sempre inteiro, com separador de milhar a partir de 1.000 (ex.: 950, 1.250, 2.500).
+- L com 1 casa decimal (glance: "1,2 L / 2,5 L" em PT/ES, "1.2 L / 2.5 L" em EN).
+- kg inteiro, sem separador (30–200).
+- Unidade separada por espaço: "2.500 ml", "70 kg".
+- Versão do app não é número: nunca aplicar a regra a "1.0.0".
+
+**Pendência (decisão do comandante):** o Monkey C não expõe de forma simples o idioma ativo para escolher o separador. A solução mais barata é guardar os separadores no próprio resource, por idioma — sugiro adicionar duas chaves aos três arquivos: `NumThousandsSep` (EN `,` / PT `.` / ES `.`) e `NumDecimalSep` (EN `.` / PT `,` / ES `,`). Não adicionei porque os IDs desta etapa foram fixados junto com o designer.
+
+
+## Decisões do comandante (pós-revisão do designer)
+- Sem separador de milhar na Etapa 1; chaves NumThousandsSep/NumDecimalSep removidas.
+- PT AddWaterTitle = "Beber água"; PT/ES OptSettings e SettingsTitle = "Ajustes" (título ≤ 12).
+- AppName = "Water Reminder" nos três idiomas.
+
+---
+
+## Etapa 2 — strings novas
+
+Fontes: specs 02, 03, 06, 07, 08, 09 em `docs/screens/` + ajuste do comandante (item Som removido, lembrete por notificação do sistema, teto = 100% da meta).
+Contagem no pior caso, com placeholders substituídos (`$1$` de AddLimitResult = 3 dígitos; AnimGoalToday = 4 dígitos; ReminderBody = 4 + 4 dígitos). `!!` = no limite; `!` = atenção.
+
+| id | EN | PT | ES | nº car. (EN/PT/ES) | limite | onde aparece |
+|---|---|---|---|---|---|---|
+| AddCustom | Custom | Personalizado | Personalizado | 6 / 13 / 13 | 14 | Adicionar água, último item |
+| AddTitleReached | — | — | — | — | — | **Removida**: com teto = 100% o menu não abre no teto |
+| AddCustomTitle | Amount | Quantidade | Cantidad | 6 / 10 / 8 | 12 | Picker, topo (17%) |
+| AddLimitResult | $1$ ml left | Faltam $1$ ml | Faltan $1$ ml | 11 / 13 / 13 | 15 | Picker, base (81%), só se valor > espaço |
+| AnimGoalTitle | Goal reached! | Meta batida! | ¡Meta lograda! | 13 / 12 / 14 | 14 | Animação meta, linha 1 (66%, SMALL) `!!` ES |
+| AnimGoalToday | $1$ ml | $1$ ml hoje | $1$ ml hoy | 7 / 12 / 11 | 12 | Animação meta, linha 2 (77%, TINY) `!!` PT |
+| AnimBestTitle | New record! | Novo recorde! | ¡Nuevo récord! | 11 / 13 / 14 | 14 | Animação recorde, linha 1 (66%, SMALL) `!!` ES |
+| OptAchievements | Achievements | Conquistas | Logros | 12 / 10 / 6 | 12 | Item de Opções e título da 08 `!!` EN |
+| AchCurrent | Current streak | Sequência atual | Racha actual | 14 / 15 / 12 | 15 | Conquistas, 26% `!!` PT |
+| AchBest | Best streak | Melhor sequência | Mejor racha | 11 / 16 / 11 | 16 | Conquistas, 61% `!!` PT |
+| UnitDayOne | day | dia | día | 3 / 3 / 3 | 5 | Conquistas, ao lado do número |
+| UnitDayMany | days | dias | días | 4 / 4 / 4 | 5 | Idem |
+| SetNotifications | Reminders | Lembretes | Alertas | 9 / 9 / 7 | 14 | Item de Ajustes |
+| NotifStateOn | On | Ativados | Activadas | 2 / 8 / 9 | 18 | Sub-rótulo de SetNotifications |
+| NotifStateOff | Off | Desativados | Desactivadas | 3 / 11 / 12 | 18 | Idem |
+| SetVibrationSub | In the app | Dentro do app | En la app | 10 / 13 / 9 | 18 | Sub-rótulo de Vibração |
+| SetResetStreak | Reset streak | Zerar dias | Borrar racha | 12 / 10 / 12 | 14 | Item de Ajustes `!` (ver casos) |
+| ConfirmResetStreak | Reset current streak? | Zerar a sequência de dias? | ¿Borrar la racha actual? | 21 / 26 / 24 | 32 | Confirmation |
+| SetVersion | Version | Versão | Versión | 7 / 6 / 7 | 14 | Item de Ajustes (sub-rótulo = versão crua) |
+| NotifTitle | Reminders | Lembretes | Alertas | 9 / 9 / 7 | 12 | Título Menu2 Lembretes |
+| NotifEnabled | Enabled | Ativados | Activadas | 7 / 8 / 9 | 14 | Item toggle |
+| NotifMode | Schedule | Horário | Horario | 8 / 7 / 7 | 14 | Item |
+| NotifModeStd | Default | Padrão | Estándar | 7 / 6 / 8 | 14 | Item e sub-rótulo |
+| NotifModeCustom | Custom | Personalizado | Personalizado | 6 / 13 / 13 | 14 | Item e sub-rótulo |
+| NotifStart | Start | Início | Inicio | 5 / 6 / 6 | 12 | Item e título do picker de hora |
+| NotifEnd | End | Fim | Fin | 3 / 3 / 3 | 12 | Idem |
+| NotifInterval | Interval | Intervalo | Intervalo | 8 / 9 / 9 | 14 | Item |
+| ReminderTitle | Time to drink water | Hora de beber água | Hora de beber agua | 19 / 18 / 18 | ~20 | Notificação do sistema, título (`scope="background"`) `!` EN |
+| ReminderBody | $1$ / $2$ ml | $1$ / $2$ ml | $1$ / $2$ ml | 14 ("6000 / 6000 ml") | — | Notificação, corpo (`scope="background"`) |
+| UnitMin | min | min | min | 3 | 3 | Intervalo |
+| UnitHour | h | h | h | 1 | 2 | Intervalo |
+| TimeAm | AM | AM | AM | 2 | 2 | Picker de hora (12 h) |
+| TimePm | PM | PM | PM | 2 | 2 | Idem |
+
+Removidas do plano: `NotifSound` (item Som eliminado pelo comandante; nunca criada).
+Removidas na Etapa 2: `SetAbout`, `AboutVersion` (trocadas por `SetVersion` + versão crua) e `AddTitleReached` (sem uso com teto 100%).
+
+Nova (pedido do usuário): `SetAppSounds` = "App sounds" / "Sons do app" / "Sonidos" (10 / 11 / 7, item ≤ 14), toggle em Ajustes logo abaixo de Vibração, só nos aparelhos com `Caps.SOUNDS` (fr255, fr255m, fr265).
+
+### Casos críticos (Etapa 2)
+
+1. **SetResetStreak (PT)** — "Zerar sequência" tem 15 (> 14). Escolhido **"Zerar dias"** (10), paralelo a "Zerar hoje"; a confirmação "Zerar a sequência de dias?" desfaz qualquer dúvida. Alternativa descartada: "Nova sequência" (14, no limite, e soa como ação positiva, não destrutiva).
+2. **AnimGoalToday (EN)** — "2500 ml today" tem 13 (> 12). EN fica só **"$1$ ml"**: o título já diz que é a meta do dia. PT "6000 ml hoje" fica em 12 (no limite; a corda a 77% no 260 px é ~184 px, folga real boa em TINY).
+3. **AnimGoalTitle / AnimBestTitle (ES, 14)** — no limite. Fallback se truncar no simulador: "¡Logrado!" (9) e "¡Récord!" (8).
+4. **AddTitleReached (ES, 12)** — no limite do título. Com o teto em 100%, total ≥ meta significa espaço = 0 e o menu não abre; a string pode ter ficado sem uso (verificar com o designer). Se continuar em uso e truncar: "¡Meta!".
+5. **OptAchievements (EN, 12)** — no limite e com letras largas; serve também de título da 08 (largura máx. 56%, XTINY). Alternativa: "Records" (7).
+6. **AchCurrent / AchBest (PT, 15/16)** — no limite. Alternativa: "Atual" / "Melhor" (a tela já mostra a chama e "dias").
+7. **ReminderTitle (EN, 19)** — dentro de ~20; o título da notificação é do sistema e pode quebrar/truncar conforme o modelo. Alternativa: "Drink water" (11) / "Beba água" (9) / "Bebe agua" (9).
+
+### Escolhas de texto (Etapa 2)
+
+- **Animações**: exclamação curta, no tom das comemorações nativas Garmin (meta de passos, novo recorde pessoal). PT "Meta batida!" é a forma coloquial e comemorativa no Brasil; "Novo recorde!" / "¡Nuevo récord!" / "New record!" é o texto que o Garmin usa para recordes pessoais. A linha 2 dá o dado (total do dia ou "12 dias"), sem frase.
+- **AddLimitResult**: com o teto em 100%, o espaço restante é exatamente o que falta para a meta. "Faltam 225 ml" / "Faltan 225 ml" / "225 ml left" é mais claro que "Limite: 225 ml".
+- **Lembretes em ES = "Alertas"** (termo Garmin ES: "Alerta de movimiento"; "Recordatorios" tem 13 e não cabe no título). Gênero feminino: "Activadas"/"Desactivadas". PT masculino: "Lembretes" → "Ativados"/"Desativados" (verbo "ativar", como o Garmin PT-BR).
+- **NotifModeStd ES = "Estándar"** em vez de "Predeterminado" (14, no limite).
+- **AddCustom e NotifModeCustom** têm o mesmo texto nos três idiomas; mantidos como chaves separadas porque as specs usam os dois IDs. O programador pode unificar se quiser (economia mínima).
+- **ReminderBody** usa números sem separador de milhar, como a principal ("1250 / 2500 ml"). Strings `ReminderTitle`/`ReminderBody` com `scope="background"` para ficarem disponíveis no background.
+
+---
+
+## Etapas 3 e 4 — strings novas, alteradas e programadas para remoção
+
+Fontes: specs 01–03 e 06–11 em `docs/screens/`, decisões do usuário após a revisão do beta crítico e respostas do comandante (CLAUDE.md).
+Contagem no pior caso, com placeholders substituídos pelo valor mais longo indicado. `!!` = no limite; `!` = atenção.
+
+### Escopo (SDK 9.3, `Core_Topics/Resources.html`)
+> "All background scoped resources will be available to the glance and foreground application. All glance scoped resources will be available to the foreground application, but not to the background service."
+
+Portanto: string usada pelo background **e** pelo glance leva só `scope="background"` (`UnitMl`, `UnitOz`). Só glance: `scope="glance"` (`AppName`, `UnitL`, `DecimalSep`). O mesmo `scope` está nos três arquivos.
+
+### Frase única de "meta atingida" (item do beta crítico)
+
+| EN | PT | ES |
+|---|---|---|
+| Goal reached! | Meta atingida! | ¡Meta lograda! |
+
+- Aplicada em `GoalReached` e também em `AnimGoalTitle` (que sai do código, mas enquanto existir diz a mesma coisa). Não há outra string que fale de meta atingida.
+- PT: "Meta atingida!" é a forma usada pelo Garmin PT-BR (metas de passos/atividade); "Meta batida!" saiu. ES: "¡Meta cumplida!" (15) passava do limite de 14; ficou "¡Meta lograda!" (14), que já era o texto da animação.
+
+### Novas e alteradas
+
+| id | status | EN | PT | ES | nº car. (EN/PT/ES) | limite | onde aparece / escopo |
+|---|---|---|---|---|---|---|---|
+| UndoHint | nova | BACK to undo | BACK desfaz | BACK deshace | 12 / 11 / 12 | 12 | Principal y=82%, XTINY, durante o aviso de 2 s `!!` EN/ES |
+| HintHold | nova | Hold: +$1$ | Segure: +$1$ | Mantén: +$1$ | 14 / 16 / 16 (`$1$`="1500 ml") | 14 TINY / 17 XTINY | Principal y=71% (1ª abertura) e rodapé do menu Adicionar `!!` PT/ES |
+| AddFavSub | nova | Favorite | Favorita | Favorita | 8 / 8 / 8 | 18 | Sub-rótulo do item 1 de Adicionar |
+| AddUndo | nova | Undo | Desfazer | Deshacer | 4 / 8 / 8 | 14 | Último item de Adicionar |
+| OptGoal | nova | Goal | Meta | Meta | 4 / 4 / 4 | 12 | Item de Opções e título do submenu Meta |
+| GoalByWeight | nova | By weight | Por peso | Por peso | 9 / 8 / 8 | 14 | Submenu Meta |
+| GoalManual | nova | Manual | Manual | Manual | 6 / 6 / 6 | 14 | Submenu Meta |
+| AchBestLine | nova | Best: $1$ | Melhor: $1$ | Mejor: $1$ | 14 / 16 / 15 (`$1$`="999 dias") | 18 | Conquistas y=38%, TINY |
+| WeekdayLetters | nova | SMTWTFS | DSTQQSS | DLMXJVS | 7 / 7 / 7 | exatamente 7 | Conquistas, letras do gráfico (y=78%) |
+| SetBottle | nova | My bottle | Minha garrafa | Mi botella | 9 / 13 / 10 | 14 | Item de Ajustes `!` PT |
+| BottleTitle | nova | Bottle | Garrafa | Botella | 6 / 7 / 7 | 12 | Picker da garrafa, título y=17% |
+| SetSmartGoal | nova (Etapa 4) | Smart goal | Meta dinâmica | Meta dinámica | 10 / 13 / 13 | 14 | Item de Ajustes (toggle) |
+| SetSmartGoalSub | nova (Etapa 4) | Adds after workout | Soma após treinos | Suma tras entrenar | 18 / 17 / 18 | 18 | Sub-rótulo do toggle `!!` EN/ES |
+| PostWorkoutTitle | nova (Etapa 4) | Log workout water? | Bebeu no treino? | ¿Bebiste entrenando? | 18 / 16 / 20 | 20 | Título da notificação pós-treino, `scope="background"` `!!` ES |
+| UnitOz | nova | oz | oz | oz | 2 | 3 | Todas as telas, glance, notificação — `scope="background"` |
+| UnitLb | nova | lb | lb | lb | 2 | 3 | Meta por peso (04), submenu Meta (03) |
+| UnitL | nova | L | L | L | 1 | 2 | Glance — `scope="glance"` |
+| DecimalSep | nova | `.` | `,` | `,` | 1 | exatamente 1 | Glance (litros) — `scope="glance"` |
+| GoalReached | alterada (texto e uso) | Goal reached! | Meta atingida! | ¡Meta lograda! | 13 / 14 / 14 | 14 | Só na animação de meta (07), y=66%, SMALL `!!` PT/ES |
+| AnimGoalToday | alterada | $1$ today | $1$ hoje | $1$ hoy | 14 / 13 / 12 (`$1$`="99999 ml") | 14 | Animação de meta, linha 2, y=77% TINY `!!` EN |
+| WeightGoalResult | alterada | Goal: $1$ | Meta: $1$ | Meta: $1$ | 13 / 13 / 13 (`$1$`="6000 ml") | 15 | Meta por peso, y=81% |
+| ReminderBody | alterada | $1$ / $2$ $3$ | $1$ / $2$ $3$ | $1$ / $2$ $3$ | 15 ("99999 / 6000 ml") | 20 | Corpo das notificações, `scope="background"`; `$3$` = `UnitMl`/`UnitOz` |
+| UnitMl | alterada (escopo) | ml | ml | ml | 2 | — | Agora `scope="background"` (notificação + glance) |
+| AppName | alterada (escopo) | Water Reminder | Water Reminder | Water Reminder | 14 | 14 | Título do glance — `scope="glance"` |
+
+### Programadas para remoção (marcadas `[REMOVE]` nos XML; o programador apaga quando o código deixar de usar)
+
+| id | motivo | substituída por |
+|---|---|---|
+| Added500 | aviso montado por concatenação | `"+" + N + " " + unidade` |
+| AddLimitResult | sem teto | — |
+| AnimGoalTitle | frase única de meta | `GoalReached` |
+| OptGoalWeight | menu Meta | `OptGoal` + `GoalByWeight` |
+| OptGoalManual | menu Meta | `GoalManual` |
+| AchCurrent | Conquistas em uma tela | chama + número em STREAK |
+| AchBest | idem | `AchBestLine` |
+| SetResetStreak | "Zerar sequência" sai dos Ajustes (decisão do usuário) | — |
+| ConfirmResetStreak | idem | — |
+
+`AddTitleReached` nunca chegou aos XML (já removida na Etapa 2).
+
+### WeekdayLetters: dia inicial (para o programador)
+- Começa no **domingo**. Índice = `Gregorian.info(momento, Time.FORMAT_SHORT).day_of_week - 1` (no `FORMAT_SHORT`, `day_of_week` é número, 1 = domingo … 7 = sábado).
+- `letters.substring(i, i + 1)`. Os três idiomas seguem a mesma ordem: EN S M T W T F S · PT D S T Q Q S S · ES D L M X J V S (X = miércoles, convenção ES para não repetir M).
+- O gráfico mostra os 7 dias terminando em hoje (spec 08), então a ordem da string não depende de qual dia o relógio considera o início da semana.
+
+### Números decimais
+- `DecimalSep`: EN ".", PT ",", ES ",". Só o glance usa (litros com 1 casa: "1,2 / 2,5 L", "1.2 / 2.5 L"), montado por concatenação (inteiro + `DecimalSep` + 1 dígito), sem `format("%.1f")`.
+- Separador de milhar continua **sem uso** (ml/oz sem separador, como na Etapa 1). Não há chave para ele.
+- oz/lb sempre inteiros; versão "1.0.0" nunca passa pela regra decimal.
+
+### Casos críticos (Etapas 3–4)
+
+1. **HintHold (PT/ES, 16 com "1500 ml")** — passa dos 14 em TINY; cabe nos 17 com o fallback XTINY previsto na spec. Com a garrafa padrão ("+500 ml") fica em 15. Se nem o XTINY couber no simulador fr255: PT "Segure +$1$" (15), ES "Mantén +$1$" (15) — sem os dois-pontos, menos claro.
+2. **GoalReached (PT/ES, 14)** — no limite em SMALL a 66%. Pela corda (raio útil 0,89r; a 66% do 260 px a corda é ~216 px) há folga real. Fallback se truncar: "Meta batida!" (12) / "¡Logrado!" (9); se mudar, mudar no app inteiro (frase única).
+3. **UndoHint (EN/ES, 12)** — no limite, XTINY com largura máx. 52% (~135 px). "BACK" é o rótulo físico dos Forerunner; no vívoactive o botão de baixo não tem nome impresso, mas o toque na faixa também desfaz. Alternativa se o beta achar confuso: "Undo?" / "Desfazer?" / "¿Deshacer?" (5 / 9 / 10).
+4. **AnimGoalToday (EN, 14 com "99999 ml today")** — só no extremo de `TOTAL_MAX`; caso real ("2500 ml today") = 13. Fallback XTINY já previsto.
+5. **SetSmartGoalSub (EN/ES, 18)** — no limite do sub-rótulo. Alternativas: "After workouts" (14) / "Sube al entrenar" (16).
+6. **PostWorkoutTitle (ES, 20)** — no limite conservador do título do sistema. EN: o "Drink in workout?" da spec não é idiomático e "Drank during workout?" tem 21; escolhido "Log workout water?" (18), que combina com o botão "+500 ml". Alternativa ES: "¿Tomaste agua?" (14).
+7. **SetBottle (PT, 13)** — dentro dos 14, mas "Minha garrafa" tem "M" e "g" largos. Alternativa: "Garrafa" (7).

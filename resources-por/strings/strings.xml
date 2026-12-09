@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Português do Brasil. Placeholders no estilo Lang.format: $1$
+     Escopos: "background" também vale para glance e app; "glance" também vale para o app.
+     [REMOVE] = programada para remoção quando o código deixar de usar (ver docs/strings.md). -->
+<strings>
+    <string id="AppName" scope="glance">Water Reminder</string>
+
+    <!-- Tela principal -->
+    <string id="MainOfGoal">da meta</string>
+    <string id="StreakLabel">Sequência</string>
+    <string id="StreakDaysOne">1 dia</string>
+    <string id="StreakDaysMany">$1$ dias</string>
+    <string id="GoalReached">Meta atingida!</string>
+    <string id="HintMore">Mais</string>
+    <string id="UndoHint">BACK desfaz</string>
+    <string id="UndoHintTouch">Toque p/ desfazer</string>
+    <string id="UndoHintMenu">Desfazer no menu</string>
+    <string id="HintHold">Segure: +$1$</string>
+
+    <!-- Adicionar água -->
+    <string id="AddWaterTitle">Beber água</string>
+    <string id="AddFavSub">Favorita</string>
+    <string id="AddCustom">Personalizado</string>
+    <string id="AddCustomTitle">Quantidade</string>
+    <string id="AddUndo">Desfazer</string>
+
+    <!-- Animações -->
+    <string id="AnimGoalToday">$1$ hoje</string>
+    <string id="AnimBestTitle">Novo recorde!</string>
+
+    <!-- Opções -->
+    <string id="OptionsTitle">Opções</string>
+    <string id="OptGoal">Meta</string>
+    <string id="GoalByWeight">Por peso</string>
+    <string id="GoalManual">Manual</string>
+    <string id="OptAchievements">Conquistas</string>
+    <string id="OptSettings">Ajustes</string>
+
+    <!-- Conquistas -->
+    <string id="AchBestLine">Melhor: $1$</string>
+    <!-- 7 letras, índice = day_of_week do Gregorian - 1 (domingo primeiro) -->
+    <string id="WeekdayLetters">DSTQQSS</string>
+    <string id="UnitDayOne">dia</string>
+    <string id="UnitDayMany">dias</string>
+
+    <!-- Meta por peso -->
+    <string id="WeightTitle">Peso</string>
+    <string id="WeightGoalResult">Meta: $1$</string>
+
+    <!-- Meta manual -->
+    <string id="ManualGoalTitle">Meta diária</string>
+
+    <!-- Ajustes -->
+    <string id="SettingsTitle">Ajustes</string>
+    <string id="SetNotifications">Lembretes</string>
+    <string id="NotifStateOn">Ativados</string>
+    <string id="NotifStateOff">Desativados</string>
+    <string id="SetBottle">Minha garrafa</string>
+    <string id="BottleTitle">Garrafa</string>
+    <string id="SetSmartGoal">Meta dinâmica</string>
+    <string id="SetSmartGoalSub">Soma após treinos</string>
+    <string id="SetVibration">Vibração</string>
+    <string id="SetVibrationSub">Dentro do app</string>
+    <string id="SetAppSounds">Sons do app</string>
+    <string id="SetResetToday">Zerar hoje</string>
+    <string id="ConfirmResetToday">Zerar o total de hoje?</string>
+    <string id="SetVersion">Versão</string>
+
+    <!-- Lembretes -->
+    <string id="NotifTitle">Lembretes</string>
+    <string id="NotifEnabled">Ativados</string>
+    <string id="NotifMode">Horário</string>
+    <string id="NotifModeStd">Padrão</string>
+    <string id="NotifModeCustom">Personalizado</string>
+    <string id="NotifStart">Início</string>
+    <string id="NotifEnd">Fim</string>
+    <string id="NotifInterval">Intervalo</string>
+    <string id="ReminderTitle" scope="background">Hora de beber água</string>
+    <!-- $1$ = total, $2$ = meta, $3$ = UnitMl / UnitOz -->
+    <string id="ReminderBody" scope="background">$1$ / $2$ $3$</string>
+    <string id="PostWorkoutTitle" scope="background">Bebeu no treino?</string>
+
+    <!-- Unidades e formato de número -->
+    <string id="UnitMl" scope="background">ml</string>
+    <string id="UnitOz" scope="background">oz</string>
+    <string id="UnitL" scope="glance">L</string>
+    <string id="DecimalSep" scope="glance">,</string>
+    <string id="UnitKg">kg</string>
+    <string id="UnitLb">lb</string>
+    <string id="UnitMin">min</string>
+    <string id="UnitHour">h</string>
+    <string id="TimeAm">AM</string>
+    <string id="TimePm">PM</string>
+</strings>
