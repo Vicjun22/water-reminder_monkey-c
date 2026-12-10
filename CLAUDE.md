@@ -245,6 +245,7 @@ Candidatos já conhecidos: segundo botão na notificação (copo pequeno), títu
   - Lista Hoje: o título mostra o total quando cabe; a linha "Antes" virou "Sem horário".
   - Segurança M1–M4 aplicados (M5 não).
   - Resultado: 78 builds sem avisos; 42 testes; 116 strings × 6 idiomas; app 63,7 KB, background 8,1 KB, glance 11,9 KB.
+- **Publicada no GitHub em 2026-12-10:** PR #4 (squash `66e13a4`), tag e Release `1.1.0`. Pacote `dist/WaterReminder-1.1.0.iq` (fora do git). **Falta o usuário enviar o pacote à loja** com os textos de `docs/store/listing.md` (seção 1.1.0). Depois, testar no relógio real.
 **Candidato pós-1.1.0 (pedido do usuário, 2026-12-10):** escolha das melodias **dentro do app** (meta, recorde, medalha) em Ajustes → Sons, com prévia e "Sem som" (`Attention.playTone` com tons do sistema ou `ToneProfile` próprio). O som do lembrete (notificação) **não** é controlável pelo app (segue os alertas do relógio). Especialista deve validar som nos alto-falantes e quais famílias têm alto-falante (fēnix?).
 **Fica para o usuário decidir:** pedido de avaliação no relógio (`makeReviewTokenRequest`/`startUserReview`): o sistema fala com a loja, o que pode conflitar com a promessa "nunca se conecta". Não implementar sem decisão.
 
