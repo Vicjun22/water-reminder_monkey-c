@@ -11,11 +11,12 @@ enum OptionId {
     GOAL_SMART
 }
 
-// Sub-label refresh shared by the Options and Goal menus: only when the text changed.
+// Helpers shared by the menus. refresh: sub-label only when the text changed
+// (index -1 = item absent, e.g. findItemById found nothing).
 module MenuUtil {
 
     function refresh(menu as WatchUi.Menu2, index as Number, label as String) as Void {
-        var item = menu.getItem(index);
+        var item = (index >= 0) ? menu.getItem(index) : null;
         if (item != null && !label.equals(item.getSubLabel())) {
             item.setSubLabel(label);
             menu.updateItem(item, index);

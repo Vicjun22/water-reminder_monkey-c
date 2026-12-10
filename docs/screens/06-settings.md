@@ -131,3 +131,9 @@ Nenhuma dessas strings vai para o background nem para o glance (sem `scope`).
 
 - Quantidades logo abaixo de Minha garrafa (mesmo assunto). `onShow` atualiza os sub-rótulos 1–4.
 - Picker Garrafa, Unidades e navegação sem mudança. Nenhuma string nova além das da 09 e da 13.
+
+---
+
+## v1.2.0 (vale sobre o resto deste arquivo)
+
+O item 6 deixa de ser o toggle "Sons do app" (`SetAppSounds`, removida dos 6 idiomas): passa a ser `MenuItem` `SET_SOUNDS` com rótulo `SetSounds` e sub-rótulo de resumo, que abre o submenu Sons. Existe em todos os aparelhos com `Caps.SOUNDS` (todos menos vívoactive 5/6). Detalhes, prioridade do sub-rótulo, submenu e menus de escolha: **spec 14-sounds**. `onShow` também atualiza o sub-rótulo de Sons (item achado por id).

@@ -1,10 +1,12 @@
-# Página da loja (Connect IQ Store), versão 1.1.0
+# Página da loja (Connect IQ Store), versão 1.2.0
 
-Autor: agente `localization`. Data: 2026-12-09.
+Autor: agente `localization`. Data: 2026-12-09; seção 1.2.0 em 2026-12-10.
+
+**Versão 1.2.0 (2026-12-10):** a descrição completa (seção 3) passou a ser a da 1.2.0, com os argumentos nas primeiras linhas (não acorda de madrugada, calado no treino, não lembra logo após registrar), FAQ curta ("Por que não recebi lembrete?", "Por que o aviso não tem som?", "Como trocar ml/oz?"), sons escolhidos por evento em todos os relógios menos vívoactive (substitui "sons só nos Forerunner") e linha final pedindo avaliação, sem incentivo (`docs/market/2026-12-10-top1.md`, B2/B3/B6). Para caber em 4000, saíram da descrição: o item "Silencioso durante treinos…" (coberto pelas primeiras linhas e pela FAQ), "Tela principal…", "O dia vira sozinho…", o item ml/oz (coberto pela FAQ) e "lista completa nesta página"; resumo da noite, complicação e privacidade ficaram mais curtos. Tamanhos medidos (caracteres, quebras de linha contadas como 1): EN 3575–3599, PT 3775–3799, ES 3937–3949, DE 3918–3924, FR 3905–3911, IT 3900–3904 (todas ≤ 3950). A descrição da 1.1.0 está no histórico do git (commit `fa222a5`). Novidades da 1.2.0 na seção 5.
 Fontes: CLAUDE.md, README.md, CHANGELOG.md (0.4.2 a 0.6.0), `docs/market/2026-12-09-hidratacao.md`, `manifest.xml` e os `strings.xml` dos 3 idiomas.
 
 Como usar este arquivo:
-- Cada campo está em um bloco de texto pronto para copiar e colar no Developer Dashboard. A loja não interpreta markdown: os blocos usam só parágrafos, títulos em maiúsculas e listas com "•". O campo "What's new" recusa o caractere ">" (e, por segurança, "<" e setas): para caminhos de menu, use "Quantidades (em Ajustes)". A descrição completa aceita no máximo 4000 caracteres: hoje vai de 3314 (EN) a 3845 (FR); ao acrescentar texto, recontar (o francês é o mais longo).
+- Cada campo está em um bloco de texto pronto para copiar e colar no Developer Dashboard. A loja não interpreta markdown: os blocos usam só parágrafos, títulos em maiúsculas e listas com "•". O campo "What's new" recusa o caractere ">" (e, por segurança, "<" e setas): para caminhos de menu, use "Quantidades (em Ajustes)". A descrição completa aceita no máximo 4000 caracteres: na 1.2.0 vai de ~3590 (EN) a ~3945 (ES); ao acrescentar texto, recontar (ES, DE, FR e IT ficam todos perto de 3900–3950).
 - Inglês é o idioma principal da página; português (Brasil), espanhol (neutro), alemão, francês e italiano entram como traduções. As seções DE/FR/IT foram traduzidas do texto em inglês (2026-12-09).
 - Os nomes de telas e ajustes citados são os mesmos que aparecem no app em cada idioma (ex.: EN "Smart goal" / PT e ES "Meta dinâmica"; EN "Streak" / PT "Sequência" / ES "Racha").
 - Nenhum concorrente é citado. Só aparecem funcionalidades que existem na versão atual.
@@ -57,22 +59,28 @@ PT evita "offline" na frase curta (termo comum, mas "sem internet" é mais diret
 ### EN
 
 ```text
-Water Reminder helps you drink enough water every day, right from your wrist. Log a drink with one press, get reminders only when you need them, and build a streak of days with your goal reached.
+Water Reminder helps you drink enough water every day, with reminders that know when to stay quiet:
+• They never wake you up at night: only in your reminder hours, never in sleep hours or Do Not Disturb
+• Silent during your workout
+• No reminder right after you log a drink
 
-Everything runs on the watch: no phone, no internet, no account. Nothing leaves your watch.
+Log a drink with one press and build a streak of days with your goal reached. Everything runs on the watch: no phone, no internet, no account.
+
+QUICK ANSWERS
+Why didn't I get a reminder? None is sent outside your hours or active days, when paused today, in Do Not Disturb or sleep hours, during a workout, once your goal is reached, when you're on pace or if you drank less than one interval ago.
+Why does the reminder have no sound? Reminder sound and vibration follow your watch's alert settings; the app can't change them.
+How do I switch between ml and oz? Settings, Units: automatic (follows your watch), metric or imperial.
 
 QUICK LOGGING
 • Hold START for 1.5 seconds (or touch and hold the screen) to add your favorite bottle
 • Or open Add water and pick your bottle, one of your quick amounts (editable in Settings) or a custom amount
 • Logged by mistake? Undo right after logging, or open the Today list to see every drink with its time and delete any one
-• Main screen with today's total, your goal, a progress ring and your real percentage, even above 100%
 
 SMART REMINDERS
 • Reminders work with the app closed: every hour from 8 AM to 10 PM, or your own start, end, interval (30 min to 3 h) and active days. Need a break? "Pause today"
 • Pace mode (on by default): you're reminded only when you're behind the expected pace for the day
-• Silent during workouts, in Do Not Disturb, during your sleep hours, after you reach your goal and right after you log a drink
 • Log your bottle or a smaller amount straight from the reminder
-• Evening summary, 1 hour before reminders end: how much is left to reach your goal, or that a new streak record is within reach. At most once a day, and only if the goal isn't reached yet
+• Evening summary 1 hour before reminders end: how much is left, or a streak record within reach. At most once a day
 
 GOALS THAT FOLLOW YOUR TRAINING
 • Daily goal by weight (35 ml per kg) or set manually
@@ -84,47 +92,53 @@ ACHIEVEMENTS
 • Last 7 days chart with your goal line, and a 30-day calendar
 • Milestones: 7, 30, 100 and 365-day streaks, and 100 L of water
 • Stats: 7-day average, lifetime total, days with goal reached in the last 30 days and your best day
-• Animation and vibration when you reach your goal or a new record (plus sounds on Forerunner)
+• Animation and vibration for your goal, a new record or a medal, with the sound you choose for each: preview it or pick "No sound" (Settings, Sounds; not on vívoactive)
 
 ALWAYS IN SIGHT
 • Glance with today's summary, your pace and the time of the next reminder
 • Pace marker on the ring and in the glance: where you should be right now
-• Complication with today's progress (%) for compatible watch faces, such as Face It and Connect IQ faces that support complications
+• Complication with today's progress (%) for compatible watch faces (Face It, Connect IQ faces)
 
 MADE FOR YOUR WATCH
 • Full control with buttons and with touch: on watches without a touchscreen, everything works with the buttons
-• ml/kg or oz/lb: automatic (follows your watch), metric or imperial
 • English, German, French, Italian, Portuguese and Spanish, following your watch language
-• The day rolls over on its own, even with the app open at midnight
 • Your data is kept when the app is updated
 
 COMPATIBLE DEVICES
-Forerunner, fēnix, epix, Enduro, Instinct 3 AMOLED, MARQ, D2, Descent, Venu, vívoactive, Approach (65 models; full list on this page)
+Forerunner, fēnix, epix, Enduro, Instinct 3 AMOLED, MARQ, D2, Descent, Venu, vívoactive, Approach (65 models)
 
 PRIVACY
 Water Reminder is 100% offline. It never connects to your phone or to the internet, and nothing leaves your watch. The app does not request the communication permission: you can check the permission list on this page.
 • Permissions: background (reminders), notifications, user profile (only workout times and sleep hours, never shown or shared) and complication publisher (only today's %)
+
+Enjoying Water Reminder? Please rate it on this page: it helps other people find it.
 ```
 
 ### PT
 
 ```text
-O Water Reminder ajuda você a beber água suficiente todos os dias, direto do pulso. Registre em um clique, receba lembretes só quando precisa e mantenha uma sequência de dias com a meta batida.
+O Water Reminder ajuda você a beber água suficiente todos os dias, com lembretes que sabem a hora de ficar quietos:
+• Não acordam você de madrugada: só no horário dos lembretes, nunca no horário de sono nem no "Não perturbe"
+• Calados durante o treino
+• Não lembram logo depois que você registrou
 
-Tudo funciona no relógio: sem celular, sem internet, sem conta. Nenhum dado sai do relógio.
+Registre em um clique e mantenha uma sequência de dias com a meta batida. Tudo funciona no relógio: sem celular, sem internet, sem conta.
+
+PERGUNTAS RÁPIDAS
+Por que não recebi lembrete? Não há lembrete fora do horário ou dos dias ativos, com "Pausar hoje", no "Não perturbe" ou no horário de sono, durante um treino, com a meta batida, quando você está no ritmo ou se bebeu há menos de um intervalo.
+Por que o aviso não tem som? O som e a vibração dos lembretes seguem os alertas do relógio; o app não consegue mudá-los.
+Como trocar ml/oz? Em Ajustes, Unidades: automático (segue o relógio), métrico ou imperial.
 
 REGISTRO RÁPIDO
 • Segure START por 1,5 segundo (ou toque e segure a tela) para adicionar sua garrafa favorita
 • Ou abra Beber água e escolha sua garrafa, uma das suas quantidades rápidas (editáveis em Ajustes) ou uma quantidade personalizada
 • Registrou sem querer? Desfaça logo depois, ou abra a lista Hoje para ver cada registro com a hora e apagar qualquer um
-• Tela principal com o total de hoje, a meta, um anel de progresso e o percentual real, inclusive acima de 100%
 
 LEMBRETES INTELIGENTES
 • Os lembretes funcionam com o app fechado: de hora em hora das 8h às 22h, ou com início, fim, intervalo (de 30 min a 3 h) e dias ativos escolhidos por você. Quer um descanso? "Pausar hoje"
 • Por ritmo (ligado por padrão): você só é lembrado quando está atrás do ritmo esperado para o dia
-• Silêncio durante treinos, no "Não perturbe", no horário de sono, depois que a meta foi batida e logo após um registro
 • Registre sua garrafa ou uma quantidade menor direto no lembrete
-• Resumo da noite, 1 hora antes do fim dos lembretes: quanto falta para a meta ou se um novo recorde de sequência está ao seu alcance. No máximo uma vez por dia e só se a meta ainda não foi batida
+• Resumo da noite, 1 hora antes do fim dos lembretes: quanto falta ou um recorde de sequência ao seu alcance. No máximo uma vez por dia
 
 METAS QUE ACOMPANHAM SEU TREINO
 • Meta diária pelo peso (35 ml por kg) ou manual
@@ -136,47 +150,53 @@ CONQUISTAS
 • Gráfico dos últimos 7 dias com a linha da meta e calendário de 30 dias
 • Medalhas: sequências de 7, 30, 100 e 365 dias e 100 L de água
 • Estatísticas: média dos últimos 7 dias, total bebido, dias com meta batida nos últimos 30 dias e seu melhor dia
-• Animação e vibração ao bater a meta ou um novo recorde (e sons nos Forerunner)
+• Animação e vibração ao bater a meta, fazer um novo recorde ou ganhar uma medalha, com o som que você escolher para cada um: ouça a prévia ou escolha "Sem som" (Ajustes, Sons; exceto vívoactive)
 
 SEMPRE À VISTA
 • Resumo (glance) com o dia de hoje, seu ritmo e o horário do próximo lembrete
 • Marcador de ritmo no anel e no resumo: onde você deveria estar agora
-• Complicação com o progresso do dia (%) para mostradores compatíveis, como o Face It e mostradores Connect IQ que aceitam complicações
+• Complicação com o progresso do dia (%) para mostradores compatíveis (Face It, mostradores Connect IQ)
 
 FEITO PARA O SEU RELÓGIO
 • Controle completo por botões e por toque: nos relógios sem tela de toque, tudo funciona pelos botões
-• ml/kg ou oz/lb: automático (segue o relógio), métrico ou imperial
 • Português, inglês, espanhol, alemão, francês e italiano, conforme o idioma do relógio
-• O dia vira sozinho, mesmo com o app aberto à meia-noite
 • Seus dados são mantidos quando o app é atualizado
 
 APARELHOS COMPATÍVEIS
-Forerunner, fēnix, epix, Enduro, Instinct 3 AMOLED, MARQ, D2, Descent, Venu, vívoactive, Approach (65 modelos; lista completa nesta página)
+Forerunner, fēnix, epix, Enduro, Instinct 3 AMOLED, MARQ, D2, Descent, Venu, vívoactive, Approach (65 modelos)
 
 PRIVACIDADE
 O Water Reminder é 100% offline. Ele nunca se conecta ao celular nem à internet, e nenhum dado sai do relógio. O app não pede a permissão de comunicação: confira na lista de permissões desta página.
 • Permissões: segundo plano (lembretes), notificações, perfil do usuário (só horários de treino e de sono, nunca exibidos nem compartilhados) e publicação de complicação (só o % do dia)
+
+Gostou do Water Reminder? Avalie o app nesta página: isso ajuda outras pessoas a encontrá-lo.
 ```
 
 ### ES
 
 ```text
-Water Reminder te ayuda a beber suficiente agua todos los días, desde tu muñeca. Registra con una sola pulsación, recibe recordatorios solo cuando los necesitas y mantén una racha de días con la meta cumplida.
+Water Reminder te ayuda a beber suficiente agua todos los días, con recordatorios que saben cuándo callar:
+• No te despiertan de madrugada: solo en tu horario de recordatorios, nunca en tu horario de sueño ni en "No molestar"
+• En silencio durante el entrenamiento
+• No te avisan justo después de un registro
 
-Todo funciona en el reloj: sin teléfono, sin internet, sin cuenta. Ningún dato sale del reloj.
+Registra con una sola pulsación y mantén una racha de días con la meta cumplida. Todo funciona en el reloj: sin teléfono, sin internet, sin cuenta.
+
+PREGUNTAS RÁPIDAS
+¿Por qué no recibí un recordatorio? No hay avisos fuera de tu horario o de los días activos, con "Pausar hoy", en "No molestar" o en tu horario de sueño, durante un entrenamiento, con la meta cumplida, si vas al ritmo o si bebiste hace menos de un intervalo.
+¿Por qué el aviso no tiene sonido? El sonido y la vibración de los recordatorios siguen las alertas del reloj; la app no puede cambiarlos.
+¿Cómo cambio entre ml y oz? En Ajustes, Unidades: automático (según el reloj), métrico o imperial.
 
 REGISTRO RÁPIDO
 • Mantén pulsado START 1,5 segundos (o mantén el dedo en la pantalla) para añadir tu botella favorita
 • O abre Añadir agua y elige tu botella, una de tus cantidades rápidas (editables en Ajustes) o una cantidad personalizada
 • ¿Te equivocaste? Deshaz justo después, o abre la lista Hoy para ver cada registro con su hora y borrar el que quieras
-• Pantalla principal con el total de hoy, la meta, un anillo de progreso y el porcentaje real, incluso por encima del 100 %
 
 RECORDATORIOS INTELIGENTES
 • Los recordatorios funcionan con la app cerrada: cada hora de 8:00 a 22:00, o con el inicio, el fin, el intervalo (de 30 min a 3 h) y los días activos que elijas. ¿Un descanso? "Pausar hoy"
 • Por ritmo (activado por defecto): solo te avisa cuando vas por detrás del ritmo esperado del día
-• Silencio durante los entrenamientos, en "No molestar", en tu horario de sueño, después de cumplir la meta y justo después de un registro
 • Registra tu botella o una cantidad menor directamente desde el recordatorio
-• Resumen de la noche, 1 hora antes del fin de los recordatorios: cuánto falta para la meta o si un nuevo récord de racha está a tu alcance. Como máximo una vez al día y solo si la meta aún no se ha cumplido
+• Resumen de la noche, 1 hora antes del fin de los recordatorios: cuánto falta o un récord de racha a tu alcance. Como máximo una vez al día
 
 METAS QUE SIGUEN TU ENTRENAMIENTO
 • Meta diaria según tu peso (35 ml por kg) o manual
@@ -188,182 +208,200 @@ LOGROS
 • Gráfico de los últimos 7 días con la línea de la meta y calendario de 30 días
 • Medallas: rachas de 7, 30, 100 y 365 días y 100 L de agua
 • Estadísticas: promedio de los últimos 7 días, total bebido, días con la meta cumplida en los últimos 30 días y tu mejor día
-• Animación y vibración al cumplir la meta o lograr un nuevo récord (y sonidos en los Forerunner)
+• Animación y vibración al cumplir la meta, lograr un nuevo récord o ganar una medalla, con el sonido que elijas para cada uno: escucha la vista previa o elige "Sin sonido" (Ajustes, Sonidos; excepto vívoactive)
 
 SIEMPRE A LA VISTA
 • Vistazo (glance) con el resumen de hoy, tu ritmo y la hora del próximo recordatorio
 • Marcador de ritmo en el anillo y en el vistazo: dónde deberías estar ahora
-• Complicación con el progreso del día (%) para esferas compatibles, como Face It y esferas Connect IQ que admiten complicaciones
+• Complicación con el progreso del día (%) para esferas compatibles (Face It, esferas Connect IQ)
 
 HECHO PARA TU RELOJ
 • Control completo con botones y con pantalla táctil: en los relojes sin pantalla táctil, todo funciona con los botones
-• ml/kg u oz/lb: automático (según el reloj), métrico o imperial
 • Español, inglés, portugués, alemán, francés e italiano, según el idioma del reloj
-• El día cambia solo, incluso con la app abierta a medianoche
 • Tus datos se conservan al actualizar la app
 
 DISPOSITIVOS COMPATIBLES
-Forerunner, fēnix, epix, Enduro, Instinct 3 AMOLED, MARQ, D2, Descent, Venu, vívoactive, Approach (65 modelos; lista completa en esta página)
+Forerunner, fēnix, epix, Enduro, Instinct 3 AMOLED, MARQ, D2, Descent, Venu, vívoactive, Approach (65 modelos)
 
 PRIVACIDAD
 Water Reminder es 100 % sin conexión. Nunca se conecta al teléfono ni a internet, y ningún dato sale del reloj. La app no pide el permiso de comunicación: puedes comprobarlo en la lista de permisos de esta página.
 • Permisos: segundo plano (recordatorios), notificaciones, perfil de usuario (solo horarios de entrenamiento y de sueño, nunca mostrados ni compartidos) y publicación de complicaciones (solo el % del día)
+
+¿Te gusta Water Reminder? Califícala en esta página: ayuda a que otras personas la encuentren.
 ```
 
 ### DE
 
 ```text
-Water Reminder hilft dir, jeden Tag genug Wasser zu trinken, direkt am Handgelenk. Erfasse ein Getränk mit einem Tastendruck, erhalte Erinnerungen nur dann, wenn du sie brauchst, und baue eine Serie von Tagen mit erreichtem Ziel auf.
+Water Reminder hilft dir, jeden Tag genug Wasser zu trinken, mit Erinnerungen, die wissen, wann sie still sein sollen:
+• Sie wecken dich nie nachts: nur in deinen Erinnerungszeiten, nie in der Schlafenszeit oder bei „Nicht stören“
+• Stumm während des Trainings
+• Keine Erinnerung direkt nach einem Eintrag
 
-Alles läuft auf der Uhr: kein Handy, kein Internet, kein Konto. Keine Daten verlassen deine Uhr.
+Erfasse ein Getränk mit einem Tastendruck und baue eine Serie von Tagen mit erreichtem Ziel auf. Alles läuft auf der Uhr: kein Handy, kein Internet, kein Konto.
+
+KURZE ANTWORTEN
+Warum kam keine Erinnerung? Es gibt keine außerhalb deiner Zeiten oder aktiven Tage, bei „Heute Pause“, bei „Nicht stören“ oder in der Schlafenszeit, während eines Trainings, nach Erreichen des Ziels, wenn du im Plan liegst oder vor weniger als einem Intervall getrunken hast.
+Warum hat die Erinnerung keinen Ton? Ton und Vibration folgen den Alarmeinstellungen der Uhr; die App kann sie nicht ändern.
+Wie wechsle ich zwischen ml und oz? Einstellungen, Einheiten: automatisch (wie die Uhr), metrisch oder imperial.
 
 SCHNELL ERFASSEN
 • Halte START 1,5 Sekunden gedrückt (oder berühre und halte den Bildschirm), um deine Lieblingsflasche hinzuzufügen
 • Oder öffne Trinken und wähle deine Flasche, eine deiner Schnellmengen (in den Einstellungen änderbar) oder eine eigene Menge
-• Versehentlich erfasst? Direkt danach rückgängig machen oder in der Liste „Heute“ jeden Eintrag mit Uhrzeit sehen und beliebige löschen
-• Hauptbildschirm mit der heutigen Menge, deinem Ziel, einem Fortschrittsring und deinem echten Prozentwert, auch über 100 %
+• Versehentlich erfasst? Direkt danach rückgängig machen oder einen beliebigen Eintrag in der Liste „Heute“ (mit Uhrzeit) löschen
 
 INTELLIGENTE ERINNERUNGEN
 • Erinnerungen funktionieren auch bei geschlossener App: stündlich von 8 bis 22 Uhr oder mit eigenem Beginn, Ende, Intervall (30 Min. bis 3 Std.) und aktiven Tagen. Pause nötig? „Heute Pause“
 • Nach Plan (standardmäßig aktiviert): Du wirst nur erinnert, wenn du hinter dem erwarteten Tagesverlauf liegst
-• Stumm während des Trainings, bei „Nicht stören“, in deiner Schlafenszeit, nach Erreichen des Ziels und direkt nach einem Eintrag
 • Erfasse deine Flasche oder eine kleinere Menge direkt aus der Erinnerung
-• Abendübersicht 1 Stunde vor Ende der Erinnerungen: wie viel noch bis zum Ziel fehlt oder dass ein neuer Serienrekord in Reichweite ist. Höchstens einmal am Tag und nur, wenn das Ziel noch nicht erreicht ist
+• Abendübersicht 1 Stunde vor Ende der Erinnerungen: wie viel noch fehlt oder ein Serienrekord in Reichweite. Höchstens einmal am Tag
 
 ZIELE, DIE SICH DEINEM TRAINING ANPASSEN
 • Tagesziel nach Gewicht (35 ml pro kg) oder manuell
 • Auto-Ziel (optional): plus 500 ml pro Trainingsstunde, bis zu 1.500 ml pro Tag
-• Nach dem Training fragt eine Benachrichtigung, ob du dabei getrunken hast, mit einer Taste zum Erfassen deiner Flasche
+• Nach dem Training fragt eine Benachrichtigung, ob du getrunken hast, mit Taste zum Erfassen deiner Flasche
 
 ERFOLGE
 • Aktuelle und beste Serie, mit Hinweis, wenn dein Rekord nah ist
 • Diagramm der letzten 7 Tage mit Ziellinie und ein 30-Tage-Kalender
 • Medaillen: Serien von 7, 30, 100 und 365 Tagen und 100 L Wasser
-• Statistiken: Durchschnitt der letzten 7 Tage, Gesamtmenge, Tage mit erreichtem Ziel in den letzten 30 Tagen und dein bester Tag
-• Animation und Vibration, wenn du dein Ziel oder einen neuen Rekord erreichst (plus Töne auf der Forerunner)
+• Statistiken: 7-Tage-Durchschnitt, Gesamtmenge, Tage mit erreichtem Ziel (letzte 30) und dein bester Tag
+• Animation und Vibration bei erreichtem Ziel, neuem Rekord oder neuer Medaille, mit dem Ton deiner Wahl für jedes Ereignis: vorher anhören oder „Kein Ton“ wählen (Einstellungen, Töne; nicht auf vívoactive)
 
 IMMER IM BLICK
 • Übersicht (Glance) mit dem heutigen Stand, deinem Plan-Status und der Uhrzeit der nächsten Erinnerung
 • Plan-Markierung auf dem Ring und in der Übersicht: wo du jetzt stehen solltest
-• Komplikation mit dem heutigen Fortschritt (%) für kompatible Zifferblätter, z. B. Face It und Connect IQ-Zifferblätter, die Komplikationen unterstützen
+• Komplikation mit dem heutigen Fortschritt (%) für kompatible Zifferblätter (Face It, Connect IQ-Zifferblätter)
 
 FÜR DEINE UHR GEMACHT
-• Volle Bedienung mit Tasten und per Touch: Auf Uhren ohne Touchscreen funktioniert alles mit den Tasten
-• ml/kg oder oz/lb: automatisch (wie die Uhr), metrisch oder imperial
+• Volle Bedienung per Tasten und Touch; ohne Touchscreen geht alles mit den Tasten
 • Deutsch, Englisch, Französisch, Italienisch, Portugiesisch und Spanisch, je nach Sprache der Uhr
-• Der Tag wechselt von selbst, auch wenn die App um Mitternacht geöffnet ist
 • Deine Daten bleiben bei App-Updates erhalten
 
 KOMPATIBLE GERÄTE
-Forerunner, fēnix, epix, Enduro, Instinct 3 AMOLED, MARQ, D2, Descent, Venu, vívoactive, Approach (65 Modelle; vollständige Liste auf dieser Seite)
+Forerunner, fēnix, epix, Enduro, Instinct 3 AMOLED, MARQ, D2, Descent, Venu, vívoactive, Approach (65 Modelle)
 
 DATENSCHUTZ
-Water Reminder ist zu 100 % offline. Die App verbindet sich nie mit dem Handy oder dem Internet, und keine Daten verlassen deine Uhr. Die App fordert keine Kommunikationsberechtigung an: Du kannst das in der Liste der Berechtigungen auf dieser Seite prüfen.
+100 % offline: Die App verbindet sich nie mit Handy oder Internet, keine Daten verlassen deine Uhr, und sie fordert keine Kommunikationsberechtigung an (siehe Berechtigungen auf dieser Seite).
 • Berechtigungen: Hintergrund (Erinnerungen), Benachrichtigungen, Benutzerprofil (nur Trainings- und Schlafzeiten, nie angezeigt oder geteilt) und Komplikationen (nur der heutige %-Wert)
+
+Gefällt dir Water Reminder? Bewerte die App auf dieser Seite: Das hilft anderen, sie zu finden.
 ```
 
 ### FR
 
 ```text
-Water Reminder vous aide à boire assez d'eau chaque jour, directement depuis votre poignet. Enregistrez une boisson d'une seule pression, recevez des rappels uniquement quand vous en avez besoin et construisez une série de jours avec votre objectif atteint.
+Water Reminder vous aide à boire assez d'eau chaque jour, avec des rappels qui savent se taire :
+• Ils ne vous réveillent jamais la nuit : uniquement à vos heures de rappel, ni pendant le sommeil ni en « Ne pas déranger »
+• Silencieux pendant l'entraînement
+• Pas de rappel juste après un enregistrement
 
-Tout fonctionne sur la montre : pas de téléphone, pas d'internet, pas de compte. Aucune donnée ne quitte votre montre.
+Enregistrez d'une seule pression et enchaînez les jours avec l'objectif atteint. Tout fonctionne sur la montre : pas de téléphone, pas d'internet, pas de compte.
+
+QUESTIONS RAPIDES
+Pourquoi pas de rappel ? Aucun rappel hors de vos heures ou jours actifs, en « Pause du jour », en « Ne pas déranger » ou pendant le sommeil, pendant un entraînement, objectif atteint, si vous êtes dans le rythme ou si vous avez bu il y a moins d'un intervalle.
+Pourquoi le rappel est-il sans son ? Le son et la vibration des rappels suivent les alertes de la montre ; l'app ne peut pas les modifier.
+Comment passer de ml à oz ? Paramètres, Unités : automatique (selon la montre), métrique ou impérial.
 
 SAISIE RAPIDE
 • Maintenez START 1,5 seconde (ou maintenez le doigt sur l'écran) pour ajouter votre gourde favorite
-• Ou ouvrez Ajout d'eau et choisissez votre gourde, une de vos quantités rapides (modifiables dans Paramètres) ou une quantité personnalisée
-• Une erreur ? Annulez juste après, ou ouvrez la liste Aujourd'hui pour voir chaque prise avec son heure et supprimer celle que vous voulez
-• Écran principal avec le total du jour, votre objectif, un anneau de progression et votre pourcentage réel, même au-delà de 100 %
+• Ou ouvrez Ajout d'eau : votre gourde, une quantité rapide (modifiable dans Paramètres) ou personnalisée
+• Une erreur ? Annulez juste après, ou supprimez n'importe quelle prise de la liste Aujourd'hui, avec son heure
 
 RAPPELS INTELLIGENTS
-• Les rappels fonctionnent même app fermée : toutes les heures de 8 h à 22 h, ou avec le début, la fin, l'intervalle (de 30 min à 3 h) et les jours actifs de votre choix. Une pause ? « Pause du jour »
-• Rythme (activé par défaut) : vous n'êtes rappelé que si vous êtes en retard sur le rythme prévu de la journée
-• Silencieux pendant l'entraînement, en mode « Ne pas déranger », pendant vos heures de sommeil, une fois l'objectif atteint et juste après un enregistrement
+• Les rappels fonctionnent même app fermée : toutes les heures de 8 h à 22 h, ou avec vos propres début, fin, intervalle (30 min à 3 h) et jours actifs. Une pause ? « Pause du jour »
+• Rythme (activé par défaut) : un rappel seulement si vous êtes en retard sur le rythme prévu
 • Enregistrez votre gourde ou une quantité plus petite directement depuis le rappel
-• Résumé du soir, 1 heure avant la fin des rappels : ce qu'il reste pour l'objectif, ou un record de série à portée. Une fois par jour au plus, si l'objectif n'est pas atteint
+• Résumé du soir, 1 heure avant la fin des rappels : ce qu'il reste, ou un record de série à portée. Une fois par jour au plus
 
 DES OBJECTIFS QUI SUIVENT VOTRE ENTRAÎNEMENT
 • Objectif quotidien selon le poids (35 ml par kg) ou manuel
 • Objectif auto (facultatif) : ajoute 500 ml par heure d'entraînement, jusqu'à 1 500 ml par jour
-• Après un entraînement, une notification vous demande si vous avez bu pendant l'effort, avec un bouton pour enregistrer votre gourde
+• Après un entraînement, une notification demande si vous avez bu, avec un bouton pour enregistrer votre gourde
 
 RÉUSSITES
 • Série actuelle et meilleure série, avec un signal quand votre record est proche
 • Graphique des 7 derniers jours avec la ligne d'objectif, et calendrier de 30 jours
 • Médailles : séries de 7, 30, 100 et 365 jours, et 100 L d'eau
-• Statistiques : moyenne sur 7 jours, total bu, jours avec objectif atteint sur les 30 derniers jours et votre meilleur jour
-• Animation et vibration quand vous atteignez votre objectif ou un nouveau record (et sons sur les Forerunner)
+• Statistiques : moyenne sur 7 jours, total bu, jours avec objectif atteint sur 30 jours et meilleur jour
+• Animation et vibration pour l'objectif, un nouveau record ou une médaille, avec le son de votre choix pour chacun : écoutez-le ou choisissez « Aucun son » (Paramètres, Sons ; sauf vívoactive)
 
 TOUJOURS EN VUE
 • Résumé (glance) avec le bilan du jour, votre rythme et l'heure du prochain rappel
-• Repère de rythme sur l'anneau et dans le résumé : où vous devriez en être maintenant
+• Repère de rythme sur l'anneau et dans le résumé : où vous devriez en être
 • Complication avec la progression du jour (%) pour les cadrans compatibles (Face It, cadrans Connect IQ)
 
 CONÇU POUR VOTRE MONTRE
-• Contrôle complet avec les boutons et l'écran tactile : sur les montres sans écran tactile, tout fonctionne avec les boutons
-• ml/kg ou oz/lb : automatique (selon la montre), métrique ou impérial
+• Contrôle complet par boutons et écran tactile ; sans écran tactile, tout se fait aux boutons
 • Français, anglais, allemand, italien, portugais et espagnol, selon la langue de la montre
-• Le jour change tout seul, même avec l'app ouverte à minuit
 • Vos données sont conservées lors des mises à jour de l'app
 
 APPAREILS COMPATIBLES
-Forerunner, fēnix, epix, Enduro, Instinct 3 AMOLED, MARQ, D2, Descent, Venu, vívoactive, Approach (65 modèles ; liste complète sur cette page)
+Forerunner, fēnix, epix, Enduro, Instinct 3 AMOLED, MARQ, D2, Descent, Venu, vívoactive, Approach (65 modèles)
 
 CONFIDENTIALITÉ
-Water Reminder est 100 % hors ligne. L'app ne se connecte jamais au téléphone ni à internet, et aucune donnée ne quitte votre montre. Elle ne demande pas l'autorisation de communication : vous pouvez le vérifier dans la liste des autorisations de cette page.
+100 % hors ligne : l'app ne se connecte jamais au téléphone ni à internet, aucune donnée ne quitte la montre et elle ne demande pas l'autorisation de communication (voir la liste des autorisations sur cette page).
 • Autorisations : arrière-plan (rappels), notifications, profil utilisateur (uniquement heures d'entraînement et de sommeil, jamais affichées ni partagées) et complications (uniquement le % du jour)
+
+Vous aimez Water Reminder ? Notez l'app sur cette page : cela aide d'autres personnes à la trouver.
 ```
 
 ### IT
 
 ```text
-Water Reminder ti aiuta a bere abbastanza acqua ogni giorno, direttamente dal polso. Registra un bicchiere con una sola pressione, ricevi promemoria solo quando servono e costruisci una serie di giorni con l'obiettivo raggiunto.
+Water Reminder ti aiuta a bere abbastanza acqua ogni giorno, con promemoria che sanno quando tacere:
+• Non ti svegliano mai di notte: solo nelle ore dei promemoria, mai nelle ore di sonno o in "Non disturbare"
+• Silenziosi durante l'allenamento
+• Nessun promemoria subito dopo una registrazione
 
-Tutto funziona sull'orologio: niente telefono, niente internet, nessun account. Nessun dato lascia l'orologio.
+Registra con una sola pressione e costruisci una serie di giorni con l'obiettivo raggiunto. Tutto funziona sull'orologio: niente telefono, niente internet, nessun account.
+
+DOMANDE RAPIDE
+Perché non ho ricevuto un promemoria? Non arriva fuori dalle tue ore o dai giorni attivi, con "Pausa oggi", in "Non disturbare" o nelle ore di sonno, durante un allenamento, a obiettivo raggiunto, se sei in ritmo o se hai bevuto meno di un intervallo fa.
+Perché il promemoria non ha suono? Suono e vibrazione dei promemoria seguono gli avvisi dell'orologio; l'app non può modificarli.
+Come passo da ml a oz? Impostazioni, Unità: automatico (come l'orologio), metrico o imperiale.
 
 REGISTRAZIONE RAPIDA
 • Tieni premuto START per 1,5 secondi (o tieni il dito sullo schermo) per aggiungere la tua borraccia preferita
 • Oppure apri Bere acqua e scegli la borraccia, una delle tue quantità rapide (modificabili in Impostazioni) o una quantità personalizzata
-• Registrato per errore? Annulla subito dopo, oppure apri l'elenco Oggi per vedere ogni registrazione con l'ora ed eliminare quella che vuoi
-• Schermata principale con il totale di oggi, l'obiettivo, un anello di avanzamento e la percentuale reale, anche oltre il 100%
+• Registrato per errore? Annulla subito dopo, oppure elimina qualsiasi registrazione dall'elenco Oggi, con l'ora
 
 PROMEMORIA INTELLIGENTI
 • I promemoria funzionano anche con l'app chiusa: ogni ora dalle 8 alle 22, oppure con inizio, fine, intervallo (da 30 min a 3 h) e giorni attivi scelti da te. Una pausa? "Pausa oggi"
-• Ritmo (attivo per impostazione predefinita): ricevi un promemoria solo se sei indietro rispetto al ritmo previsto per la giornata
-• Silenziosi durante l'allenamento, in "Non disturbare", nelle ore di sonno, dopo aver raggiunto l'obiettivo e subito dopo una registrazione
+• Ritmo (attivo di default): ricevi un promemoria solo se sei indietro rispetto al ritmo previsto
 • Registra la borraccia o una quantità minore direttamente dal promemoria
-• Riepilogo serale, 1 ora prima della fine dei promemoria: quanto manca all'obiettivo, oppure che un nuovo record di serie è a portata di mano. Al massimo una volta al giorno, e solo se l'obiettivo non è ancora raggiunto
+• Riepilogo serale, 1 ora prima della fine dei promemoria: quanto manca o un record di serie a portata di mano. Al massimo una volta al giorno
 
 OBIETTIVI CHE SEGUONO IL TUO ALLENAMENTO
 • Obiettivo giornaliero in base al peso (35 ml per kg) o manuale
 • Obiettivo auto (facoltativo): aggiunge 500 ml per ogni ora di allenamento, fino a 1.500 ml al giorno
-• Dopo un allenamento, una notifica ti chiede se hai bevuto durante l'attività, con un pulsante per registrare la borraccia
+• Dopo un allenamento, una notifica ti chiede se hai bevuto, con un pulsante per registrare la borraccia
 
 TRAGUARDI
 • Serie attuale e serie migliore, con un avviso quando il record è vicino
 • Grafico degli ultimi 7 giorni con la linea dell'obiettivo e calendario di 30 giorni
 • Medaglie: serie di 7, 30, 100 e 365 giorni e 100 L d'acqua
-• Statistiche: media degli ultimi 7 giorni, totale bevuto, giorni con obiettivo raggiunto negli ultimi 30 giorni e il tuo giorno migliore
-• Animazione e vibrazione quando raggiungi l'obiettivo o un nuovo record (e suoni sui Forerunner)
+• Statistiche: media di 7 giorni, totale bevuto, giorni con obiettivo raggiunto su 30 e giorno migliore
+• Animazione e vibrazione per l'obiettivo, un nuovo record o una medaglia, con il suono che scegli per ognuno: ascolta l'anteprima o scegli "Nessun suono" (Impostazioni, Suoni; non su vívoactive)
 
 SEMPRE IN VISTA
 • Riepilogo (glance) con il resoconto di oggi, il tuo ritmo e l'ora del prossimo promemoria
 • Indicatore di ritmo sull'anello e nel riepilogo: dove dovresti essere adesso
-• Complicazione con l'avanzamento del giorno (%) per i quadranti compatibili, come Face It e i quadranti Connect IQ che supportano le complicazioni
+• Complicazione con l'avanzamento del giorno (%) per i quadranti compatibili (Face It, quadranti Connect IQ)
 
 FATTO PER IL TUO OROLOGIO
-• Controllo completo con i tasti e con il touchscreen: sugli orologi senza touchscreen tutto funziona con i tasti
-• ml/kg o oz/lb: automatico (come l'orologio), metrico o imperiale
+• Controllo completo con tasti e touchscreen; senza touchscreen tutto funziona con i tasti
 • Italiano, inglese, francese, tedesco, portoghese e spagnolo, in base alla lingua dell'orologio
-• Il giorno cambia da solo, anche con l'app aperta a mezzanotte
 • I tuoi dati restano anche dopo gli aggiornamenti dell'app
 
 DISPOSITIVI COMPATIBILI
-Forerunner, fēnix, epix, Enduro, Instinct 3 AMOLED, MARQ, D2, Descent, Venu, vívoactive, Approach (65 modelli; elenco completo in questa pagina)
+Forerunner, fēnix, epix, Enduro, Instinct 3 AMOLED, MARQ, D2, Descent, Venu, vívoactive, Approach (65 modelli)
 
 PRIVACY
-Water Reminder è 100% offline. Non si collega mai al telefono né a internet, e nessun dato lascia l'orologio. L'app non richiede l'autorizzazione di comunicazione: puoi verificarlo nell'elenco delle autorizzazioni di questa pagina.
+100% offline: l'app non si collega mai al telefono né a internet, nessun dato lascia l'orologio e non richiede l'autorizzazione di comunicazione (vedi l'elenco delle autorizzazioni in questa pagina).
 • Autorizzazioni: background (promemoria), notifiche, profilo utente (solo orari di allenamento e di sonno, mai mostrati né condivisi) e complicazioni (solo la % del giorno)
+
+Ti piace Water Reminder? Valuta l'app in questa pagina: aiuta altre persone a trovarla.
 ```
 
 Notas de formato:
@@ -453,7 +491,73 @@ Autorizzazioni e a cosa servono:
 
 ---
 
-## 5. Novidades da versão 1.1.0 ("What's new")
+## 5. Novidades da versão 1.2.0 ("What's new")
+
+Sem ">" nem setas (o campo recusa). Nomes iguais aos do app: Sons = `SetSounds`, Sem som = `ToneNone`.
+
+### EN
+
+```text
+• Choose the sound for goal reached, new record and medal, with a preview, or pick "No sound" (Sounds, in Settings)
+• Sounds now also on fēnix, epix, MARQ, Enduro, Instinct, D2, Descent, Venu and Approach. On these watches they start off: turn them on in Sounds, in Settings
+• On Forerunner, sounds stay on, with new melodies on most models
+• vívoactive 5 and 6 have no tone generator, so the app plays no sounds on them
+• The reminder sound still follows your watch alert settings
+```
+
+### PT
+
+```text
+• Escolha o som da meta batida, do novo recorde e da medalha, com prévia, ou "Sem som" (Sons, em Ajustes)
+• Sons agora também nos fēnix, epix, MARQ, Enduro, Instinct, D2, Descent, Venu e Approach. Nesses relógios eles começam desligados: ative em Sons, em Ajustes
+• Nos Forerunner, os sons continuam ligados, com melodias novas na maioria dos modelos
+• Os vívoactive 5 e 6 não têm gerador de tom, por isso o app não toca sons neles
+• O som do lembrete continua seguindo os alertas do relógio
+```
+
+### ES
+
+```text
+• Elige el sonido de meta lograda, nuevo récord y medalla, con vista previa, o "Sin sonido" (Sonidos, en Ajustes)
+• Sonidos ahora también en fēnix, epix, MARQ, Enduro, Instinct, D2, Descent, Venu y Approach. En estos relojes empiezan desactivados: actívalos en Sonidos, en Ajustes
+• En los Forerunner, los sonidos siguen activados, con melodías nuevas en la mayoría de los modelos
+• Los vívoactive 5 y 6 no tienen generador de tonos, así que la app no reproduce sonidos en ellos
+• El sonido del recordatorio sigue las alertas del reloj
+```
+
+### DE
+
+```text
+• Wähle den Ton für erreichtes Ziel, neuen Rekord und Medaille, mit Vorschau, oder „Kein Ton“ (Töne, in den Einstellungen)
+• Töne jetzt auch auf fēnix, epix, MARQ, Enduro, Instinct, D2, Descent, Venu und Approach. Auf diesen Uhren sind sie zunächst aus: Aktiviere sie unter „Töne“ in den Einstellungen
+• Auf Forerunner bleiben die Töne an, auf den meisten Modellen mit neuen Melodien
+• vívoactive 5 und 6 haben keinen Tongenerator, daher spielt die App dort keine Töne
+• Der Ton der Erinnerung folgt weiterhin den Alarmeinstellungen der Uhr
+```
+
+### FR
+
+```text
+• Choisissez le son de l'objectif atteint, du nouveau record et de la médaille, avec aperçu, ou « Aucun son » (Sons, dans Paramètres)
+• Sons désormais aussi sur fēnix, epix, MARQ, Enduro, Instinct, D2, Descent, Venu et Approach. Sur ces montres, ils sont désactivés au départ : activez-les dans Sons, dans Paramètres
+• Sur les Forerunner, les sons restent activés, avec de nouvelles mélodies sur la plupart des modèles
+• Les vívoactive 5 et 6 n'ont pas de générateur de tonalités : l'app n'y joue aucun son
+• Le son des rappels suit toujours les alertes de la montre
+```
+
+### IT
+
+```text
+• Scegli il suono per obiettivo raggiunto, nuovo record e medaglia, con anteprima, oppure "Nessun suono" (Suoni, in Impostazioni)
+• Suoni ora anche su fēnix, epix, MARQ, Enduro, Instinct, D2, Descent, Venu e Approach. Su questi orologi partono disattivati: attivali in Suoni, in Impostazioni
+• Sui Forerunner i suoni restano attivi, con nuove melodie sulla maggior parte dei modelli
+• vívoactive 5 e 6 non hanno un generatore di toni, quindi l'app non riproduce suoni
+• Il suono del promemoria segue sempre gli avvisi dell'orologio
+```
+
+---
+
+## 5a. Novidades da versão 1.1.0 (histórico)
 
 ### EN
 

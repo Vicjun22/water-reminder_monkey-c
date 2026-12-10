@@ -106,7 +106,25 @@
     <string id="SetSmartGoalSub">Mehr bei Training</string>
     <string id="SetVibration">Vibration</string>
     <string id="SetVibrationSub">In der App</string>
-    <string id="SetAppSounds">App-Töne</string>
+
+    <!-- Töne (v1.2.0, Spec 14): Eintrag in Einstellungen und Untermenüs -->
+    <string id="SetSounds">Töne</string>
+    <string id="SoundsOn">Aktiviert</string>
+    <string id="SoundsOff">Deaktiviert</string>
+    <string id="SoundsMuted">Uhrtöne aus</string>
+    <string id="SoundsMutedSub">Uhr-Einstellungen</string>
+    <string id="SoundGoal">Ziel erfüllt</string>
+    <string id="SoundBest">Neuer Rekord</string>
+    <string id="SoundMedal">Medaille</string>
+    <string id="SoundChosen">Aktiv</string>
+    <string id="ToneNone">Kein Ton</string>
+    <string id="ToneClassic">Klassisch</string>
+    <string id="ToneAlert">Alarm</string>
+    <string id="ToneBird">Vogel</string>
+    <string id="ToneFanfare">Fanfare</string>
+    <string id="ToneDrop">Tropfen</string>
+    <string id="ToneVictory">Sieg</string>
+    <string id="ToneBell">Glocke</string>
     <string id="SetResetToday">Heute löschen</string>
     <string id="ConfirmResetToday">Heutige Menge löschen?</string>
     <string id="SetVersion">Version</string>

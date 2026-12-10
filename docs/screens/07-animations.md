@@ -97,7 +97,7 @@ Reaproveita o esqueleto da B (mesmos quadros, raios, tempos e vibração); só o
 
 - Raios na cor da medalha (STREAK ou WATER). Anel da borda: estado real da principal (SUCCESS se a meta está batida; o marco de 100 L pode sair sem meta batida, aí o anel mostra o progresso normal, estático).
 - Linha 1: `AnimMedalTitle` na cor da medalha. Linha 2: sequência → `StreakDaysMany` ("30 dias"); volume → "100 L" / "3381 oz" (número + " " + `UnitL`/`UnitOz`, como o rótulo da 08).
-- Vibração (se ligada): a da B (2 pulsos longos). Som (só Forerunner, ajuste Sons ligado): o tom do recorde.
+- Vibração (se ligada): a da B (2 pulsos longos). Som: o escolhido para o evento Recorde (spec 14), onde `Caps.SOUNDS`; nada com "Sem som", tons do relógio desligados ou Não perturbe.
 - Gatilho: na adição, depois de recalcular a sequência e o acumulado, comparar com o bitmask de marcos. Bit novo → gravar o bit **antes** de animar (fechar o app no meio não repete) e enfileirar. Migração acende marcos sem animação (parecer). Desfazer não apaga o marco nem reanima depois.
 - `Feedback.pendingAnim` ganha os bits MARCO_SEQ = 4 e MARCO_VOL = 8 (com META = 1, RECORDE = 2).
 

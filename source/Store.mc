@@ -13,12 +13,14 @@ module Store {
     //     last notification action). v4: Etapa 4 (7-day history, smart goal).
     // v5: 0.6.0 (30-day history in % and ml, lifetime total, best day, milestones).
     // v6: 1.1.0 (today's log replaces the undo stack, quick amounts, active days, pause).
-    const SCHEMA_VERSION = 6;
+    // v7: 1.2.0 (a sound per event replaces the "App sounds" switch).
+    const SCHEMA_VERSION = 7;
 
     // Storage keys (never reuse or renumber). Keys 5-7, 13-19, 23, 26-27, 30-33, 40 and
     // 42-43 are defined in Reminder (background / glance). 38 is reserved (dropped before
-    // release); 21 (undo stack) is only read by the v6 migration, then deleted.
-    // Next free key: 44.
+    // release); 21 (undo stack) is only read by the v6 migration and 20 (app sounds) by
+    // the v7 migration, then deleted.
+    // Next free key: 47.
     const K_SCHEMA = 0;
     const K_TOTAL = 1;          // ml drunk on K_DAY
     const K_DAY = 2;            // local day number of K_TOTAL
@@ -32,7 +34,7 @@ module Store {
     const K_PREV_LAST = 10;
     const K_PREV_BEST = 11;
     const K_GOAL_ANIM_DAY = 12; // v2: day the goal animation was shown, -1 = never
-    const K_SOUNDS = 20;        // v2: Boolean, app sounds (only used where Caps.SOUNDS)
+    const K_SOUNDS = 20;        // v2-v6: Boolean, app sounds; v7: migrated to K_TONE_*
     const K_UNDO = 21;          // v3-v5: Array<Number> of ml, today's last additions; v6: migrated to K_LOG
     const K_TIP_HOLD = 22;      // v3: Boolean, hold-START tip already seen
     const K_BOTTLE = Reminder.K_BOTTLE; // v3: favorite bottle, ml (23)
@@ -51,6 +53,11 @@ module Store {
     const K_LOG = 41;           // v6: today's log (WaterLogic.logEntry), oldest first, <= 30
     const K_NOTIF_DAYS = Reminder.K_NOTIF_DAYS; // v6: active days mask (42); absent = all
     const K_PAUSE_DAY = Reminder.K_PAUSE_DAY;   // v6: day with reminders paused (43)
+    // v7: sound id (WaterLogic.TONE_*) of each event; absent = build default.
+    // Key = K_TONE_GOAL + WaterLogic.EV_*.
+    const K_TONE_GOAL = 44;
+    const K_TONE_BEST = 45;
+    const K_TONE_MEDAL = 46;
 
     // Old weight range in whole kg (v1-v2).
     const OLD_WEIGHT_MIN = 30;
@@ -71,7 +78,9 @@ module Store {
     var prevLast as Number = -1;
     var prevBest as Number = 0;
     var goalAnimDay as Number = -1;
-    var sounds as Boolean = true;
+    // Effective sound of each event (WaterLogic.EV_* index), already resolved; overwritten by load().
+    var tones as Array<Number> = [WaterLogic.TONE_CLASSIC, WaterLogic.TONE_CLASSIC,
+        WaterLogic.TONE_CLASSIC] as Array<Number>;
     var log as Array<Number> = [] as Array<Number>;   // today's entries (K_LOG)
     var tipSeen as Boolean = false;
     var bottle as Number = Reminder.BOTTLE_DEFAULT;
@@ -137,7 +146,6 @@ module Store {
             fillNum(Reminder.K_NOTIF_START, 0, Reminder.TIME_LAST, Reminder.STD_START);
             fillNum(Reminder.K_NOTIF_END, 0, Reminder.TIME_LAST, Reminder.STD_END);
             fillNum(Reminder.K_NOTIF_INTERVAL, 30, 180, Reminder.STD_INTERVAL);
-            fillBool(K_SOUNDS, true);
             if (Application.Storage.getValue(K_GOAL_ANIM_DAY) == null) {
                 // Goal already met today under v1: do not celebrate it again.
                 var d = Reminder.readNum(K_DAY, 0, DAY_MAX, -1);
@@ -187,6 +195,18 @@ module Store {
         }
         Application.Storage.deleteValue(K_UNDO);
         // K_QUICK / K_NOTIF_DAYS / K_PAUSE_DAY stay absent (= default list / all days / none).
+        // v6 -> v7. "App sounds" off -> "No sound" for the three events; on or absent ->
+        // the three keys stay absent (build default). A sound already chosen is never
+        // overwritten; the old key goes only after the new ones are written (idempotent).
+        var snd = Application.Storage.getValue(K_SOUNDS);
+        if (snd instanceof Boolean && !snd) {
+            for (var i = WaterLogic.EV_GOAL; i <= WaterLogic.EV_MEDAL; i++) {
+                if (Application.Storage.getValue(K_TONE_GOAL + i) == null) {
+                    Application.Storage.setValue(K_TONE_GOAL + i, WaterLogic.TONE_NONE);
+                }
+            }
+        }
+        Application.Storage.deleteValue(K_SOUNDS);
         Application.Storage.setValue(K_SCHEMA, SCHEMA_VERSION);
     }
 
@@ -217,7 +237,21 @@ module Store {
         prevBest = Reminder.readNum(K_PREV_BEST, 0, WaterLogic.STREAK_MAX, 0);
         vibration = Reminder.readBool(K_VIBRATION, true);
         goalAnimDay = Reminder.readNum(K_GOAL_ANIM_DAY, -1, DAY_MAX, -1);
-        sounds = Reminder.readBool(K_SOUNDS, true);
+        var snd = Application.Storage.getValue(K_SOUNDS);   // still there only if migrate() failed
+        var off = (snd instanceof Boolean) && !snd;
+        for (var i = WaterLogic.EV_GOAL; i <= WaterLogic.EV_MEDAL; i++) {
+            var raw = Application.Storage.getValue(K_TONE_GOAL + i);
+            var t = WaterLogic.toneResolve(raw, i, Caps.CUSTOM_TONES, Caps.SOUND_DEFAULT_ON, off);
+            tones[i] = t;
+            if (raw != null && !(raw instanceof Number && raw == t)) {
+                // Present but invalid: written back as the build default. Absent stays
+                // absent, so the default is never frozen.
+                try {
+                    Application.Storage.setValue(K_TONE_GOAL + i, t);
+                } catch (e) {
+                }
+            }
+        }
         var rawLog = Application.Storage.getValue(K_LOG);
         log = WaterLogic.cleanLog(rawLog, total);
         if (rawLog instanceof Array && rawLog.size() != log.size()) {
@@ -603,9 +637,14 @@ module Store {
         Application.Storage.setValue(K_VIBRATION, on);
     }
 
-    function setSounds(on as Boolean) as Void {
-        sounds = on;
-        Application.Storage.setValue(K_SOUNDS, on);
+    // Sound of an event (spec 14): written only when it changes the effective one.
+    function setTone(event as Number, tone as Number) as Void {
+        if (event < WaterLogic.EV_GOAL || event > WaterLogic.EV_MEDAL || tone == tones[event]
+                || WaterLogic.toneList(Caps.CUSTOM_TONES).indexOf(tone) < 0) {
+            return;
+        }
+        tones[event] = tone;
+        Application.Storage.setValue(K_TONE_GOAL + event, tone);
     }
 
     // Pace mode (0.6.0): normal reminders only when behind. Read by the background.

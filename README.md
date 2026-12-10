@@ -15,7 +15,7 @@ O objetivo deste projeto é construir um aplicativo de hidratação completo e c
 - Atalho: segurar START por 1,5 s (ou toque longo na tela) adiciona a garrafa favorita
 - Desfazer: aviso de 4 s logo após cada registro e item Desfazer no menu (até 5 registros do dia)
 - Meta diária pelo peso (35 ml por kg), manual ou inteligente (+500 ml por hora de treino, até +1.500 ml por dia)
-- Animações com vibração ao bater a meta do dia e ao alcançar a melhor sequência; sons do app nos modelos Forerunner
+- Animações com vibração ao bater a meta do dia e ao alcançar a melhor sequência; som de cada conquista à escolha do usuário (Ajustes → Sons), em todos os relógios menos vívoactive 5/6
 - Conquistas em 5 páginas com scroll infinito: sequências (e quanto falta para o recorde), gráfico de 7 dias com a linha da meta, calendário de 30 dias, medalhas (7, 30, 100 e 365 dias; 100 L bebidos) e estatísticas
 - Lembretes com o app fechado: horário padrão (8h às 22h, de 1 em 1 hora) ou personalizado, com botão "+ garrafa" direto na notificação
 - Lembretes inteligentes: por ritmo (só quando você está atrasado), silenciosos em "Não perturbe", no horário de sono, durante um treino, depois que a meta foi batida e logo após um registro
@@ -47,7 +47,7 @@ O objetivo deste projeto é construir um aplicativo de hidratação completo e c
 | vívoactive  | 5, 6 |
 | Approach    | S50, S70 (42 / 47 mm), S72 (43 / 47 mm) |
 
-No FR255 e em outros aparelhos sem toque, tudo funciona pelos botões. Sons de conquista só nos Forerunner.
+No FR255 e em outros aparelhos sem toque, tudo funciona pelos botões. Sons de conquista em todos os relógios menos vívoactive 5 e 6; as melodias próprias só nos relógios com beeper confirmado.
 
 ## Idiomas
 

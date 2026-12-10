@@ -3,6 +3,19 @@
 Todas as mudanças relevantes do **Water Reminder** são registradas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.2.0] - 2026-12-10
+
+### Adicionado
+- Ajustes → **Sons**: escolha o som de cada comemoração (meta atingida, novo recorde, nova medalha), com prévia ao selecionar e opção "Sem som". Sons do sistema (Clássico, Alerta, Pássaro) em todos os relógios com som; melodias próprias (Fanfarra, Gota, Vitória, Sino) nos relógios com beeper confirmado.
+- Aviso no fim da tela Sons quando os tons do relógio estão desligados.
+
+### Alterado
+- Sons de conquista em todos os relógios, menos vívoactive 5 e 6 (antes só nos Forerunner). Nos relógios que não tinham som (fēnix, epix, MARQ, D2, Descent, Enduro, Instinct, Venu, Approach) as três comemorações começam em "Sem som"; ligue em Ajustes → Sons. Os Forerunner continuam com som. Os sons respeitam os tons do relógio desligados e o Não perturbe; a vibração segue o ajuste Vibração.
+- O interruptor "Sons do app" deu lugar ao submenu Sons.
+
+### Dados
+- Atualizar não apaga nada. Quem tinha "Sons do app" desligado fica com "Sem som" nas três comemorações. Um valor de som inválido no armazenamento volta ao padrão do relógio ("Sem som" fora dos Forerunner).
+
 ## [1.1.0] - 2026-12-10
 
 ### Adicionado
