@@ -13,8 +13,10 @@ import Toybox.UserProfile;
 // B) Post-workout question: activity completed event; asks for workouts >= 10 min,
 //    ignoring the reminder window and the goal.
 // C) Evening summary (0.6.0): once a day near the end of the window, if the goal is open.
-// All have one action button, "+<bottle> <unit>". Reads only the keys it needs and
-// writes only K_LAST_REMIND and K_NIGHT_DAY. Nothing when "Do not disturb" or asleep.
+// All have the buttons "+<bottle> <unit>" and "+<small cup> <unit>" (1.1.0). Reads only
+// the keys it needs and writes only K_LAST_REMIND and K_NIGHT_DAY. Nothing when "Do not
+// disturb" or asleep, or with reminders paused today; reminder and evening summary
+// also not on an inactive day (step 1b).
 (:background)
 class ReminderService extends System.ServiceDelegate {
 
@@ -48,12 +50,14 @@ class ReminderService extends System.ServiceDelegate {
 
     function onActivityCompleted(activity as { :sport as Activity.Sport, :subSport as Activity.SubSport }) as Void {
         try {
-            if (Toybox has :Notifications && !quiet()) {
+            if (Toybox has :Notifications) {
                 var now = Time.now();
                 var sec = now.value();
-                if (Reminder.shouldAskPost(Reminder.readBool(Reminder.K_NOTIF_ON, true),
-                        Workouts.lastDuration(sec))) {
-                    var today = Reminder.dayOf(now);
+                var today = Reminder.dayOf(now);
+                // 1) reminders off or paused today: nothing (active days do not apply to
+                // the question, beta decision 1.1.0). Cheap reads first; the profile
+                // (sleep time) is read only after them (audit P3-2).
+                if (Reminder.postOn(today) && !quiet() && Reminder.shouldAskPost(true, Workouts.lastDuration(sec))) {
                     var imp = Reminder.imperial();
                     var unit = Reminder.volUnit(imp);
                     notify(Rez.Strings.PostWorkoutTitle, progress(Reminder.todayTotal(today),
@@ -68,6 +72,9 @@ class ReminderService extends System.ServiceDelegate {
     private function remind(now as Time.Moment, today as Number, total as Number, goal as Number) as Void {
         if (!(Toybox has :Notifications) || !Reminder.readBool(Reminder.K_NOTIF_ON, true)) {
             return;     // 1) reminders off
+        }
+        if (!Reminder.dayOn(today)) {
+            return;     // 1b) inactive day or paused today: nothing, nothing written
         }
         // Cheap checks first (most runs stop here): window, then goal.
         var ct = System.getClockTime();
@@ -125,22 +132,31 @@ class ReminderService extends System.ServiceDelegate {
             [Reminder.volNum(total, imp), Reminder.volNum(goal, imp), unit]);
     }
 
-    // Notification with one "+<bottle>" button.
+    // Notification with the buttons "+<bottle>" and "+<small cup>" (spec 09, 1.1.0).
     // Action payload: type + day + time of this notification, so the app adds it
-    // at most once and never on another day (idempotent).
+    // at most once and never on another day (idempotent: both buttons share the id,
+    // tapping both adds only the first).
     private function notify(title as ResourceId, body as String, type as Number, today as Number,
             sec as Number, imp as Boolean, unit as String) as Void {
         // The ml go in the payload: the button adds exactly what it shows (audit B3).
         var ml = Reminder.bottle();
-        var label = "+" + Reminder.volNum(ml, imp).toString() + " " + unit;
+        var acts = [button(type, today, sec, ml, imp, unit)] as Array<Notifications.Action>;
+        var cup = Reminder.smallCup(Reminder.quick(imp), ml, imp);
+        if (cup > 0) {
+            acts.add(button(type, today, sec, cup, imp, unit));
+        }
         Notifications.showNotification(title, "", {
             :body => body,
             :data => 0,
             :dismissPrevious => true,   // one notification of the app at a time
-            :actions => [
-                { :label => label, :data => [type, today, sec, ml] }
-            ] as Array<Notifications.Action>
+            :actions => acts
         });
+    }
+
+    private function button(type as Number, today as Number, sec as Number, ml as Number,
+            imp as Boolean, unit as String) as Notifications.Action {
+        return { :label => "+" + Reminder.volNum(ml, imp).toString() + " " + unit,
+            :data => [type, today, sec, ml] };
     }
 
     // "Do not disturb" on, or the user's sleep time (0.6.0). getProfile() is read ONLY

@@ -1,14 +1,18 @@
 import Toybox.Lang;
 import Toybox.System;
+import Toybox.Time;
+import Toybox.Time.Gregorian;
 import Toybox.WatchUi;
 
 enum NotifId {
     NOTIF_ON,
+    NOTIF_PAUSE,
     NOTIF_PACE,
     NOTIF_MODE,
     NOTIF_START,
     NOTIF_END,
-    NOTIF_INTERVAL
+    NOTIF_INTERVAL,
+    NOTIF_DAYS
 }
 
 // Text for times and intervals (spec 09). Built by concatenation, no format strings.
@@ -63,30 +67,101 @@ module NotifFmt {
         return time(s, true) + "-" + time(e, true) + ", " + interval(i);
     }
 
+    // Active days summary: "Every day", "Weekdays", "Weekends" or "4 days".
+    function daysLabel(mask as Number) as String {
+        if (mask == Reminder.DAYS_ALL) {
+            return WatchUi.loadResource(Rez.Strings.DaysAll) as String;
+        }
+        if (mask == Reminder.DAYS_WEEKDAYS) {
+            return WatchUi.loadResource(Rez.Strings.DaysWeekdays) as String;
+        }
+        if (mask == Reminder.DAYS_WEEKEND) {
+            return WatchUi.loadResource(Rez.Strings.DaysWeekend) as String;
+        }
+        var n = 0;
+        for (var i = 0; i < 7; i++) {
+            n += (mask >> i) & 1;
+        }
+        return Units.days(n);
+    }
+
+    // First day of the week of the watch (0 = Sunday), Sunday if unknown (same rule as 08).
+    function firstDay() as Number {
+        var ds = System.getDeviceSettings();
+        if (ds has :firstDayOfWeek) {
+            var f = ds.firstDayOfWeek;
+            if (f instanceof Number && f >= 1 && f <= 7) {
+                return f - 1;      // Gregorian: 1 = Sunday
+            }
+        }
+        return 0;
+    }
+
+    // Name of a weekday (0 = Sunday) from the system, in the watch language.
+    function dayName(k as Number) as String {
+        var today = Store.today();
+        var off = (k - Reminder.weekday(today) + 7) % 7;
+        // Noon of that day: never on the wrong side of a DST change.
+        var m = new Time.Moment(Time.today().value() + 43200 + off * 86400);
+        return Gregorian.info(m, Time.FORMAT_LONG).day_of_week as String;
+    }
+
     function modeName(mode as Number) as String {
         return WatchUi.loadResource(mode == Reminder.MODE_CUSTOM ? Rez.Strings.NotifModeCustom : Rez.Strings.NotifModeStd) as String;
     }
 }
 
-// Reminders menu: Enabled, Pace mode, Schedule (mode), Start, End, Interval. Start / End /
-// Interval are always visible with the schedule in effect; editing one of them
-// switches the mode to Custom (beta review).
+// Reminders menu: Enabled, Pause today (1.1.0), Pace mode, Schedule (mode), Start, End,
+// Interval, Active days (1.1.0). Start / End / Interval are always visible with the
+// schedule in effect; editing one of them switches the mode to Custom (beta review).
+// Active days does not (valid in both modes).
 class NotifMenu extends WatchUi.Menu2 {
 
     static function open() as Void {
-        WatchUi.pushView(new NotifMenu(), new NotifDelegate(), WatchUi.SLIDE_LEFT);
+        var menu = new NotifMenu();
+        WatchUi.pushView(menu, new NotifDelegate(menu), WatchUi.SLIDE_LEFT);
     }
+
+    private var _count as Number = 0;
+    private var _withPause as Boolean = false;
 
     function initialize() {
         Menu2.initialize({ :title => Rez.Strings.NotifTitle });
+        build();
+    }
+
+    // "Pause today" only while reminders are on (beta, 1.1.0): turning them on or off
+    // rebuilds the list (Menu2 cannot insert in the middle), focus on "Enabled".
+    function build() as Void {
+        for (var i = _count - 1; i >= 0; i--) {
+            deleteItem(i);
+        }
+        var rebuilt = _count > 0;
+        _withPause = Store.notifOn;
         addItem(new WatchUi.ToggleMenuItem(Rez.Strings.NotifEnabled, null, NOTIF_ON, Store.notifOn, null));
+        if (_withPause) {
+            addItem(new WatchUi.ToggleMenuItem(Rez.Strings.NotifPause, MenuUtil.pauseSub(null), NOTIF_PAUSE,
+                Store.paused(), null));
+        }
         // Pace mode (0.6.0): fixed sub-label explaining the effect; the switch shows the state.
         addItem(new WatchUi.ToggleMenuItem(Rez.Strings.NotifPace, Rez.Strings.NotifPaceSub, NOTIF_PACE, Store.pace, null));
         addItem(new WatchUi.MenuItem(Rez.Strings.NotifMode, NotifFmt.modeName(Store.notifMode), NOTIF_MODE, null));
         addItem(new WatchUi.MenuItem(Rez.Strings.NotifStart, NotifFmt.time(Store.effStart(), false), NOTIF_START, null));
         addItem(new WatchUi.MenuItem(Rez.Strings.NotifEnd, NotifFmt.time(Store.effEnd(), false), NOTIF_END, null));
         addItem(new WatchUi.MenuItem(Rez.Strings.NotifInterval, NotifFmt.interval(Store.intervalMin()), NOTIF_INTERVAL, null));
-        setFocus(0);
+        addItem(new WatchUi.MenuItem(Rez.Strings.NotifDays, NotifFmt.daysLabel(Store.daysMask), NOTIF_DAYS, null));
+        _count = _withPause ? 8 : 7;
+        if (rebuilt) {
+            setFocus(0);
+        }
+    }
+
+    // Reminders turned on / off: the pause item appears / goes.
+    function syncOn() as Void {
+        if (_withPause != Store.notifOn) {
+            build();
+            WatchUi.requestUpdate();
+        }
     }
 
     // Back from a submenu or picker: sub-labels follow the mode and the values.
@@ -96,6 +171,13 @@ class NotifMenu extends WatchUi.Menu2 {
         refresh(NOTIF_START, NotifFmt.time(Store.effStart(), false));
         refresh(NOTIF_END, NotifFmt.time(Store.effEnd(), false));
         refresh(NOTIF_INTERVAL, NotifFmt.interval(Store.intervalMin()));
+        refresh(NOTIF_DAYS, NotifFmt.daysLabel(Store.daysMask));
+        syncPause();
+    }
+
+    // The pause toggle follows the store (turning reminders on clears it; midnight ends it).
+    function syncPause() as Void {
+        MenuUtil.syncPause(self, findItemById(NOTIF_PAUSE), null);
     }
 
     private function refresh(id as NotifId, label as String) as Void {
@@ -108,14 +190,23 @@ class NotifMenu extends WatchUi.Menu2 {
 
 class NotifDelegate extends WatchUi.Menu2InputDelegate {
 
-    function initialize() {
+    private var _menu as NotifMenu;
+
+    function initialize(menu as NotifMenu) {
         Menu2InputDelegate.initialize();
+        _menu = menu;
     }
 
     function onSelect(item as WatchUi.MenuItem) as Void {
         var id = item.getId();
         if (id == NOTIF_ON && item instanceof WatchUi.ToggleMenuItem) {
             Store.setNotifOn(item.isEnabled());
+            _menu.syncOn();
+        } else if (id == NOTIF_PAUSE && item instanceof WatchUi.ToggleMenuItem) {
+            Store.setPause(item.isEnabled());
+            _menu.syncPause();
+        } else if (id == NOTIF_DAYS) {
+            openDaysMenu();
         } else if (id == NOTIF_PACE && item instanceof WatchUi.ToggleMenuItem) {
             Store.setPace(item.isEnabled());
         } else if (id == NOTIF_MODE) {
@@ -133,13 +224,26 @@ class NotifDelegate extends WatchUi.Menu2InputDelegate {
         WatchUi.popView(WatchUi.SLIDE_RIGHT);
     }
 
+    // Active days (spec 09, 1.1.0): 7 checkboxes from the first day of the week.
+    private function openDaysMenu() as Void {
+        // CheckboxMenuItem only goes in a CheckboxMenu (a Menu2 throws, tester B1).
+        var menu = new WatchUi.CheckboxMenu({ :title => Rez.Strings.NotifDays });
+        var first = NotifFmt.firstDay();
+        for (var c = 0; c < 7; c++) {
+            var k = (first + c) % 7;
+            menu.addItem(new WatchUi.CheckboxMenuItem(NotifFmt.dayName(k), null, k,
+                ((Store.daysMask >> k) & 1) != 0, null));
+        }
+        WatchUi.pushView(menu, new DaysDelegate(), WatchUi.SLIDE_LEFT);
+    }
+
     private function openModeMenu() as Void {
         var menu = new WatchUi.Menu2({ :title => Rez.Strings.NotifMode });
         menu.addItem(new WatchUi.MenuItem(Rez.Strings.NotifModeStd,
             NotifFmt.range(Reminder.STD_START, Reminder.STD_END, Reminder.STD_INTERVAL), Reminder.MODE_STD, null));
         menu.addItem(new WatchUi.MenuItem(Rez.Strings.NotifModeCustom,
             NotifFmt.range(Store.notifStart, Store.notifEnd, Store.notifInterval), Reminder.MODE_CUSTOM, null));
-        menu.setFocus(Store.notifMode == Reminder.MODE_CUSTOM ? 1 : 0);
+        MenuUtil.focus(menu, Store.notifMode == Reminder.MODE_CUSTOM ? 1 : 0);
         WatchUi.pushView(menu, new NotifChoiceDelegate(false), WatchUi.SLIDE_LEFT);
     }
 
@@ -153,7 +257,7 @@ class NotifDelegate extends WatchUi.Menu2InputDelegate {
                 focus = i;
             }
         }
-        menu.setFocus(focus);
+        MenuUtil.focus(menu, focus);
         WatchUi.pushView(menu, new NotifChoiceDelegate(true), WatchUi.SLIDE_LEFT);
     }
 }
@@ -181,6 +285,41 @@ class NotifChoiceDelegate extends WatchUi.Menu2InputDelegate {
     }
 
     function onBack() as Void {
+        WatchUi.popView(WatchUi.SLIDE_RIGHT);
+    }
+}
+
+// Active days: each change is saved at once; unchecking the last day is refused.
+class DaysDelegate extends WatchUi.Menu2InputDelegate {
+
+    function initialize() {
+        Menu2InputDelegate.initialize();
+    }
+
+    // The system has already toggled the checkbox when this is called.
+    function onSelect(item as WatchUi.MenuItem) as Void {
+        var k = item.getId();
+        if (!(item instanceof WatchUi.CheckboxMenuItem) || !(k instanceof Number)) {
+            return;
+        }
+        var bit = 1 << k;
+        var mask = item.isChecked() ? (Store.daysMask | bit) : (Store.daysMask & ~bit);
+        if (!Store.setDays(mask)) {
+            // Never empty: check it again and say why (toast where available).
+            item.setChecked(true);
+            WatchUi.requestUpdate();
+            if (WatchUi has :showToast) {
+                WatchUi.showToast(Rez.Strings.NotifDaysMin, null);
+            }
+        }
+    }
+
+    function onBack() as Void {
+        WatchUi.popView(WatchUi.SLIDE_RIGHT);
+    }
+
+    // "Done" of the CheckboxMenu (where the system shows one): every change is already saved.
+    function onDone() as Void {
         WatchUi.popView(WatchUi.SLIDE_RIGHT);
     }
 }

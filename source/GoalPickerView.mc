@@ -10,16 +10,24 @@ enum PickMode {
     PICK_AMOUNT,    // spec 02: Custom amount, adds water
     PICK_BOTTLE,    // spec 06: favorite bottle
     PICK_START,     // spec 09: reminders start time (minutes since 0:00)
-    PICK_END        // spec 09: reminders end time
+    PICK_END,       // spec 09: reminders end time
+    PICK_QUICK      // spec 13: one quick amount (edit or add)
 }
 
-// Reusable value picker: goals, custom amount, bottle and reminder times.
+// Reusable value picker: goals, custom amount, bottle, reminder times and quick amounts.
 // The value moves on the grid of the display unit (spec 11); confirm converts it
 // back to the stored unit (ml, tenths of kg).
 class GoalPickerView extends WatchUi.View {
 
     static function open(mode as PickMode) as Void {
         var view = new GoalPickerView(mode);
+        WatchUi.pushView(view, new GoalPickerDelegate(view), WatchUi.SLIDE_LEFT);
+    }
+
+    // Quick amount (spec 13): oldMl = value being changed, -1 = add; startMl = first value.
+    static function openQuick(oldMl as Number, startMl as Number) as Void {
+        var view = new GoalPickerView(PICK_QUICK);
+        view.setQuick(oldMl, startMl);
         WatchUi.pushView(view, new GoalPickerDelegate(view), WatchUi.SLIDE_LEFT);
     }
 
@@ -41,6 +49,8 @@ class GoalPickerView extends WatchUi.View {
     private var _is24 as Boolean = true;
     private var _am as String = "";
     private var _pm as String = "";
+    private var _quickOld as Number = -1;
+    private var _used as Array<Number>? = null;    // quick amounts already in the list (display unit)
 
     function initialize(mode as PickMode) {
         View.initialize();
@@ -70,6 +80,8 @@ class GoalPickerView extends WatchUi.View {
                 grid(50, 1000, 50, 250);
             }
             _title = WatchUi.loadResource(Rez.Strings.AddCustomTitle) as String;
+        } else if (mode == PICK_QUICK) {
+            _title = WatchUi.loadResource(Rez.Strings.AddCustomTitle) as String;    // grid in setQuick
         } else if (mode == PICK_BOTTLE) {
             if (imp) {
                 gridOz(4, 50, 2, Store.bottle);
@@ -95,6 +107,31 @@ class GoalPickerView extends WatchUi.View {
             }
         }
         _initial = _value;
+    }
+
+    // Quick amount grid: ml 50-1500 step 50, oz 2-50 step 2; a value off the grid starts
+    // at the nearest one.
+    function setQuick(oldMl as Number, startMl as Number) as Void {
+        _quickOld = oldMl;
+        if (Units.imp) {
+            gridOz(Reminder.QUICK_OZ_MIN, Reminder.QUICK_OZ_MAX, Reminder.QUICK_OZ_STEP, startMl);
+        } else {
+            grid(Reminder.QUICK_MIN, Reminder.QUICK_MAX, Reminder.QUICK_STEP, startMl);
+            _value = WaterLogic.snap(_value, _min, _max, _step);
+        }
+        _initial = _value;
+        // The other values of the list, as shown: the picker skips them (no repeats,
+        // also when two ml values show as the same oz).
+        var list = Store.quick();
+        var used = [] as Array<Number>;
+        var old = (oldMl >= 0) ? Units.volNum(oldMl) : -1;
+        for (var i = 0; i < list.size(); i++) {
+            var n = Units.volNum(list[i]);
+            if (n != old) {
+                used.add(n);
+            }
+        }
+        _used = used;
     }
 
     // Range and start value (clamped; a metric value off the step grid is kept as is).
@@ -166,6 +203,18 @@ class GoalPickerView extends WatchUi.View {
     // +1 / -1 step; stops at the limits (no wrap). Redraws only on change.
     function adjust(dir as Number) as Void {
         var v = WaterLogic.clamp(_value + dir * _step, _min, _max);
+        var used = _used;
+        if (used != null) {
+            // Quick amount: jump over the values already in the list; none free -> stay.
+            while (used.indexOf(v) >= 0) {
+                var n = v + dir * _step;
+                if (n < _min || n > _max) {
+                    v = _value;
+                    break;
+                }
+                v = n;
+            }
+        }
         if (v != _value) {
             _value = v;
             WatchUi.requestUpdate();
@@ -184,6 +233,10 @@ class GoalPickerView extends WatchUi.View {
         if (_mode == PICK_AMOUNT) {
             return Units.toMl(_value);      // an addition, always
         }
+        if (_mode == PICK_QUICK) {
+            // Changing without moving writes nothing; adding always adds.
+            return (same && _quickOld >= 0) ? null : Units.toMl(_value);
+        }
         if (same) {
             return null;
         }
@@ -196,6 +249,15 @@ class GoalPickerView extends WatchUi.View {
             Feedback.addFromMenu(v);
             // Close the picker and the Add water menu: back to the main screen.
             WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
+        } else if (_mode == PICK_QUICK) {
+            if (v != null) {
+                Store.setQuick(_quickOld, v);
+                QuickMenu.focusMl = v;
+            }
+            if (_quickOld >= 0) {
+                // Change: straight back to Amounts (picker + action menu).
+                WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
+            }
         } else if (v != null) {
             if (_mode == PICK_WEIGHT) {
                 Store.setWeight(v);
@@ -277,7 +339,10 @@ class GoalPickerView extends WatchUi.View {
         var gap = (unit.length() > 0) ? dc.getTextWidthInPixels(" ", unitFont) : 0;
         var unitW = dc.getTextWidthInPixels(unit, unitFont);
         var numW = dc.getTextWidthInPixels(num, numFont);
-        if (numW + gap + unitW > maxW) {
+        // Too wide, or too tall for the arrows (27% / 68%) on small screens (218 px):
+        // one step down (spec 04, 1.1.0).
+        if (numW + gap + unitW > maxW
+                || Ui.ink(numFont) / 2 > dc.getHeight() * 18 / 100) {
             numFont = Graphics.FONT_NUMBER_MEDIUM;
             numW = dc.getTextWidthInPixels(num, numFont);
         }

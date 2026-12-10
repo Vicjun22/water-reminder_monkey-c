@@ -4,6 +4,8 @@
      [REMOVE] = programada para remoção quando o código deixar de usar (ver docs/strings.md). -->
 <strings>
     <string id="AppName" scope="glance">Water Reminder</string>
+    <!-- Título curto do glance (v1.1.0): palavra da categoria, não abreviação da marca; máx. 8 -->
+    <string id="AppNameShort" scope="glance">Água</string>
 
     <!-- Tela principal -->
     <string id="MainOfGoal">da meta</string>
@@ -14,7 +16,8 @@
     <string id="HintMore">Mais</string>
     <string id="UndoHint">BACK desfaz</string>
     <string id="UndoHintTouch">Toque p/ desfazer</string>
-    <string id="UndoHintMenu">Desfazer no menu</string>
+    <!-- Após ação de notificação: aponta para a lista Hoje (v1.1.0) -->
+    <string id="UndoHintMenu">Apague em Hoje</string>
     <string id="HintHold">Segure: +$1$</string>
 
     <!-- Adicionar água -->
@@ -22,7 +25,10 @@
     <string id="AddFavSub">Favorita</string>
     <string id="AddCustom">Personalizado</string>
     <string id="AddCustomTitle">Quantidade</string>
-    <string id="AddUndo">Desfazer</string>
+    <!-- Lista Hoje (v1.1.0). ConfirmLogDelete: $1$ = volume ("1500 ml"), $2$ = hora ("10:30 PM"; hora desconhecida = tracinhos) -->
+    <string id="LogBefore">Sem horário</string>
+    <string id="LogEmpty">Sem registros</string>
+    <string id="ConfirmLogDelete">Apagar $1$ ($2$)?</string>
 
     <!-- Animações -->
     <string id="AnimGoalToday">$1$ hoje</string>
@@ -51,6 +57,7 @@
     <!-- Página 2, data da barra. DateDM: passar SEMPRE [dia, mês]; $1$ = dia, $2$ = mês,
          sem zero à esquerda. PT mostra dia/mês. -->
     <string id="AchToday">Hoje</string>
+    <string id="LogTitle">Hoje</string>
     <string id="DateDM">$1$/$2$</string>
     <string id="AchNoData">Sem dados</string>
     <string id="AchMonthTitle">30 dias</string>
@@ -77,8 +84,17 @@
     <string id="SetNotifications">Lembretes</string>
     <string id="NotifStateOn">Ativados</string>
     <string id="NotifStateOff">Desativados</string>
+    <!-- Sub-rótulo de Lembretes ligado + pausado hoje (v1.1.0); masculino plural por "Lembretes" -->
+    <string id="NotifStatePaused">Pausados hoje</string>
     <string id="SetBottle">Minha garrafa</string>
     <string id="BottleTitle">Garrafa</string>
+    <!-- Quantidades rápidas (v1.1.0): SetQuick = item de Ajustes e título do menu -->
+    <string id="SetQuick">Quantidades</string>
+    <string id="QuickAdd">Nova quantidade</string>
+    <string id="QuickReset">Usar padrão</string>
+    <string id="ConfirmQuickReset">Usar quantidades padrão?</string>
+    <string id="QuickEdit">Alterar</string>
+    <string id="QuickRemove">Remover</string>
     <string id="SetUnits">Unidades</string>
     <string id="UnitsTitle">Unidades</string>
     <string id="UnitsAuto">Automático</string>
@@ -106,6 +122,14 @@
     <string id="NotifStart">Início</string>
     <string id="NotifEnd">Fim</string>
     <string id="NotifInterval">Intervalo</string>
+    <!-- Pausar hoje e dias ativos (v1.1.0). DaysWeekdays = seg-sex; DaysWeekend = sáb + dom -->
+    <string id="NotifPause">Pausar hoje</string>
+    <string id="NotifPauseSub">Até amanhã</string>
+    <string id="NotifDays">Dias ativos</string>
+    <string id="DaysAll">Todos os dias</string>
+    <string id="DaysWeekdays">Dias úteis</string>
+    <string id="DaysWeekend">Fim de semana</string>
+    <string id="NotifDaysMin">Mínimo de 1 dia</string>
     <string id="ReminderTitle" scope="background">Hora de beber água</string>
     <!-- $1$ = total, $2$ = meta, $3$ = UnitMl / UnitOz -->
     <string id="ReminderBody" scope="background">$1$ / $2$ $3$</string>
@@ -120,6 +144,8 @@
     <string id="GlanceNext" scope="glance">Próximo: $1$</string>
     <!-- Glance status line: pace mode on and not behind (0.6.0) -->
     <string id="GlancePace" scope="glance">No ritmo</string>
+    <!-- Linha de estado do glance: lembretes pausados hoje (v1.1.0); igual a NotifStatePaused -->
+    <string id="GlancePaused" scope="glance">Pausados hoje</string>
 
     <!-- Unidades e formato de número -->
     <string id="UnitMl" scope="background">ml</string>

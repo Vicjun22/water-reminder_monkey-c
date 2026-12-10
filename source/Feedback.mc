@@ -14,7 +14,6 @@ module Feedback {
     // Set by menus / notification actions, consumed by MainView.onShow (or
     // MainView.consumePending when the main screen is already visible).
     var pendingNotice as Number = 0;   // ml added (> 0), 0 = none
-    var pendingUndone as Number = 0;   // ml removed by Undo (> 0), 0 = none
     var pendingAnim as Number = 0;     // WaterLogic.ANIM_* flags
     var pendingFromAction as Boolean = false;  // added by a notification button
 
@@ -51,18 +50,7 @@ module Feedback {
         if (added > 0) {
             pendingAnim = Store.lastAnim;
             pendingNotice = added;
-            pendingUndone = 0;
             pendingFromAction = false;
-        }
-    }
-
-    // Undo from the Add water menu: no vibration (spec 01).
-    function undoFromMenu() as Void {
-        var ml = Store.undoLast();
-        if (ml > 0) {
-            pendingUndone = ml;
-            pendingNotice = 0;
-            pendingAnim = 0;
         }
     }
 

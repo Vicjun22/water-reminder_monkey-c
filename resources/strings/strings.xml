@@ -5,6 +5,8 @@
      [REMOVE] = scheduled for removal once the code no longer uses it (see docs/strings.md). -->
 <strings>
     <string id="AppName" scope="glance">Water Reminder</string>
+    <!-- Short glance title (v1.1.0): category word, not a brand abbreviation; max 8 -->
+    <string id="AppNameShort" scope="glance">Water</string>
 
     <!-- Main screen -->
     <string id="MainOfGoal">of goal</string>
@@ -15,7 +17,8 @@
     <string id="HintMore">More</string>
     <string id="UndoHint">BACK to undo</string>
     <string id="UndoHintTouch">Tap to undo</string>
-    <string id="UndoHintMenu">Undo in menu</string>
+    <!-- After a notification action: points to the Today list (v1.1.0) -->
+    <string id="UndoHintMenu">Delete in Today</string>
     <string id="HintHold">Hold: +$1$</string>
 
     <!-- Add water -->
@@ -23,7 +26,10 @@
     <string id="AddFavSub">Favorite</string>
     <string id="AddCustom">Custom</string>
     <string id="AddCustomTitle">Amount</string>
-    <string id="AddUndo">Undo</string>
+    <!-- Today list (v1.1.0). ConfirmLogDelete: $1$ = volume ("1500 ml"), $2$ = time ("10:30 PM"; unknown time = dashes) -->
+    <string id="LogBefore">Untimed</string>
+    <string id="LogEmpty">No entries</string>
+    <string id="ConfirmLogDelete">Delete $1$ ($2$)?</string>
 
     <!-- Animations -->
     <string id="AnimGoalToday">$1$ today</string>
@@ -52,6 +58,7 @@
     <!-- Page 2, selected bar date. DateDM: ALWAYS pass [day, month]; $1$ = day, $2$ = month,
          no leading zero. EN shows month/day (US), PT/ES day/month. -->
     <string id="AchToday">Today</string>
+    <string id="LogTitle">Today</string>
     <string id="DateDM">$2$/$1$</string>
     <string id="AchNoData">No data</string>
     <string id="AchMonthTitle">Last 30 days</string>
@@ -78,8 +85,17 @@
     <string id="SetNotifications">Reminders</string>
     <string id="NotifStateOn">On</string>
     <string id="NotifStateOff">Off</string>
+    <!-- Sub-label of Reminders when on + paused today (v1.1.0) -->
+    <string id="NotifStatePaused">Paused today</string>
     <string id="SetBottle">My bottle</string>
     <string id="BottleTitle">Bottle</string>
+    <!-- Quick amounts (v1.1.0): SetQuick = Settings item and menu title -->
+    <string id="SetQuick">Amounts</string>
+    <string id="QuickAdd">New amount</string>
+    <string id="QuickReset">Use default</string>
+    <string id="ConfirmQuickReset">Use default amounts?</string>
+    <string id="QuickEdit">Change</string>
+    <string id="QuickRemove">Remove</string>
     <string id="SetUnits">Units</string>
     <string id="UnitsTitle">Units</string>
     <string id="UnitsAuto">Automatic</string>
@@ -107,6 +123,14 @@
     <string id="NotifStart">Start</string>
     <string id="NotifEnd">End</string>
     <string id="NotifInterval">Interval</string>
+    <!-- Pause today and active days (v1.1.0). DaysWeekdays = Mon-Fri; DaysWeekend = Sat + Sun -->
+    <string id="NotifPause">Pause today</string>
+    <string id="NotifPauseSub">Until tomorrow</string>
+    <string id="NotifDays">Active days</string>
+    <string id="DaysAll">Every day</string>
+    <string id="DaysWeekdays">Weekdays</string>
+    <string id="DaysWeekend">Weekends</string>
+    <string id="NotifDaysMin">At least 1 day</string>
     <string id="ReminderTitle" scope="background">Time to drink water</string>
     <!-- $1$ = total, $2$ = goal, $3$ = UnitMl / UnitOz -->
     <string id="ReminderBody" scope="background">$1$ / $2$ $3$</string>
@@ -121,6 +145,8 @@
     <string id="GlanceNext" scope="glance">Next: $1$</string>
     <!-- Glance status line: pace mode on and not behind (0.6.0) -->
     <string id="GlancePace" scope="glance">On pace</string>
+    <!-- Glance status line: reminders paused today (v1.1.0) -->
+    <string id="GlancePaused" scope="glance">Paused today</string>
 
     <!-- Units and number format -->
     <string id="UnitMl" scope="background">ml</string>

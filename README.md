@@ -31,19 +31,27 @@ O objetivo deste projeto é construir um aplicativo de hidratação completo e c
 
 ## Dispositivos compatíveis
 
-| Dispositivo          | ID Connect IQ | Tela              | Toque |
-| -------------------- | ------------- | ----------------- | ----- |
-| Forerunner 255       | `fr255`       | 260×260 MIP       | Não   |
-| Forerunner 255 Music | `fr255m`      | 260×260 MIP       | Não   |
-| Forerunner 265       | `fr265`       | 416×416 AMOLED    | Sim   |
-| vívoactive 5         | `vivoactive5` | 390×390 AMOLED    | Sim   |
-| vívoactive 6         | `vivoactive6` | 390×390 AMOLED    | Sim   |
+65 relógios com Connect IQ API 5.1.0 ou superior (telas de 218 a 466 px, MIP e AMOLED, com e sem toque). A lista exata está no `manifest.xml`.
 
-O Forerunner 265 Music usa o mesmo ID do Forerunner 265 (`fr265`) no SDK.
+| Família     | Modelos |
+| ----------- | ------- |
+| Forerunner  | 70, 165 / 165 Music, 170 / 170 Music, 255 / 255 Music, 255S / 255S Music, 265 / 265S, 570 (42 e 47 mm), 955, 965, 970 |
+| fēnix       | 7 / 7S / 7X (e Pro, Pro sem Wi-Fi), 8 (43 / 47 mm, Pro, Solar), 9 (43 / 47 mm, Pro, Pro Solar), fēnix E |
+| epix        | epix (Gen 2), epix Pro (42 / 47 / 51 mm) |
+| Enduro      | 3, 4 |
+| Instinct    | Instinct 3 AMOLED (45 / 50 mm) |
+| MARQ        | MARQ (Gen 2), MARQ Aviator (Gen 2), MARQ (Gen 3) |
+| D2          | Mach 1, Mach 2, Mach 2 Pro |
+| Descent     | G2, Mk3 (43 / 51 mm) |
+| Venu        | Venu 3 / 3S, Venu 4 (41 / 45 mm) |
+| vívoactive  | 5, 6 |
+| Approach    | S50, S70 (42 / 47 mm), S72 (43 / 47 mm) |
+
+No FR255 e em outros aparelhos sem toque, tudo funciona pelos botões. Sons de conquista só nos Forerunner.
 
 ## Idiomas
 
-O aplicativo segue o idioma do relógio: **Inglês**, **Português** e **Espanhol**. Para qualquer outro idioma, o aplicativo é exibido em inglês.
+O aplicativo segue o idioma do relógio: **Inglês**, **Português**, **Espanhol**, **Alemão**, **Francês** e **Italiano**. Para qualquer outro idioma, o aplicativo é exibido em inglês.
 
 ## Tecnologias
 
@@ -105,11 +113,8 @@ water-reminder_monkey-c
 │  ├─ screens
 │  └─ tests
 ├─ resources
-├─ resources-por
-├─ resources-spa
-├─ resources-fr265
-├─ resources-vivoactive5
-├─ resources-vivoactive6
+├─ resources-por / -spa / -deu / -fre / -ita
+├─ resources-icon54 … resources-icon70
 ├─ source
 ├─ CHANGELOG.md
 ├─ CLAUDE.md

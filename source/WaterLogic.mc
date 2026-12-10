@@ -1,6 +1,6 @@
 import Toybox.Lang;
 
-// Pure logic: dates as day numbers, streak, goal, undo stack, units grid.
+// Pure logic: dates as day numbers, streak, goal, today's log, units grid.
 // No Storage, no UI, no clock: everything here is testable.
 module WaterLogic {
 
@@ -21,8 +21,10 @@ module WaterLogic {
     const TOTAL_MAX = Reminder.TOTAL_MAX;
     const STREAK_MAX = Reminder.STREAK_MAX;
 
-    // Undo stack: last additions of today (spec 02).
-    const UNDO_MAX = 5;
+    // Today's log (spec 12): entries kept, unknown minute, encoding base.
+    const LOG_MAX = 30;
+    const LOG_UNKNOWN = 1440;       // minute of a log entry with unknown time
+    const LOG_SHIFT = 65536;
 
     // A new best streak is celebrated only from this value on (spec 07).
     const RECORD_MIN = Reminder.RECORD_MIN;
@@ -109,41 +111,82 @@ module WaterLogic {
         return n < r ? n : r;
     }
 
-    // Undo stack with ml pushed on top (last element); keeps the last UNDO_MAX.
-    function pushUndo(stack as Array<Number>, ml as Number) as Array<Number> {
-        var s = stack.add(ml);
-        if (s.size() > UNDO_MAX) {
-            s = s.slice(s.size() - UNDO_MAX, null);
+    // ---- Today's log (1.1.0, spec 12) ----
+    // Entry = minute of the day x 65536 + ml (minute LOG_UNKNOWN = time unknown, migrated
+    // from the 0.x undo stack). Oldest first, newest last; at most LOG_MAX.
+
+    function logEntry(minute as Number, ml as Number) as Number {
+        return clamp(minute, 0, LOG_UNKNOWN) * LOG_SHIFT + clamp(ml, 1, LOG_SHIFT - 1);
+    }
+
+    function logMl(e as Number) as Number {
+        return e % LOG_SHIFT;
+    }
+
+    function logMin(e as Number) as Number {
+        return e / LOG_SHIFT;
+    }
+
+    // Log with e appended; the oldest beyond LOG_MAX leaves the list (it becomes part
+    // of "Earlier": the total does not change).
+    function pushLog(log as Array<Number>, e as Number) as Array<Number> {
+        var s = log.add(e);
+        if (s.size() > LOG_MAX) {
+            s = s.slice(s.size() - LOG_MAX, null);
         }
         return s;
     }
 
-    // Validated undo stack read from storage: Numbers in [1, TOTAL_MAX], at most
-    // UNDO_MAX, and never more than the day's total in sum (oldest dropped first).
-    function cleanUndo(v as Object?, total as Number) as Array<Number> {
+    // Validated log from storage: valid entries only, at most LOG_MAX (newest kept) and
+    // never more than the day's total in sum (oldest dropped first).
+    function cleanLog(v as Object?, total as Number) as Array<Number> {
         var out = [] as Array<Number>;
         if (!(v instanceof Array)) {
             return out;
         }
         for (var i = 0; i < v.size(); i++) {
             var e = v[i];
-            if (e instanceof Number && e > 0 && e <= TOTAL_MAX) {
+            if (e instanceof Number && e > 0 && logMin(e) <= LOG_UNKNOWN && logMl(e) > 0) {
                 out.add(e);
             }
         }
-        if (out.size() > UNDO_MAX) {
-            out = out.slice(out.size() - UNDO_MAX, null);
+        if (out.size() > LOG_MAX) {
+            out = out.slice(out.size() - LOG_MAX, null);
         }
-        while (out.size() > 0 && sum(out) > total) {
+        while (out.size() > 0 && logSum(out) > total) {
             out = out.slice(1, null);
         }
         return out;
     }
 
-    function sum(a as Array<Number>) as Number {
+    // 0.x undo stack (ml, oldest first) -> log entries with unknown time.
+    function logFromUndo(v as Object?, total as Number) as Array<Number> {
+        var out = [] as Array<Number>;
+        if (v instanceof Array) {
+            for (var i = 0; i < v.size(); i++) {
+                var e = v[i];
+                if (e instanceof Number && e > 0 && e < LOG_SHIFT) {
+                    out.add(logEntry(LOG_UNKNOWN, e));
+                }
+            }
+        }
+        return cleanLog(out, total);
+    }
+
+    // Index of the newest occurrence of e, -1 = not there.
+    function logFind(log as Array<Number>, e as Number) as Number {
+        for (var i = log.size() - 1; i >= 0; i--) {
+            if (log[i] == e) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    function logSum(log as Array<Number>) as Number {
         var s = 0;
-        for (var i = 0; i < a.size(); i++) {
-            s += a[i];
+        for (var i = 0; i < log.size(); i++) {
+            s += logMl(log[i]);
         }
         return s;
     }
@@ -277,8 +320,9 @@ module WaterLogic {
     }
 
     // Notification action payload check (spec 09): [ACTION_ADD / POST / NIGHT, day, sec, ml]
-    // for today, not processed yet (lastSec = last processed notification time, -1 = none),
-    // ml = the bottle shown on the button (audit B3), in the bottle range.
+    // for today, newer than the last one processed (lastSec = its time, -1 = none; an older
+    // notification of the same day is refused too, audit M3),
+    // ml = the amount shown on the button (bottle or small cup, audit B3), in [50, 1500].
     // Returns [sec to record, ml to add], or null to ignore.
     function actionId(data as Object?, today as Number, lastSec as Number) as [Number, Number]? {
         if (!(data instanceof Array) || data.size() != 4) {
@@ -292,8 +336,8 @@ module WaterLogic {
             return null;
         }
         if ((t != Reminder.ACTION_ADD && t != Reminder.ACTION_POST && t != Reminder.ACTION_NIGHT)
-                || d != today || s < 0 || s == lastSec
-                || ml < Reminder.BOTTLE_MIN || ml > Reminder.BOTTLE_MAX) {
+                || d != today || s < 0 || s <= lastSec
+                || ml < Reminder.QUICK_MIN || ml > Reminder.QUICK_MAX) {
             return null;
         }
         return [s, ml];
@@ -390,11 +434,6 @@ module WaterLogic {
         var d = doy - (153 * mp + 2) / 5 + 1;
         var m = (mp < 10) ? mp + 3 : mp - 9;
         return [(m <= 2) ? y + 1 : y, m, d];
-    }
-
-    // Day of the week of a day number, 0 = Sunday (1970-01-01 was a Thursday).
-    function weekday(dayNum as Number) as Number {
-        return ((dayNum % 7) + 11) % 7;
     }
 
     // ---- Smart goal ----

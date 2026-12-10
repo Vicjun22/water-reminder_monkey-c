@@ -206,6 +206,13 @@ module Ui {
         return f;
     }
 
+    // Approximate height of the glyphs of a font (digits / capitals): ascent minus
+    // descent. getFontHeight includes the font's padding, which is large in number
+    // fonts (fenix 7S, Venu 4), so it would trigger the size rules where nothing touches.
+    function ink(font as Graphics.FontType) as Number {
+        return Graphics.getFontAscent(font) - Graphics.getFontDescent(font);
+    }
+
     // Percentage of a dimension, rounded.
     function pct(size as Number, p as Float) as Number {
         return (size * p + 0.5).toNumber();

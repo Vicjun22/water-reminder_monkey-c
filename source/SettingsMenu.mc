@@ -4,6 +4,7 @@ import Toybox.WatchUi;
 enum SettingId {
     SET_NOTIF,
     SET_BOTTLE,
+    SET_QUICK,
     SET_UNITS,
     SET_VIBRATION,
     SET_SOUNDS,
@@ -11,13 +12,13 @@ enum SettingId {
     SET_VERSION
 }
 
-// Settings (spec 06): Reminders, My bottle, Units, Vibration, App sounds (only where the
+// Settings (spec 06): Reminders, My bottle, Amounts (1.1.0), Units, Vibration, App sounds (only where the
 // build supports it), Reset today, Version. "Reset streak" was removed (user decision);
 // the stored streak data is untouched.
 class SettingsMenu extends WatchUi.Menu2 {
 
     // App version (not translatable; the manifest has no version field).
-    static const VERSION = "1.0.0";
+    static const VERSION = "1.1.0";
 
     static function open() as Void {
         WatchUi.pushView(new SettingsMenu(), new SettingsDelegate(), WatchUi.SLIDE_LEFT);
@@ -27,6 +28,7 @@ class SettingsMenu extends WatchUi.Menu2 {
         Menu2.initialize({ :title => Rez.Strings.SettingsTitle });
         addItem(new WatchUi.MenuItem(Rez.Strings.SetNotifications, notifLabel(), SET_NOTIF, null));
         addItem(new WatchUi.MenuItem(Rez.Strings.SetBottle, Units.vol(Store.bottle), SET_BOTTLE, null));
+        addItem(new WatchUi.MenuItem(Rez.Strings.SetQuick, quickLabel(), SET_QUICK, null));
         addItem(new WatchUi.MenuItem(Rez.Strings.SetUnits, unitsLabel(), SET_UNITS, null));
         addItem(new WatchUi.ToggleMenuItem(Rez.Strings.SetVibration, Rez.Strings.SetVibrationSub,
             SET_VIBRATION, Store.vibration, null));
@@ -35,7 +37,6 @@ class SettingsMenu extends WatchUi.Menu2 {
         }
         addItem(new WatchUi.MenuItem(Rez.Strings.SetResetToday, null, SET_RESET, null));
         addItem(new WatchUi.MenuItem(Rez.Strings.SetVersion, VERSION, SET_VERSION, null));
-        setFocus(0);
     }
 
     // Back from Reminders / the bottle picker / Units: refresh the sub-labels
@@ -44,7 +45,8 @@ class SettingsMenu extends WatchUi.Menu2 {
         Menu2.onShow();
         MenuUtil.refresh(self, 0, notifLabel());
         MenuUtil.refresh(self, 1, Units.vol(Store.bottle));
-        MenuUtil.refresh(self, 2, unitsLabel());
+        MenuUtil.refresh(self, 2, quickLabel());
+        MenuUtil.refresh(self, 3, unitsLabel());
     }
 
     static function unitsLabel() as String {
@@ -54,7 +56,13 @@ class SettingsMenu extends WatchUi.Menu2 {
     }
 
     private function notifLabel() as String {
-        return WatchUi.loadResource(Store.notifOn ? Rez.Strings.NotifStateOn : Rez.Strings.NotifStateOff) as String;
+        return WatchUi.loadResource(!Store.notifOn ? Rez.Strings.NotifStateOff
+            : (Store.paused() ? Rez.Strings.NotifStatePaused : Rez.Strings.NotifStateOn)) as String;
+    }
+
+    // "Default" / "Custom" (spec 13).
+    private function quickLabel() as String {
+        return NotifFmt.modeName(Store.quickCustom() ? Reminder.MODE_CUSTOM : Reminder.MODE_STD);
     }
 }
 
@@ -70,6 +78,8 @@ class SettingsDelegate extends WatchUi.Menu2InputDelegate {
             NotifMenu.open();
         } else if (id == SET_BOTTLE) {
             GoalPickerView.open(PICK_BOTTLE);
+        } else if (id == SET_QUICK) {
+            QuickMenu.open();
         } else if (id == SET_UNITS) {
             openUnits();
         } else if (id == SET_VIBRATION && item instanceof WatchUi.ToggleMenuItem) {
@@ -97,7 +107,7 @@ class SettingsDelegate extends WatchUi.Menu2InputDelegate {
             Reminder.deviceImperial() ? imperial : metric, Reminder.UNITS_AUTO, null));
         menu.addItem(new WatchUi.MenuItem(Rez.Strings.UnitsMetric, metric, Reminder.UNITS_METRIC, null));
         menu.addItem(new WatchUi.MenuItem(Rez.Strings.UnitsImperial, imperial, Reminder.UNITS_IMPERIAL, null));
-        menu.setFocus(Store.units);
+        MenuUtil.focus(menu, Store.units);
         WatchUi.pushView(menu, new UnitsDelegate(), WatchUi.SLIDE_LEFT);
     }
 }
@@ -133,7 +143,7 @@ class ResetConfirmDelegate extends WatchUi.ConfirmationDelegate {
 
     function onResponse(response as WatchUi.Confirm) as Boolean {
         if (response == WatchUi.CONFIRM_YES) {
-            Store.resetToday();
+            Store.resetToday();     // also empties the Today list (spec 06)
         }
         return true;    // the system pops the confirmation
     }

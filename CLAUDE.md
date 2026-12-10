@@ -203,13 +203,50 @@ Correções pós-verificação (2026-12-09; relatórios docs/audits/*-v0.6.0.md,
   - Marcador: um traço radial curto no ângulo de `paceTarget`, sem timer; MIP 2–3 px cor sólida; AMOLED traço fino.
   - Complicação: `Toybox.Complications` (API 4.2.0, nos 5 aparelhos), permissão nova `ComplicationPublisher`, bloco `<complications>` nos resources com ícone **SVG** (illustrator). Publicar pelo app (adicionar, desfazer, virar o dia) e tentar no background (testar). Exibida por mostradores Connect IQ com `ComplicationSubscriber` e pelo Face It; mostradores nativos provavelmente não. Implementar por último.
 - Conquistas passam a ter 5 páginas no scroll infinito: Sequências, 7 dias, 30 dias, Marcos, Estatísticas (spec 08).
-- **Análise de mercado**: novo agente `market-analyst` (`.claude/agents/market-analyst.md`); relatórios em `docs/market/`. Primeiro relatório: `docs/market/2026-12-09-hidratacao.md` — concorrentes nos 5 aparelhos: Hydration Tracking (Garmin, nota 2,7), DrinkUp (5,0 em 7 avaliações, o mais parecido), Water Tracker PRO (pago). Diferenciais nossos: único sem permissão de comunicação, silêncio no treino/meta/logo após beber, pós-treino, botões + toque, PT/ES. Recomendações: lembrete por ritmo (só quando atrasado), respeitar "Não perturbe"/sono, loja focada em privacidade, marcador de ritmo no anel/glance, complicação; manter grátis na 1.0.0.
+- **Análise de mercado**: novo agente `market-analyst` (`.claude/agents/market-analyst.md`); relatórios em `docs/market/`. Primeiro relatório: `docs/market/2026-12-09-hidratacao.md` — concorrentes nos 5 aparelhos: Hydration Tracking (Garmin, nota 2,7), DrinkUp (5,0 em 7 avaliações, o mais parecido), Water Tracker PRO (pago). Diferenciais nossos: sem permissão de comunicação (o relatório v2 mostra que DrinkUp, HYDRATE+ e Easy Drink Water também não a pedem; não dizer "único"), silêncio no treino/meta/logo após beber, pós-treino, botões + toque, PT/ES. Recomendações: lembrete por ritmo (só quando atrasado), respeitar "Não perturbe"/sono, loja focada em privacidade, marcador de ritmo no anel/glance, complicação; manter grátis na 1.0.0.
 
 ### Etapa 5 — Publicação (aprovada)
+- **Página na loja:** https://apps.garmin.com/apps/13c511b6-91db-4944-96fe-d0f0e259b564 (aguardando aprovação da Garmin).
 - **2026-12-09**: v1.0.0 (mesmo código da 0.6.0, `VERSION` 1.0.0) enviada pelo usuário à Connect IQ Store como **app público** (decisão do usuário: o beta da Garmin exige outro app ID para virar público). Pacote `dist/WaterReminder-1.0.0.iq` (fora do git). Textos em `docs/store/listing.md`, guia em `docs/store/README.md`, `PRIVACY.md`. Teste no relógio real passa a ser feito após a publicação; correções viram 1.0.x.
 - Revisão do `beta-user` de todas as telas e fluxos.
 - Página da loja nos 3 idiomas (descrição, novidades, aviso de privacidade: nenhum dado sai do relógio) e roteiro de capturas de tela por aparelho.
 - Teste em relógio real e beta fechado na loja Connect IQ (feito pelo usuário; a equipe prepara o roteiro).
+
+### Versão 2 — ser o principal app de água da Connect IQ (pedido do usuário, 2026-12-09)
+Pedido: melhorias para uma segunda versão; avaliar concorrentes e o que deixa o app "encantador para download"; implementar os pontos fortes dos concorrentes; avaliar mais aparelhos Garmin e mais idiomas. Em andamento: análise de mercado (`docs/market/2026-12-09-v2.md`) e parecer do especialista sobre aparelhos e idiomas (`docs/devices-expansion.md`). Depois: o comandante monta o pacote, apresenta ao usuário as escolhas de alcance (quais aparelhos e idiomas) e segue o fluxo normal (design → textos → programador → verificações).
+Candidatos já conhecidos: segundo botão na notificação (copo pequeno), título do glance cortado (vívoactive 6 e FR255), meta por peso com ajuste para IMC alto.
+**Delegação (2026-12-09):** o usuário ficará offline e delegou ao comandante as decisões da versão 2, inclusive aparelhos e idiomas ("eu confio em você"). Não usar ChatGPT/serviços externos para revisão (decisão do usuário). Decisão de alcance do comandante, pelo parecer `docs/devices-expansion.md`: aparelhos dos lotes 1–3 (id + ícone por tamanho; `minApiLevel` 5.1.0); Venu X1 e Instinct mono ficam para depois; idiomas alemão, francês e italiano (sem plurais eslavos nesta versão). Envio à loja continua sendo feito pelo usuário.
+**Pacote v1.1.0 decidido pelo comandante** (relatórios `docs/market/2026-12-09-v2.md` e `docs/devices-expansion.md`):
+1. Aparelhos lotes 1–3 (≈ 60 ids; ícones em pastas por tamanho; `minApiLevel` 5.1.0); validação por ~15 representantes.
+2. Idiomas alemão (`deu`), francês (`fre`), italiano (`ita`) no app e na página da loja.
+3. Quantidades rápidas editáveis no relógio.
+4. Lista "Hoje" com a hora de cada registro e apagar qualquer um.
+5. Dias ativos dos lembretes e "Pausar lembretes hoje".
+6. "Adiar" na notificação, só se viável sem permissão nova (parecer do especialista).
+7. Título do glance que nunca corta (FR255 e vívoactive 6).
+8. Página da loja 2.0 (FAQ curta, descritor no título da loja, novos idiomas).
+**Parecer técnico v1.1.0 (especialista) e decisões do comandante:**
+- `minApiLevel` 5.1.0 com 66 ids compila sem avisos. Ícones: `<id>.resourcePath = $(<id>.resourcePath);resources-iconNN` (40 px usa `resources/`); apagar `resources-fr265/`, `-vivoactive5/`, `-vivoactive6/`. `excludeAnnotations` por aparelho substitui a base: pontos à esquerda em quem tem UP/DOWN; **sons só nos Forerunner** (regra mantida).
+- Quantidades rápidas: `K_QUICK` = 40 (até 6 valores em ml; ausente = padrão da unidade; grava só ao editar); garrafa favorita continua em `K_BOTTLE`. Ajustes → Quantidades, reusando o picker.
+- Lista "Hoje": `K_LOG` = 41 substitui `K_UNDO` (até 30 registros, cada um `minuto×65536 + ml`; minuto 1440 = desconhecido); `K_TOTAL` continua a fonte da verdade; diferença vira linha "Antes" não apagável; apagar grava lista → total, `uncountToday`, `publish`, `K_LAST_LOG` = registro restante mais novo. Desfazer = apagar o mais recente. Medalhas não se perdem. Esquema v6 com migração idempotente.
+- Dias ativos `K_NOTIF_DAYS` = 42 (7 bits, ausente = todos) e `K_PAUSE_DAY` = 43 (vale só hoje), em `Reminder`; passo 1b na ordem de decisão (nada e sem gravar); **noturna e pós-treino também respeitam**; máscara vazia = lembretes desligados; glance "Pausado hoje" / "Próximo: <dia> 8:00".
+- **"Adiar" não entra**: o background não recebe ações de notificação e o app teria de abrir e fechar; "Mais tarde" (dispensar) já adia um intervalo. O 2º botão da notificação passa a ser **"+ copo pequeno"** (1ª quantidade rápida), que já abre o app e registra.
+- Glance: o sistema não mostra o nome do app; título tenta `AppName` em `FONT_GLANCE` → `FONT_XTINY` → `AppNameShort` (glance) → sem título (valor e barra centralizados). Nunca cortar letras.
+- Specs v1.1.0: 12-today-log (lista Hoje no lugar de "Desfazer", último item do menu Adicionar), 13-quick-amounts (Ajustes → Quantidades, 1–6 valores), 09/10 atualizadas. Decisões do comandante: quantidades padrão 200/250/300/500/750/1000 ml e 8/12/16/20/24/32 oz; glance sem título centraliza na vertical; nomes dos dias pelo `Gregorian` (fallback: 7 strings).
+- **Status 2026-12-10:** v1.1.0 implementada. 66 ids (79 builds com variantes) compilam com `-e -l 3 -w -r` sem avisos (`dist/WaterReminder-1.1.0.iq`); 42 testes passam (fr255, fr255s, venu445mm); 116 strings × 6 idiomas (+ `LogTitle`, − `AddUndo`). Store esquema v6. Memória (`--build-stats`): app 62,8 KB, background 8,1 KB, glance 11,8 KB. Sons por família no jungle: só Forerunner com som; fēnix/epix/MARQ/D2/Descent/Enduro/Instinct com pontos à esquerda e sem som. Regras de altura de fonte usam a tinta do glifo (`Ui.ink`). Nomes dos dias vêm abreviados do sistema, localizados. Verificações em andamento.
+- **Correções pós-verificação (2026-12-10; relatórios docs/tests/v1.1.0.md, docs/audits/*-v1.1.0.md, docs/reviews/1.1.0.md e beta):**
+  - "Dias ativos" usa `CheckboxMenu` (travava com Menu2) e recusa desmarcar o último dia.
+  - `instinctcrossoveramoled` sai nesta versão, porque os ponteiros físicos cobrem o centro da tela; o manifest fica com **65 ids**.
+  - Glance em tela redonda: o título usa a caixa de 8% a 66% da largura (pior caso medido, com o glance no topo); estado e pausa usam 85% centralizados. Na prática aparece "Water" ou fica sem título; conferir no relógio real.
+  - Nunca chamar `Menu2.setFocus(0)`, porque rola o menu no va6/Venu 4; usar `MenuUtil.focus`.
+  - **O pós-treino ignora os dias ativos** e respeita desligado, pausa, DND e sono. A noturna continua respeitando os dias ativos.
+  - "Pausar hoje" fica escondido com os lembretes desligados.
+  - Quantidades: item "Nova quantidade"; duplicatas bloqueadas.
+  - Lista Hoje: o título mostra o total quando cabe; a linha "Antes" virou "Sem horário".
+  - Segurança M1–M4 aplicados (M5 não).
+  - Resultado: 78 builds sem avisos; 42 testes; 116 strings × 6 idiomas; app 63,7 KB, background 8,1 KB, glance 11,9 KB.
+**Candidato pós-1.1.0 (pedido do usuário, 2026-12-10):** escolha das melodias **dentro do app** (meta, recorde, medalha) em Ajustes → Sons, com prévia e "Sem som" (`Attention.playTone` com tons do sistema ou `ToneProfile` próprio). O som do lembrete (notificação) **não** é controlável pelo app (segue os alertas do relógio). Especialista deve validar som nos alto-falantes e quais famílias têm alto-falante (fēnix?).
+**Fica para o usuário decidir:** pedido de avaliação no relógio (`makeReviewTokenRequest`/`startUserReview`): o sistema fala com a loja, o que pode conflitar com a promessa "nunca se conecta". Não implementar sem decisão.
 
 ## Publicação (Connect IQ Store e GitHub)
 - Projeto **novo e oficial**, sem vínculo com o teste anterior (página "Water Reminder - Testing" na loja e código antigo no GitHub): não herdar ID de app, versão, dados nem histórico daquele projeto (decisão do usuário, 2026-12-09).
@@ -252,6 +289,8 @@ A sessão principal é o comandante: distribui tarefas, junta resultados e conve
 | `beta-user` | Usuário crítico: usabilidade e clareza |
 | `market-analyst` | Concorrentes, avaliações, lacunas de mercado e argumentos da loja |
 | `code-reviewer` | Código limpo (legibilidade, duplicação, código morto), pesando clareza contra o custo de memória; relatórios em `docs/reviews/` |
+
+Modelos (decisão do comandante, 2026-12-10, para poupar o limite sem perder qualidade onde importa): `beta-user` e `market-analyst` usam **Sonnet**; os demais usam o modelo da sessão.
 
 ## Fluxo de trabalho
 1. Especialista Connect IQ valida a viabilidade da funcionalidade.

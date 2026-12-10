@@ -112,19 +112,15 @@ class MainView extends WatchUi.View {
         }
         var anim = Feedback.pendingAnim;
         var ml = Feedback.pendingNotice;
-        var undone = Feedback.pendingUndone;
         _backUndo = !Feedback.pendingFromAction;
         Feedback.pendingFromAction = false;
         Feedback.pendingAnim = 0;
         Feedback.pendingNotice = 0;
-        Feedback.pendingUndone = 0;
         refreshTexts();
         if (anim != 0) {
             startAnim(anim, Store.lastBefore, ml);
         } else if (ml > 0) {
             showAdded(ml);
-        } else if (undone > 0) {
-            showNotice("-" + Units.vol(undone), Ui.TEXT_2, UNDONE_MS, false);
         } else {
             armTimer();         // the day was just checked in onShow
             WatchUi.requestUpdate();
@@ -164,7 +160,7 @@ class MainView extends WatchUi.View {
         _timer.start(method(:onTimer), WaterLogic.msToMidnight(ct.hour * 3600 + ct.min * 60 + ct.sec), false);
     }
 
-    // New day: total 0, empty ring, streak recomputed, undo cleared (by Store), notices cancelled.
+    // New day: total 0, empty ring, streak recomputed, today's log cleared (by Store), notices cancelled.
     private function dayTurned() as Void {
         _notice = null;
         _undoable = false;
@@ -205,7 +201,7 @@ class MainView extends WatchUi.View {
     }
 
     // BACK undoes only additions made in the app; after a notification button,
-    // BACK exits as usual and only a tap on the notice (or the menu) undoes (CLAUDE.md).
+    // BACK exits as usual and only a tap on the notice (or the Today list) undoes (CLAUDE.md).
     function isBackUndo() as Boolean {
         return isUndoable() && _backUndo;
     }
@@ -461,7 +457,10 @@ class MainView extends WatchUi.View {
         // Total in the display unit (digits only), no ceiling.
         var totalStr = Units.volNum(total).toString();
         var numFont = Graphics.FONT_NUMBER_MEDIUM;
-        if (dc.getTextWidthInPixels(totalStr, numFont) > Ui.pct(w, 0.80)) {
+        // Too wide, or too tall to keep clear of the goal line 16% below (218 px, spec 01
+        // v1.1.0): one step down.
+        if (dc.getTextWidthInPixels(totalStr, numFont) > Ui.pct(w, 0.80)
+                || (Ui.ink(numFont) + Ui.ink(Graphics.FONT_SMALL)) / 2 > Ui.pct(h, 0.16)) {
             numFont = Graphics.FONT_NUMBER_MILD;
         }
         dc.setColor(Ui.TEXT, Graphics.COLOR_TRANSPARENT);
@@ -542,7 +541,7 @@ class MainView extends WatchUi.View {
         var a = Math.toRadians(90.0 - 360.0 * p / goal);
         var c = Math.cos(a);
         var sn = Math.sin(a);
-        var pen = Ui.pct(w, 0.01);
+        var pen = Ui.pct(w, 0.011);         // 5 px at 454 / 466 (spec 01, 1.1.0)
         var minPen = _amoled ? 2 : 3;       // MIP: solid and thick enough to read
         dc.setPenWidth(pen < minPen ? minPen : pen);
         dc.setColor(Ui.TEXT, Graphics.COLOR_TRANSPARENT);

@@ -50,3 +50,14 @@ Reutilizadas: `OptionsTitle`, `OptAchievements`, `OptSettings`, `StreakDaysOne/M
 
 ## Revisão de navegação v0.4.1 (vale sobre o resto deste arquivo)
 - Submenu Meta ganha o 3º item: **Meta inteligente** (`ToggleMenuItem`, `SetSmartGoal` / `SetSmartGoalSub`), vindo de Ajustes.
+
+## v1.1.0 (vale sobre o resto deste arquivo)
+
+| # | id | Rótulo | Sub-rótulo | Visível | Ao escolher |
+|---|---|---|---|---|---|
+| 4 | `OPT_PAUSE` | `NotifPause` ("Pausar hoje") | desligado: `SetNotifications` ("Lembretes"); ligado: `NotifPauseSub` ("Até amanhã") | lembretes ligados **e** hoje é dia ativo | `ToggleMenuItem`: alterna a pausa de hoje (09, v1.1.0) |
+
+- Último item: é um atalho de um dia, menos usado que Meta/Conquistas/Ajustes, e fica longe do foco inicial.
+- Mesmo estado do toggle em Ajustes → Lembretes (uma chave, `K_PAUSE_DAY`). Desfazer a pausa = desligar aqui ou lá.
+- A lista Hoje (12) **não** entra em Opções (fica no menu Adicionar).
+- Navegação igual ao resto do menu (UP/DOWN/START/BACK; botão de cima/baixo; toque e swipe).

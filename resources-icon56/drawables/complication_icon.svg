@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WaterReminder complication icon (Toybox.Complications, access public/protected => SVG required).
+     Same drop as docs/art/launcher_icon.svg, simplified for tiny sizes: single solid shape, no white
+     highlight (it would vanish on Face It light mode). WATER 0x00AAFF reads on both black and white. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 100 100">
+  <path d="M50 7.5 L76.5 49 A31 31 0 1 1 23.5 49 Z" fill="#00AAFF"/>
+</svg>

@@ -4,6 +4,8 @@
      [REMOVE] = programada para eliminar cuando el código deje de usarla (ver docs/strings.md). -->
 <strings>
     <string id="AppName" scope="glance">Water Reminder</string>
+    <!-- Título corto del glance (v1.1.0): palabra de la categoría, no abreviatura de la marca; máx. 8 -->
+    <string id="AppNameShort" scope="glance">Agua</string>
 
     <!-- Pantalla principal -->
     <string id="MainOfGoal">de la meta</string>
@@ -14,7 +16,8 @@
     <string id="HintMore">Más</string>
     <string id="UndoHint">BACK deshace</string>
     <string id="UndoHintTouch">Toca p/ deshacer</string>
-    <string id="UndoHintMenu">Deshacer en menú</string>
+    <!-- Tras una acción de notificación: apunta a la lista Hoy (v1.1.0) -->
+    <string id="UndoHintMenu">Bórralo en Hoy</string>
     <string id="HintHold">Mantén: +$1$</string>
 
     <!-- Añadir agua -->
@@ -22,7 +25,10 @@
     <string id="AddFavSub">Favorita</string>
     <string id="AddCustom">Personalizado</string>
     <string id="AddCustomTitle">Cantidad</string>
-    <string id="AddUndo">Deshacer</string>
+    <!-- Lista Hoy (v1.1.0). ConfirmLogDelete: $1$ = volumen ("1500 ml"), $2$ = hora ("10:30 PM"; hora desconocida = guiones) -->
+    <string id="LogBefore">Sin hora</string>
+    <string id="LogEmpty">Sin registros</string>
+    <string id="ConfirmLogDelete">¿Borrar $1$ ($2$)?</string>
 
     <!-- Animaciones -->
     <string id="AnimGoalToday">$1$ hoy</string>
@@ -51,6 +57,7 @@
     <!-- Página 2, fecha de la barra. DateDM: pasar SIEMPRE [día, mes]; $1$ = día, $2$ = mes,
          sin cero a la izquierda. ES muestra día/mes. -->
     <string id="AchToday">Hoy</string>
+    <string id="LogTitle">Hoy</string>
     <string id="DateDM">$1$/$2$</string>
     <string id="AchNoData">Sin datos</string>
     <string id="AchMonthTitle">30 días</string>
@@ -77,8 +84,17 @@
     <string id="SetNotifications">Alertas</string>
     <string id="NotifStateOn">Activadas</string>
     <string id="NotifStateOff">Desactivadas</string>
+    <!-- Subtítulo de Alertas activadas + pausadas hoy (v1.1.0); femenino plural por "Alertas" -->
+    <string id="NotifStatePaused">Pausadas hoy</string>
     <string id="SetBottle">Mi botella</string>
     <string id="BottleTitle">Botella</string>
+    <!-- Cantidades rápidas (v1.1.0): SetQuick = ítem de Ajustes y título del menú -->
+    <string id="SetQuick">Cantidades</string>
+    <string id="QuickAdd">Nueva cantidad</string>
+    <string id="QuickReset">Usar estándar</string>
+    <string id="ConfirmQuickReset">¿Usar cantidades estándar?</string>
+    <string id="QuickEdit">Cambiar</string>
+    <string id="QuickRemove">Quitar</string>
     <string id="SetUnits">Unidades</string>
     <string id="UnitsTitle">Unidades</string>
     <string id="UnitsAuto">Automático</string>
@@ -106,13 +122,21 @@
     <string id="NotifStart">Inicio</string>
     <string id="NotifEnd">Fin</string>
     <string id="NotifInterval">Intervalo</string>
+    <!-- Pausar hoy y días activos (v1.1.0). DaysWeekdays = lun-vie; DaysWeekend = sáb + dom -->
+    <string id="NotifPause">Pausar hoy</string>
+    <string id="NotifPauseSub">Hasta mañana</string>
+    <string id="NotifDays">Días activos</string>
+    <string id="DaysAll">Todos los días</string>
+    <string id="DaysWeekdays">Lunes a viernes</string>
+    <string id="DaysWeekend">Fin de semana</string>
+    <string id="NotifDaysMin">Mínimo 1 día</string>
     <string id="ReminderTitle" scope="background">Hora de beber agua</string>
     <!-- $1$ = total, $2$ = meta, $3$ = UnitMl / UnitOz -->
     <string id="ReminderBody" scope="background">$1$ / $2$ $3$</string>
     <string id="PostWorkoutTitle" scope="background">¿Bebiste entrenando?</string>
     <!-- Resumen nocturno. $1$ = cuánto falta con unidad ("750 ml"), $2$ = número de la racha récord ("8") -->
     <string id="NightRecordTitle" scope="background">¡Récord a la vista!</string>
-    <string id="NightRecordBody" scope="background">$1$ p/ récord: $2$ días</string>
+    <string id="NightRecordBody" scope="background">$1$ para récord: $2$ días</string>
     <string id="NightTitle" scope="background">¡Recta final!</string>
     <string id="NightBody" scope="background">Faltan $1$ para la meta</string>
 
@@ -120,6 +144,8 @@
     <string id="GlanceNext" scope="glance">Próxima: $1$</string>
     <!-- Glance status line: pace mode on and not behind (0.6.0) -->
     <string id="GlancePace" scope="glance">Al día</string>
+    <!-- Línea de estado del glance: alertas pausadas hoy (v1.1.0); igual a NotifStatePaused -->
+    <string id="GlancePaused" scope="glance">Pausadas hoy</string>
 
     <!-- Unidades y formato de número -->
     <string id="UnitMl" scope="background">ml</string>
