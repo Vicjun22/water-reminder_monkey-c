@@ -107,7 +107,25 @@
     <string id="SetSmartGoalSub">Adds after workout</string>
     <string id="SetVibration">Vibration</string>
     <string id="SetVibrationSub">In the app</string>
-    <string id="SetAppSounds">App sounds</string>
+
+    <!-- Sounds (v1.2.0, spec 14): Settings item and submenus -->
+    <string id="SetSounds">Sounds</string>
+    <string id="SoundsOn">On</string>
+    <string id="SoundsOff">Off</string>
+    <string id="SoundsMuted">Tones off</string>
+    <string id="SoundsMutedSub">Enable on watch</string>
+    <string id="SoundGoal">Goal reached</string>
+    <string id="SoundBest">New record</string>
+    <string id="SoundMedal">Medal</string>
+    <string id="SoundChosen">In use</string>
+    <string id="ToneNone">No sound</string>
+    <string id="ToneClassic">Classic</string>
+    <string id="ToneAlert">Alert</string>
+    <string id="ToneBird">Bird</string>
+    <string id="ToneFanfare">Fanfare</string>
+    <string id="ToneDrop">Drop</string>
+    <string id="ToneVictory">Victory</string>
+    <string id="ToneBell">Bell</string>
     <string id="SetResetToday">Reset today</string>
     <string id="ConfirmResetToday">Reset today's total?</string>
     <string id="SetVersion">Version</string>

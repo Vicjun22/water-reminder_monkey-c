@@ -12,13 +12,15 @@ enum SettingId {
     SET_VERSION
 }
 
-// Settings (spec 06): Reminders, My bottle, Amounts (1.1.0), Units, Vibration, App sounds (only where the
-// build supports it), Reset today, Version. "Reset streak" was removed (user decision);
-// the stored streak data is untouched.
+// Settings (spec 06): Reminders, My bottle, Amounts (1.1.0), Units, Vibration, Sounds
+// (1.2.0, spec 14; only where the build supports it), Reset today, Version.
+// "Reset streak" was removed (user decision); the stored streak data is untouched.
 class SettingsMenu extends WatchUi.Menu2 {
 
     // App version (not translatable; the manifest has no version field).
-    static const VERSION = "1.1.0";
+    static const VERSION = "1.2.0";
+
+    private var _fresh as Boolean = true;   // the first onShow follows initialize(): nothing to refresh
 
     static function open() as Void {
         WatchUi.pushView(new SettingsMenu(), new SettingsDelegate(), WatchUi.SLIDE_LEFT);
@@ -33,20 +35,27 @@ class SettingsMenu extends WatchUi.Menu2 {
         addItem(new WatchUi.ToggleMenuItem(Rez.Strings.SetVibration, Rez.Strings.SetVibrationSub,
             SET_VIBRATION, Store.vibration, null));
         if (Caps.SOUNDS) {
-            addItem(new WatchUi.ToggleMenuItem(Rez.Strings.SetAppSounds, null, SET_SOUNDS, Store.sounds, null));
+            addItem(new WatchUi.MenuItem(Rez.Strings.SetSounds, SoundsMenu.summary(), SET_SOUNDS, null));
         }
         addItem(new WatchUi.MenuItem(Rez.Strings.SetResetToday, null, SET_RESET, null));
         addItem(new WatchUi.MenuItem(Rez.Strings.SetVersion, VERSION, SET_VERSION, null));
     }
 
-    // Back from Reminders / the bottle picker / Units: refresh the sub-labels
+    // Back from Reminders / the bottle picker / Units / Sounds: refresh the sub-labels
     // (the bottle shows in the new unit right away).
     function onShow() as Void {
         Menu2.onShow();
+        if (_fresh) {
+            _fresh = false;     // sub-labels were just built by initialize()
+            return;
+        }
         MenuUtil.refresh(self, 0, notifLabel());
         MenuUtil.refresh(self, 1, Units.vol(Store.bottle));
         MenuUtil.refresh(self, 2, quickLabel());
         MenuUtil.refresh(self, 3, unitsLabel());
+        if (Caps.SOUNDS) {
+            MenuUtil.refresh(self, findItemById(SET_SOUNDS), SoundsMenu.summary());
+        }
     }
 
     static function unitsLabel() as String {
@@ -84,8 +93,8 @@ class SettingsDelegate extends WatchUi.Menu2InputDelegate {
             openUnits();
         } else if (id == SET_VIBRATION && item instanceof WatchUi.ToggleMenuItem) {
             Store.setVibration(item.isEnabled());
-        } else if (id == SET_SOUNDS && item instanceof WatchUi.ToggleMenuItem) {
-            Store.setSounds(item.isEnabled());
+        } else if (id == SET_SOUNDS) {
+            SoundsMenu.open();
         } else if (id == SET_RESET) {
             var dlg = new WatchUi.Confirmation(WatchUi.loadResource(Rez.Strings.ConfirmResetToday) as String);
             WatchUi.pushView(dlg, new ResetConfirmDelegate(), WatchUi.SLIDE_IMMEDIATE);

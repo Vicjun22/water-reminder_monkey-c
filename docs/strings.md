@@ -1,6 +1,6 @@
 # Strings — WaterReminder (Etapas 1 a 4 + ajustes v0.5.0 + v0.6.0)
 
-> **Estado atual (v1.1.0): 116 chaves** em seis arquivos (EN/PT/ES + DE/FR/IT, mesmas chaves na mesma ordem, os mesmos 18 `scope` e os mesmos placeholders). Ver as seções "v0.6.0", "Alemão, francês e italiano (DE/FR/IT)" e "v1.1.0" no fim. `AddUndo` foi removida dos 6 arquivos (item "Desfazer" substituído por "Hoje").
+> **Estado atual (v1.2.0): 132 chaves** em seis arquivos (EN/PT/ES + DE/FR/IT, mesmas chaves na mesma ordem, os mesmos 18 `scope` e os mesmos placeholders). Ver as seções "v0.6.0", "Alemão, francês e italiano (DE/FR/IT)", "v1.1.0" e "v1.2.0" no fim. `AddUndo` foi removida dos 6 arquivos (item "Desfazer" substituído por "Hoje"). `SetAppSounds` foi removida dos 6 arquivos na implementação da v1.2.0 (o toggle virou o item Sons).
 
 Arquivos:
 - `resources/strings/strings.xml` — inglês (padrão e fallback para qualquer outro idioma do relógio)
@@ -631,3 +631,102 @@ Contagem no pior caso, com placeholders substituídos (`ConfirmLogDelete`: `$1$`
 - `NotifStatePaused` e `GlancePaused` têm o mesmo texto em cada idioma, mas escopos diferentes; não unificar (o glance não enxerga chaves sem `scope`, e pôr `scope="glance"` na do app gastaria memória do glance só para o menu).
 - Contagem de dias (`StreakDaysOne`/`StreakDaysMany`) no sub-rótulo de Dias ativos: em IT/DE/FR já funciona ("4 giorni", "4 Tage", "4 jours").
 - Glifos novos fora do ASCII, todos Latin-1: ü ä (DE), é ô ç à (FR), ì à (IT), ñ á í (ES), ú á ê (PT).
+
+---
+
+## v1.2.0 — Sons (Ajustes → Sons, spec 14) — 2026-12-10
+
+Fontes: CLAUDE.md ("Decisões 1.2.0") e `docs/screens/14-sounds.md`. Só Menu2 nativo (sem `drawFit`): o que vale é o limite de caracteres do Menu2 no pior caso 260×260, com conferência no fr255s (218 px). Nenhuma chave nova tem `scope` nem placeholder.
+**17 chaves novas** (as 15 da spec + `SoundsOn`/`SoundsOff`), num bloco logo depois de `SetAppSounds`. `SetAppSounds` foi removida dos 6 XML pelo programador junto com o toggle. Total: 132 chaves.
+
+### Mudança de chave: `SoundsOn` / `SoundsOff` (novas, fora da spec)
+A spec reutilizava `NotifStateOn`/`NotifStateOff` no sub-rótulo de Sons em Ajustes. Conferência da concordância:
+
+| Idioma | NotifStateOn/Off | Concorda com "Sons"? |
+|---|---|---|
+| EN | On / Off | sim (invariável) |
+| PT | Ativados / Desativados | sim ("Sons", masc. pl.) |
+| ES | **Activadas / Desactivadas** | **não**: concordam com "Alertas" (fem.); "Sonidos" é masculino → "Activados/Desactivados" |
+| DE | Aktiviert / Deaktiviert | sim (invariável) |
+| FR | Activés / Désactivés | sim ("Sons", masc. pl.) |
+| IT | Attivati / Disattivati | sim ("Suoni", masc. pl.) |
+
+Como o ES não serve, foram criadas `SoundsOn`/`SoundsOff` nos 6 idiomas (nos outros 5 com o mesmo texto de `NotifStateOn/Off`). **O programador usa `SoundsOn`/`SoundsOff`** nos casos 1 e 4 do resumo (spec 14, seção 1), não `NotifStateOn/Off`.
+
+### Termo Garmin para "tons" (aviso `SoundsMuted`)
+O aviso corresponde ao ajuste de sistema `tonesOn` ("Alert tones"). Nome nativo em cada idioma: EN "Alert Tones" (Sounds & Alerts), PT-BR "Tons de alerta", ES "Tonos de alerta", DE "Alarmtöne"/"Töne", FR "Tonalités des alertes", IT "Toni avvisi". O aviso usa a palavra-base de cada idioma (Tones / Tons / Tonos / Töne / Tonalités / Toni), para o usuário reconhecer o ajuste do relógio.
+
+### Tabela EN / PT / ES
+
+| id | EN | PT | ES | nº car. EN/PT/ES | limite | onde aparece |
+|---|---|---|---|---|---|---|
+| SetSounds | Sounds | Sons | Sonidos | 6 / 4 / 7 | 12 | Item de Ajustes e título do submenu Sons |
+| SoundsOn | On | Ativados | Activados | 2 / 8 / 9 | 18 | Sub-rótulo de Sons em Ajustes (sons variados) |
+| SoundsOff | Off | Desativados | Desactivados | 3 / 11 / 12 | 18 | Idem (os três em Sem som) |
+| SoundsMuted | Tones off | Tons inativos | Tonos apagados | 9 / 13 / 14 | 14 | Item de aviso do submenu **e** sub-rótulo de Sons em Ajustes `!!` ES |
+| SoundsMutedSub | Enable on watch | Ative no relógio | Activa en el reloj | 15 / 16 / 18 | 18 | Sub-rótulo do aviso `!!` ES |
+| SoundGoal | Goal reached | Meta batida | Meta lograda | 12 / 11 / 12 | 12 | Item do submenu e título do menu de escolha `!!` EN/ES |
+| SoundBest | New record | Novo recorde | Nuevo récord | 10 / 12 / 12 | 12 | Idem `!!` PT/ES |
+| SoundMedal | Medal | Medalha | Medalla | 5 / 7 / 7 | 12 | Idem |
+| SoundChosen | In use | Em uso | En uso | 6 / 6 / 6 | 18 | Sub-rótulo do som escolhido |
+| ToneNone | No sound | Sem som | Sin sonido | 8 / 7 / 10 | 14 | Item / sub-rótulo |
+| ToneClassic | Classic | Clássico | Clásico | 7 / 8 / 7 | 14 | Item / sub-rótulo |
+| ToneAlert | Alert | Alerta | Alerta | 5 / 6 / 6 | 14 | Item / sub-rótulo |
+| ToneBird | Bird | Pássaro | Pájaro | 4 / 7 / 6 | 14 | Item / sub-rótulo |
+| ToneFanfare | Fanfare | Fanfarra | Fanfarria | 7 / 8 / 9 | 14 | Item / sub-rótulo (só `CUSTOM_TONES`) |
+| ToneDrop | Drop | Gota | Gota | 4 / 4 / 4 | 14 | Idem |
+| ToneVictory | Victory | Vitória | Victoria | 7 / 7 / 8 | 14 | Idem |
+| ToneBell | Bell | Sino | Campana | 4 / 4 / 7 | 14 | Idem |
+
+### Tabela DE / FR / IT
+
+| id | DE | FR | IT | nº car. DE/FR/IT | limite | onde aparece |
+|---|---|---|---|---|---|---|
+| SetSounds | Töne | Sons | Suoni | 4 / 4 / 5 | 12 | Item e título |
+| SoundsOn | Aktiviert | Activés | Attivati | 9 / 7 / 8 | 18 | Sub-rótulo |
+| SoundsOff | Deaktiviert | Désactivés | Disattivati | 11 / 10 / 11 | 18 | Sub-rótulo |
+| SoundsMuted | Uhrtöne aus | Sans tonalités | Toni spenti | 11 / 14 / 11 | 14 | Aviso / sub-rótulo `!!` FR |
+| SoundsMutedSub | Uhr-Einstellungen | Paramètres montre | Impost. orologio | 17 / 17 / 16 | 18 | Sub-rótulo do aviso `!` DE/FR |
+| SoundGoal | Ziel erfüllt | But atteint | Obiettivo OK | 12 / 11 / 12 | 12 | Item e título `!!` DE/IT |
+| SoundBest | Neuer Rekord | Record battu | Nuovo record | 12 / 12 / 12 | 12 | Idem `!!` |
+| SoundMedal | Medaille | Médaille | Medaglia | 8 / 8 / 8 | 12 | Idem |
+| SoundChosen | Aktiv | Actuel | In uso | 5 / 6 / 6 | 18 | Sub-rótulo |
+| ToneNone | Kein Ton | Aucun son | Nessun suono | 8 / 9 / 12 | 14 | Item / sub-rótulo |
+| ToneClassic | Klassisch | Classique | Classico | 9 / 9 / 8 | 14 | Item / sub-rótulo |
+| ToneAlert | Alarm | Alerte | Avviso | 5 / 6 / 6 | 14 | Item / sub-rótulo |
+| ToneBird | Vogel | Oiseau | Uccello | 5 / 6 / 7 | 14 | Item / sub-rótulo |
+| ToneFanfare | Fanfare | Fanfare | Fanfara | 7 / 7 / 7 | 14 | Idem |
+| ToneDrop | Tropfen | Goutte | Goccia | 7 / 6 / 6 | 14 | Idem |
+| ToneVictory | Sieg | Victoire | Vittoria | 4 / 8 / 8 | 14 | Idem |
+| ToneBell | Glocke | Cloche | Campana | 6 / 6 / 7 | 14 | Idem |
+
+### Escolhas de texto
+- **SetSounds DE "Töne"**: termo da Garmin DE nos ajustes de som ("Töne"); "Sounds" seria anglicismo e "Klänge" soa a música. IT "Suoni", FR "Sons", ES "Sonidos".
+- **SoundsMuted**: diz que os **tons do relógio** estão desligados (não que o app está mudo). PT "Tons desligados"/"Tons desativados" (15/16) passam de 14 → "Tons inativos" (13). ES "Tonos apagados" (14, no limite). FR "Tonalités désactivées" (21) não cabe → "Sans tonalités" (14). IT "Toni disattivati" (16) → "Toni spenti" (11). DE "Töne aus" (8), como os interruptores Garmin DE ("Aus").
+- **SoundsMutedSub**: EN/PT/ES dizem a ação ("Enable on watch" / "Ative no relógio" / "Activa en el reloj"; tratamento por "tú", como o resto do ES do app). Em DE/FR/IT a forma com verbo passa de 18 ("In der Uhr aktivieren" 21, "Activer sur la montre" 21, "Attivali sull'orologio" 22), por isso apontam o lugar: "Uhr-Einstellungen" / "Paramètres montre" / "Impost. orologio" — com "relógio" explícito para não confundir com os Ajustes do app, onde o aviso aparece.
+- **SoundChosen** no masculino em PT/ES/FR/IT: concorda com som/sonido/son/suono.
+- **ToneNone**: "Sem som" / "Sin sonido" / "Kein Ton" / "Aucun son" / "Nessun suono"; evitei "Desligado"/"Off" porque o sub-rótulo do item de Ajustes já usa `SoundsOff` com outro sentido (os três em Sem som).
+- **ToneAlert IT "Avviso"**: termo Garmin IT para alertas ("Toni avvisi"); "Allerta" soa a emergência. DE "Alarm" (Garmin DE "Alarmtöne").
+- **ToneBird**: substantivo simples ("Pássaro", "Pájaro", "Vogel", "Oiseau", "Uccello"), como pede a spec para o `TONE_CANARY`.
+- **SoundBest**: "Record" é a palavra corrente em FR e IT (igual ao `AchBestLine`/`AnimBestTitle` desses idiomas).
+
+### Casos críticos (v1.2.0)
+1. **SoundsMuted ES "Tonos apagados" e FR "Sans tonalités" (14)** — no teto do item; também aparece como sub-rótulo em Ajustes (limite 18, folga). Conferir no fr255s. Fallbacks: ES "Sin tonos" (9), FR "Bips coupés" (11).
+2. **SoundsMutedSub ES "Activa en el reloj" (18)** — no teto do sub-rótulo. Fallback: "Actívalos: reloj" (16) ou "Ajustes del reloj" (17).
+3. **SoundsMutedSub DE/FR (17)** — "Uhr-Einstellungen" e "Paramètres montre" têm letras largas (m, w). Fallbacks: DE "Uhr: Töne ein" (13), FR "Activer : montre" (16).
+4. **ToneNone IT "Nessun suono" (12)** — dentro dos 14; como sub-rótulo do evento no submenu (18), folga boa.
+5. **SoundsOn/Off** — ver "Mudança de chave" acima; sem eles, o ES mostraria "Sonidos / Desactivadas" (erro de gênero).
+
+### Revisão após o beta (2026-12-10) — só valores, chaves iguais
+Pedido do comandante (CLAUDE.md, "Depois da avaliação do beta"): rótulos dos eventos claros fora de contexto (também são título do menu de escolha, ≤ 12), marcação "Em uso" no lugar de "Selecionado", aviso de tons desligados claro quanto a serem os **tons do relógio**.
+- **SoundGoal**: segue a frase de `GoalReached` de cada idioma quando cabe: EN "Goal reached" (12), ES "Meta lograda" (12). PT "Meta atingida" (13) não cabe → "Meta batida" (11, uso corrente no Brasil). DE "Ziel erreicht" (13) → "Ziel erfüllt" (12). FR "Objectif atteint" (16) → "But atteint" (11; "but" = objetivo, uso corrente). IT "Obiettivo raggiunto" (19) e "Meta raggiunta" (14) não cabem → "Obiettivo OK" (12; "OK" é comum nos menus Garmin IT).
+- **SoundBest**: "New record" / "Novo recorde" / "Nuevo récord" / "Neuer Rekord" / "Nuovo record"; FR "Nouveau record" (14) → "Record battu" (12), expressão corrente.
+- **SoundMedal**: mantido o substantivo simples. "Nova medalha" (12) caberia em PT, mas ES "Nueva medalla" (13), DE "Neue Medaille" (13), FR "Nouvelle médaille" (17) e IT "Nuova medaglia" (14) não; para os 6 idiomas ficarem paralelos, fica "Medalha"/"Medal"/… (decisão do comandante).
+- **SoundChosen**: "In use" / "Em uso" / "En uso" / "In uso"; DE "Aktiv" ("In Verwendung" soa técnico e longo); FR "Actuel" ("Utilisé" soa a passado).
+- **SoundsMuted**: "Tons desativados" (16) e "Tonos desactivados" (18) **não cabem** em 14 → mantidos "Tons inativos" (13) e "Tonos apagados" (14). DE passa a "Uhrtöne aus" (11), que diz explicitamente "tons do relógio". Nos demais o sub-rótulo (`SoundsMutedSub`) já aponta o relógio ("Ative no relógio", "Activa en el reloj", "Enable on watch", "Paramètres montre", "Impost. orologio", "Uhr-Einstellungen"); o par lido junto deixa claro que são os tons do relógio, não o app. Sem mudança nesses.
+- **Críticos**: 9 dos 18 rótulos de evento ficam em 12, no teto do título de Menu2. Como item da lista (≤ 14) há folga; conferir o **título** no fr255s (218 px), em especial "Neuer Rekord", "Ziel erfüllt", "Obiettivo OK" e "Goal reached" (letras largas). Fallbacks se cortar: EN "Goal met" (8), PT/ES "Meta" (4), DE "Ziel" (4), IT "Obiettivo" (9), "Record battu"/"Neuer Rekord"/"Nuovo record"/"Nuevo récord"/"Novo recorde" → "Record"/"Rekord"/"Récord"/"Recorde" (6–7).
+
+### Para o programador
+- Sub-rótulo de Sons em Ajustes: caso 1 → `SoundsOff`; caso 2 → `SoundsMuted`; caso 3 → nome do som (`Tone*`); caso 4 → `SoundsOn`.
+- `SetAppSounds`: remover dos 6 XML junto com o toggle antigo (já marcada `[REMOVE]`).
+- Glifos fora do ASCII nas chaves novas, todos Latin-1: á í é (ES/PT), ö (DE), è é (FR).

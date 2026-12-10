@@ -108,7 +108,25 @@
     <string id="SetSmartGoalSub">Selon vos séances</string>
     <string id="SetVibration">Vibration</string>
     <string id="SetVibrationSub">Dans l'app</string>
-    <string id="SetAppSounds">Sons de l'app</string>
+
+    <!-- Sons (v1.2.0, spec 14) : élément des Paramètres et sous-menus -->
+    <string id="SetSounds">Sons</string>
+    <string id="SoundsOn">Activés</string>
+    <string id="SoundsOff">Désactivés</string>
+    <string id="SoundsMuted">Sans tonalités</string>
+    <string id="SoundsMutedSub">Paramètres montre</string>
+    <string id="SoundGoal">But atteint</string>
+    <string id="SoundBest">Record battu</string>
+    <string id="SoundMedal">Médaille</string>
+    <string id="SoundChosen">Actuel</string>
+    <string id="ToneNone">Aucun son</string>
+    <string id="ToneClassic">Classique</string>
+    <string id="ToneAlert">Alerte</string>
+    <string id="ToneBird">Oiseau</string>
+    <string id="ToneFanfare">Fanfare</string>
+    <string id="ToneDrop">Goutte</string>
+    <string id="ToneVictory">Victoire</string>
+    <string id="ToneBell">Cloche</string>
     <string id="SetResetToday">RAZ du jour</string>
     <string id="ConfirmResetToday">Effacer le total du jour?</string>
     <string id="SetVersion">Version</string>

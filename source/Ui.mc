@@ -32,7 +32,7 @@ module Ui {
     // Screen that needs burn-in protection (AMOLED), by capability.
     function amoled() as Boolean {
         var ds = System.getDeviceSettings();
-        return (ds has :requiresBurnInProtection) && ds.requiresBurnInProtection;
+        return (ds has :requiresBurnInProtection) && ds.requiresBurnInProtection == true;
     }
 
     // Screens >= 300 px use TINY for own-screen titles (390/416); 260 uses XTINY.

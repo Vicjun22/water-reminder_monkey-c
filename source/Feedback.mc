@@ -2,7 +2,7 @@ import Toybox.Attention;
 import Toybox.Lang;
 import Toybox.System;
 
-// Water additions with feedback (vibration, app sounds, notice/animation on the main screen).
+// Water additions with feedback (vibration, event sounds, notice/animation on the main screen).
 module Feedback {
 
     enum Vibe {
@@ -54,15 +54,19 @@ module Feedback {
         }
     }
 
-    // Cues at the start of an animation: vibration and, where supported, a tone.
+    // Cues at the start of an animation: vibration and, where supported, the sound
+    // chosen for that event (goal, record or medal; spec 14). The watch settings are
+    // read only when there is a sound to play.
     function animCue(anim as Number) as Void {
-        var c = WaterLogic.animCues(Store.vibration, Store.sounds, Caps.SOUNDS);
+        var tone = Store.tones[WaterLogic.soundEvent(anim)];
+        var c = WaterLogic.animCues(Store.vibration, tone, Caps.SOUNDS,
+            Caps.SOUNDS && tone != WaterLogic.TONE_NONE && silenced());
         if ((c & WaterLogic.CUE_VIBE) != 0) {
             // Record and milestones: 2 long pulses; goal: 3 pulses (spec 07).
             vibrate(anim == WaterLogic.ANIM_GOAL ? VIBE_GOAL : VIBE_BEST);
         }
         if ((c & WaterLogic.CUE_TONE) != 0) {
-            tone();
+            play(tone);
         }
     }
 
@@ -91,15 +95,60 @@ module Feedback {
         Attention.vibrate(profile);
     }
 
-    // App sound: only where the build enables it (Caps.SOUNDS), never in the background.
-    function tone() as Void {
-        if (!Caps.SOUNDS || !Store.sounds || !(Attention has :playTone)) {
-            return;
-        }
+    // Watch tones off (Settings > Sounds warns about it). "== false": null-safe.
+    function tonesOff() as Boolean {
         var ds = System.getDeviceSettings();
-        if ((ds has :tonesOn) && !ds.tonesOn) {
+        return (ds has :tonesOn) && ds.tonesOn == false;
+    }
+
+    // Event sounds keep quiet with the watch tones off or with Do not disturb
+    // (one read of the device settings; comparisons null-safe).
+    function silenced() as Boolean {
+        var ds = System.getDeviceSettings();
+        return ((ds has :tonesOn) && ds.tonesOn == false)
+            || ((ds has :doNotDisturb) && ds.doNotDisturb == true);
+    }
+
+    // Notes of a custom melody (spec 14, docs/sounds-1.2.0.md): pairs Hz, ms, all <= 1 s.
+    // Built only when played, so nothing stays on the heap (k = id - TONE_FANFARE).
+    function melody(k as Number) as Array<Number> {
+        if (k == 0) {
+            return [2093, 100, 2637, 100, 3136, 100, 4186, 350] as Array<Number>;            // Fanfare
+        } else if (k == 1) {
+            return [3136, 70, 4186, 70, 3136, 70, 5274, 200] as Array<Number>;               // Drop
+        } else if (k == 2) {
+            return [1568, 110, 2093, 110, 2637, 110, 3136, 110, 2637, 90, 3136, 450]
+                as Array<Number>;                                                            // Victory
+        }
+        return [4186, 150, 3136, 150, 4186, 150, 6272, 450] as Array<Number>;                // Bell
+    }
+
+    // Plays a sound id (WaterLogic.TONE_*): only where the build enables app sounds,
+    // never in the background. The callers decide about tones off / Do not disturb
+    // (the preview in Settings > Sounds always plays: explicit request, no vibration).
+    // A melody on firmware without ToneProfile plays the Classic tone instead.
+    function play(tone as Number) as Void {
+        if (!Caps.SOUNDS || !(Attention has :playTone)) {
             return;
         }
-        Attention.playTone(Attention.TONE_SUCCESS);
+        var custom = Caps.CUSTOM_TONES && tone >= WaterLogic.TONE_FANFARE && tone <= WaterLogic.TONE_BELL;
+        try {
+            if (custom && (Attention has :ToneProfile)) {
+                var m = melody(tone - WaterLogic.TONE_FANFARE);
+                var notes = [] as Array<Attention.ToneProfile>;
+                for (var i = 0; i < m.size(); i += 2) {
+                    notes.add(new Attention.ToneProfile(m[i], m[i + 1]));
+                }
+                Attention.playTone({ :toneProfile => notes });
+            } else if (custom || tone == WaterLogic.TONE_CLASSIC) {
+                Attention.playTone(Attention.TONE_SUCCESS);
+            } else if (tone == WaterLogic.TONE_ALERT) {
+                Attention.playTone(Attention.TONE_ALERT_HI);
+            } else if (tone == WaterLogic.TONE_BIRD) {
+                Attention.playTone(Attention.TONE_CANARY);
+            }
+        } catch (e) {
+            // A device that refuses the tone stays silent; the vibration already happened.
+        }
     }
 }

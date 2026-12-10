@@ -52,6 +52,21 @@ module WaterLogic {
     const CUE_VIBE = 1;
     const CUE_TONE = 2;
 
+    // Sounds (1.2.0, spec 14). Events: index into Store.tones and offset of the storage key.
+    const EV_GOAL = 0;
+    const EV_BEST = 1;
+    const EV_MEDAL = 2;
+    // Stable sound ids (stored; never renumber). 1-3: system tones; 10-13: custom
+    // melodies, only on builds with Caps.CUSTOM_TONES.
+    const TONE_NONE = 0;
+    const TONE_CLASSIC = 1;     // Attention.TONE_SUCCESS (the sound before 1.2.0)
+    const TONE_ALERT = 2;       // Attention.TONE_ALERT_HI
+    const TONE_BIRD = 3;        // Attention.TONE_CANARY
+    const TONE_FANFARE = 10;
+    const TONE_DROP = 11;
+    const TONE_VICTORY = 12;
+    const TONE_BELL = 13;
+
     // 30-day history (0.6.0, spec 08): percent of the day's goal per day and, in a
     // parallel array, ml per day; -1 = no data. Index HIST_SIZE - 1 = yesterday.
     const HIST_SIZE = 30;
@@ -300,17 +315,54 @@ module WaterLogic {
         return n;
     }
 
-    // Cues played at the start of each animation.
-    // Tone only where the build supports app sounds and the setting is on.
-    function animCues(vibrationOn as Boolean, soundsOn as Boolean, soundCapable as Boolean) as Number {
+    // Cues played at the start of each animation. Tone only where the build supports
+    // app sounds, the event's sound is not "No sound" and the watch is not silenced
+    // (tones off or Do not disturb).
+    function animCues(vibrationOn as Boolean, tone as Number, soundCapable as Boolean,
+            silenced as Boolean) as Number {
         var c = 0;
         if (vibrationOn) {
             c |= CUE_VIBE;
         }
-        if (soundCapable && soundsOn) {
+        if (soundCapable && tone != TONE_NONE && !silenced) {
             c |= CUE_TONE;
         }
         return c;
+    }
+
+    // Sound event of an animation: goal, record, or medal (streak or volume milestone).
+    function soundEvent(anim as Number) as Number {
+        return (anim == ANIM_GOAL) ? EV_GOAL : ((anim == ANIM_BEST) ? EV_BEST : EV_MEDAL);
+    }
+
+    // Sound ids offered in the choice menu, in display order (spec 14).
+    function toneList(custom as Boolean) as Array<Number> {
+        return custom
+            ? [TONE_NONE, TONE_CLASSIC, TONE_ALERT, TONE_BIRD, TONE_FANFARE, TONE_DROP, TONE_VICTORY, TONE_BELL]
+            : [TONE_NONE, TONE_CLASSIC, TONE_ALERT, TONE_BIRD];
+    }
+
+    // Build default of an event: No sound where sounds start off (defOn = Caps.SOUND_DEFAULT_ON),
+    // else Fanfare / Victory / Bell with custom melodies, Classic otherwise.
+    function toneDefault(event as Number, custom as Boolean, defOn as Boolean) as Number {
+        if (!defOn) {
+            return TONE_NONE;
+        }
+        if (!custom) {
+            return TONE_CLASSIC;
+        }
+        return (event == EV_GOAL) ? TONE_FANFARE : ((event == EV_BEST) ? TONE_VICTORY : TONE_BELL);
+    }
+
+    // Effective sound of an event from a stored value: invalid, or a custom melody on a
+    // build without them -> the build default; absent -> the build default, or "No sound"
+    // while the old "App sounds" off is still stored (v6 -> v7 migration cut short).
+    function toneResolve(raw as Object?, event as Number, custom as Boolean, defOn as Boolean,
+            legacyOff as Boolean) as Number {
+        if (raw instanceof Number && toneList(custom).indexOf(raw) >= 0) {
+            return raw;
+        }
+        return (raw == null && legacyOff) ? TONE_NONE : toneDefault(event, custom, defOn);
     }
 
     // ms from a local time of day (seconds since 0:00) to the next midnight + slack.

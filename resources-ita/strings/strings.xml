@@ -106,7 +106,25 @@
     <string id="SetSmartGoalSub">Più dopo lo sport</string>
     <string id="SetVibration">Vibrazione</string>
     <string id="SetVibrationSub">Nell'app</string>
-    <string id="SetAppSounds">Suoni</string>
+
+    <!-- Suoni (v1.2.0, spec 14): voce di Impostazioni e sottomenu -->
+    <string id="SetSounds">Suoni</string>
+    <string id="SoundsOn">Attivati</string>
+    <string id="SoundsOff">Disattivati</string>
+    <string id="SoundsMuted">Toni spenti</string>
+    <string id="SoundsMutedSub">Impost. orologio</string>
+    <string id="SoundGoal">Obiettivo OK</string>
+    <string id="SoundBest">Nuovo record</string>
+    <string id="SoundMedal">Medaglia</string>
+    <string id="SoundChosen">In uso</string>
+    <string id="ToneNone">Nessun suono</string>
+    <string id="ToneClassic">Classico</string>
+    <string id="ToneAlert">Avviso</string>
+    <string id="ToneBird">Uccello</string>
+    <string id="ToneFanfare">Fanfara</string>
+    <string id="ToneDrop">Goccia</string>
+    <string id="ToneVictory">Vittoria</string>
+    <string id="ToneBell">Campana</string>
     <string id="SetResetToday">Azzera oggi</string>
     <string id="ConfirmResetToday">Azzerare il totale di oggi?</string>
     <string id="SetVersion">Versione</string>

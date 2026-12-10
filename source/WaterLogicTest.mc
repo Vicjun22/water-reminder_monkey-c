@@ -140,20 +140,167 @@ module WaterLogicTest {
     function testAnimCues(logger as Test.Logger) as Boolean {
         var V = WaterLogic.CUE_VIBE;
         var T = WaterLogic.CUE_TONE;
-        Test.assertEqual(WaterLogic.animCues(true, true, true), V | T);
-        Test.assertEqual(WaterLogic.animCues(true, true, false), V);    // device without app sounds
-        Test.assertEqual(WaterLogic.animCues(false, true, true), T);
-        Test.assertEqual(WaterLogic.animCues(true, false, true), V);
-        Test.assertEqual(WaterLogic.animCues(false, false, false), 0);
+        var C = WaterLogic.TONE_CLASSIC;
+        var N = WaterLogic.TONE_NONE;
+        Test.assertEqual(WaterLogic.animCues(true, C, true, false), V | T);
+        Test.assertEqual(WaterLogic.animCues(true, C, false, false), V);   // device without app sounds
+        Test.assertEqual(WaterLogic.animCues(false, WaterLogic.TONE_BELL, true, false), T);
+        Test.assertEqual(WaterLogic.animCues(true, N, true, false), V);    // "No sound"
+        Test.assertEqual(WaterLogic.animCues(true, C, true, true), V);     // tones off / Do not disturb
+        Test.assertEqual(WaterLogic.animCues(false, N, false, true), 0);
         return true;
     }
 
-    // Build capability from monkey.jungle (true only on the devices listed there).
+    // Build capability from monkey.jungle: sounds everywhere but vivoactive 5/6 (1.2.0).
     (:test)
     function testCapsSounds(logger as Test.Logger) as Boolean {
-        logger.debug("Caps.SOUNDS = " + Caps.SOUNDS.toString());
-        Test.assertEqual(WaterLogic.animCues(true, true, Caps.SOUNDS) & WaterLogic.CUE_TONE,
-            Caps.SOUNDS ? WaterLogic.CUE_TONE : 0);
+        logger.debug("Caps.SOUNDS = " + Caps.SOUNDS.toString()
+            + ", Caps.CUSTOM_TONES = " + Caps.CUSTOM_TONES.toString()
+            + ", Caps.SOUND_DEFAULT_ON = " + Caps.SOUND_DEFAULT_ON.toString());
+        Test.assertEqual(WaterLogic.animCues(true, WaterLogic.TONE_CLASSIC, Caps.SOUNDS, false)
+            & WaterLogic.CUE_TONE, Caps.SOUNDS ? WaterLogic.CUE_TONE : 0);
+        Test.assert(!Caps.CUSTOM_TONES || Caps.SOUNDS);     // melodies only where there are sounds
+        Test.assert(!Caps.SOUND_DEFAULT_ON || Caps.SOUNDS); // sounds on by default only with sounds
+        return true;
+    }
+
+    // Sound of each event (spec 14): animation -> event, list per build, defaults,
+    // invalid or unavailable ids -> build default.
+    (:test)
+    function testTones(logger as Test.Logger) as Boolean {
+        Test.assertEqual(WaterLogic.soundEvent(WaterLogic.ANIM_GOAL), WaterLogic.EV_GOAL);
+        Test.assertEqual(WaterLogic.soundEvent(WaterLogic.ANIM_BEST), WaterLogic.EV_BEST);
+        Test.assertEqual(WaterLogic.soundEvent(WaterLogic.ANIM_MEDAL_SEQ), WaterLogic.EV_MEDAL);
+        Test.assertEqual(WaterLogic.soundEvent(WaterLogic.ANIM_MEDAL_VOL), WaterLogic.EV_MEDAL);
+        Test.assertEqual(WaterLogic.toneList(false).size(), 4);
+        Test.assertEqual(WaterLogic.toneList(true).size(), 8);
+        Test.assertEqual(WaterLogic.toneList(true)[0], WaterLogic.TONE_NONE);
+        Test.assertEqual(WaterLogic.toneList(true)[4], WaterLogic.TONE_FANFARE);
+        // Defaults: Fanfare / Victory / Bell with melodies, Classic without.
+        Test.assertEqual(WaterLogic.toneResolve(null, WaterLogic.EV_GOAL, true, true, false), WaterLogic.TONE_FANFARE);
+        Test.assertEqual(WaterLogic.toneResolve(null, WaterLogic.EV_BEST, true, true, false), WaterLogic.TONE_VICTORY);
+        Test.assertEqual(WaterLogic.toneResolve(null, WaterLogic.EV_MEDAL, true, true, false), WaterLogic.TONE_BELL);
+        Test.assertEqual(WaterLogic.toneResolve(null, WaterLogic.EV_GOAL, false, true, false), WaterLogic.TONE_CLASSIC);
+        Test.assertEqual(WaterLogic.toneResolve(null, WaterLogic.EV_MEDAL, false, true, false), WaterLogic.TONE_CLASSIC);
+        // Stored values: valid kept; invalid or a melody without CUSTOM_TONES -> default.
+        Test.assertEqual(WaterLogic.toneResolve(0, WaterLogic.EV_BEST, false, true, false), WaterLogic.TONE_NONE);
+        Test.assertEqual(WaterLogic.toneResolve(3, WaterLogic.EV_BEST, false, true, false), WaterLogic.TONE_BIRD);
+        Test.assertEqual(WaterLogic.toneResolve(11, WaterLogic.EV_GOAL, true, true, false), WaterLogic.TONE_DROP);
+        Test.assertEqual(WaterLogic.toneResolve(11, WaterLogic.EV_GOAL, false, true, false), WaterLogic.TONE_CLASSIC);
+        Test.assertEqual(WaterLogic.toneResolve(4, WaterLogic.EV_GOAL, true, true, false), WaterLogic.TONE_FANFARE);
+        Test.assertEqual(WaterLogic.toneResolve(-1, WaterLogic.EV_MEDAL, true, true, false), WaterLogic.TONE_BELL);
+        Test.assertEqual(WaterLogic.toneResolve("1", WaterLogic.EV_MEDAL, false, true, false), WaterLogic.TONE_CLASSIC);
+        Test.assertEqual(WaterLogic.toneResolve(true, WaterLogic.EV_GOAL, false, true, false), WaterLogic.TONE_CLASSIC);
+        // Builds whose sounds start off (no sound in 1.1.0): No sound when absent or invalid,
+        // a valid stored choice is kept.
+        for (var e = WaterLogic.EV_GOAL; e <= WaterLogic.EV_MEDAL; e++) {
+            Test.assertEqual(WaterLogic.toneDefault(e, true, false), WaterLogic.TONE_NONE);
+            Test.assertEqual(WaterLogic.toneDefault(e, false, false), WaterLogic.TONE_NONE);
+            Test.assertEqual(WaterLogic.toneResolve(null, e, true, false, false), WaterLogic.TONE_NONE);
+            Test.assertEqual(WaterLogic.toneResolve(99, e, false, false, false), WaterLogic.TONE_NONE);
+        }
+        Test.assertEqual(WaterLogic.toneResolve(1, WaterLogic.EV_GOAL, false, false, false), WaterLogic.TONE_CLASSIC);
+        Test.assertEqual(WaterLogic.toneResolve(11, WaterLogic.EV_GOAL, true, false, false), WaterLogic.TONE_DROP);
+        // Old "App sounds" off still stored (migration cut short): absent -> No sound,
+        // a stored choice is kept, an invalid one -> the build default.
+        Test.assertEqual(WaterLogic.toneResolve(null, WaterLogic.EV_GOAL, true, true, true), WaterLogic.TONE_NONE);
+        Test.assertEqual(WaterLogic.toneResolve(3, WaterLogic.EV_GOAL, true, true, true), WaterLogic.TONE_BIRD);
+        Test.assertEqual(WaterLogic.toneResolve("x", WaterLogic.EV_GOAL, false, true, true), WaterLogic.TONE_CLASSIC);
+        // Store: the build default when absent; setTone writes only real changes.
+        Application.Storage.clearValues();
+        Store.load();
+        var d = WaterLogic.toneDefault(WaterLogic.EV_GOAL, Caps.CUSTOM_TONES, Caps.SOUND_DEFAULT_ON);
+        Test.assertEqual(Store.tones[WaterLogic.EV_GOAL], d);
+        Test.assertEqual(d == WaterLogic.TONE_NONE, !Caps.SOUND_DEFAULT_ON);   // fresh install
+        Store.setTone(WaterLogic.EV_GOAL, d);
+        Test.assert(Application.Storage.getValue(Store.K_TONE_GOAL) == null);
+        Store.setTone(WaterLogic.EV_BEST, WaterLogic.TONE_ALERT);
+        Test.assertEqual(Reminder.readNum(Store.K_TONE_BEST, -1, 100, -9), WaterLogic.TONE_ALERT);
+        Store.setTone(WaterLogic.EV_MEDAL, 99);                         // not offered: ignored
+        Test.assert(Application.Storage.getValue(Store.K_TONE_MEDAL) == null);
+        Store.setTone(WaterLogic.EV_MEDAL, WaterLogic.TONE_BELL);       // only with melodies
+        Test.assertEqual(Store.tones[WaterLogic.EV_MEDAL],
+            WaterLogic.toneDefault(WaterLogic.EV_MEDAL, Caps.CUSTOM_TONES, Caps.SOUND_DEFAULT_ON));
+        Store.load();
+        Test.assertEqual(Store.tones[WaterLogic.EV_BEST], WaterLogic.TONE_ALERT);
+        Application.Storage.clearValues();
+        return true;
+    }
+
+    // v6 -> v7: "App sounds" off -> "No sound" for the three events; on -> build default;
+    // a sound already chosen is kept; the old key is deleted; idempotent.
+    (:test)
+    function testMigrationV7(logger as Test.Logger) as Boolean {
+        Application.Storage.clearValues();
+        var today = Store.today();
+        Test.assertEqual(Store.K_TONE_BEST, Store.K_TONE_GOAL + WaterLogic.EV_BEST);  // key = base + event
+        Test.assertEqual(Store.K_TONE_MEDAL, Store.K_TONE_GOAL + WaterLogic.EV_MEDAL);
+        Application.Storage.setValue(Store.K_SCHEMA, 6);
+        Application.Storage.setValue(Store.K_DAY, today);
+        Application.Storage.setValue(Store.K_HIST_DAY, today);
+        Application.Storage.setValue(Store.K_TOTAL, 900);
+        Application.Storage.setValue(Store.K_SOUNDS, false);
+        Store.load();
+        Test.assertEqual(Reminder.readNum(Store.K_SCHEMA, 0, 100, -1), 7);
+        Test.assert(Application.Storage.getValue(Store.K_SOUNDS) == null);
+        for (var e = WaterLogic.EV_GOAL; e <= WaterLogic.EV_MEDAL; e++) {
+            Test.assertEqual(Store.tones[e], WaterLogic.TONE_NONE);
+            Test.assertEqual(Reminder.readNum(Store.K_TONE_GOAL + e, -1, 100, -9), WaterLogic.TONE_NONE);
+        }
+        Test.assertEqual(Store.total, 900);
+        // Retry after an interrupted run: a sound chosen meanwhile is never overwritten.
+        Store.setTone(WaterLogic.EV_BEST, WaterLogic.TONE_BIRD);
+        Application.Storage.setValue(Store.K_SCHEMA, 6);
+        Application.Storage.setValue(Store.K_SOUNDS, false);
+        Store.load();
+        Test.assertEqual(Store.tones[WaterLogic.EV_BEST], WaterLogic.TONE_BIRD);
+        Test.assertEqual(Store.tones[WaterLogic.EV_GOAL], WaterLogic.TONE_NONE);
+        Test.assert(Application.Storage.getValue(Store.K_SOUNDS) == null);
+        // Sounds on (or absent): the three keys stay absent -> build default.
+        Application.Storage.clearValues();
+        Application.Storage.setValue(Store.K_SCHEMA, 6);
+        Application.Storage.setValue(Store.K_SOUNDS, true);
+        Store.load();
+        Test.assert(Application.Storage.getValue(Store.K_SOUNDS) == null);
+        for (var e = WaterLogic.EV_GOAL; e <= WaterLogic.EV_MEDAL; e++) {
+            Test.assert(Application.Storage.getValue(Store.K_TONE_GOAL + e) == null);
+            Test.assertEqual(Store.tones[e], WaterLogic.toneDefault(e, Caps.CUSTOM_TONES, Caps.SOUND_DEFAULT_ON));
+        }
+        // A melody stored on a build without them shows (and plays) the build default.
+        Application.Storage.setValue(Store.K_TONE_GOAL, WaterLogic.TONE_FANFARE);
+        Store.load();
+        Test.assertEqual(Store.tones[WaterLogic.EV_GOAL],
+            Caps.CUSTOM_TONES ? WaterLogic.TONE_FANFARE
+                : WaterLogic.toneDefault(WaterLogic.EV_GOAL, false, Caps.SOUND_DEFAULT_ON));
+        // ... and is written back as that default (present but invalid -> corrected).
+        Test.assertEqual(Reminder.readNum(Store.K_TONE_GOAL, -1, 100, -9), Store.tones[WaterLogic.EV_GOAL]);
+        // Present and invalid (wrong type, unknown id) -> the build default is written back;
+        // absent keys stay absent (the default is never frozen).
+        Application.Storage.setValue(Store.K_TONE_GOAL, "x");
+        Application.Storage.setValue(Store.K_TONE_BEST, 99);
+        Application.Storage.deleteValue(Store.K_TONE_MEDAL);
+        Store.load();
+        for (var e = WaterLogic.EV_GOAL; e <= WaterLogic.EV_BEST; e++) {
+            var d = WaterLogic.toneDefault(e, Caps.CUSTOM_TONES, Caps.SOUND_DEFAULT_ON);
+            Test.assertEqual(Store.tones[e], d);
+            Test.assertEqual(Reminder.readNum(Store.K_TONE_GOAL + e, -1, 100, -9), d);
+        }
+        Test.assert(Application.Storage.getValue(Store.K_TONE_MEDAL) == null);
+        // A valid choice is kept untouched.
+        Application.Storage.setValue(Store.K_TONE_MEDAL, WaterLogic.TONE_ALERT);
+        Store.load();
+        Test.assertEqual(Store.tones[WaterLogic.EV_MEDAL], WaterLogic.TONE_ALERT);
+        // Migration cut short with "App sounds" off still stored: absent keys mean No sound.
+        Application.Storage.clearValues();
+        Application.Storage.setValue(Store.K_SCHEMA, 7);
+        Application.Storage.setValue(Store.K_SOUNDS, false);
+        Application.Storage.setValue(Store.K_TONE_BEST, WaterLogic.TONE_BIRD);
+        Store.load();
+        Test.assertEqual(Store.tones[WaterLogic.EV_GOAL], WaterLogic.TONE_NONE);
+        Test.assertEqual(Store.tones[WaterLogic.EV_BEST], WaterLogic.TONE_BIRD);
+        Test.assertEqual(Store.tones[WaterLogic.EV_MEDAL], WaterLogic.TONE_NONE);
+        Test.assert(Application.Storage.getValue(Store.K_TONE_GOAL) == null);
+        Application.Storage.clearValues();
         return true;
     }
 
@@ -423,7 +570,9 @@ module WaterLogicTest {
         Test.assertEqual(Store.notifStart, 480);
         Test.assertEqual(Store.notifEnd, 1320);
         Test.assertEqual(Store.notifInterval, 60);
-        Test.assert(Store.sounds);
+        for (var e = WaterLogic.EV_GOAL; e <= WaterLogic.EV_MEDAL; e++) {
+            Test.assertEqual(Store.tones[e], WaterLogic.toneDefault(e, Caps.CUSTOM_TONES, Caps.SOUND_DEFAULT_ON));
+        }
         Test.assertEqual(Store.goalAnimDay, -1);
         Test.assert(Reminder.readBool(Reminder.K_NOTIF_ON, false));
         // Running the migration again changes nothing.
@@ -578,7 +727,8 @@ module WaterLogicTest {
         Test.assertEqual(Store.prevLast, today - 2);
         Test.assertEqual(Store.prevBest, 11);
         Test.assertEqual(Store.goalAnimDay, today - 1);
-        Test.assert(!Store.sounds);
+        Test.assertEqual(Store.tones[WaterLogic.EV_GOAL], WaterLogic.TONE_NONE);  // sounds off (v7)
+        Test.assertEqual(Store.tones[WaterLogic.EV_MEDAL], WaterLogic.TONE_NONE);
         Test.assert(!Store.notifOn);
         Test.assertEqual(Store.notifMode, Reminder.MODE_CUSTOM);
         Test.assertEqual(Store.notifStart, 540);
@@ -1015,11 +1165,13 @@ module WaterLogicTest {
         return true;
     }
 
-    // Build capability: page dots side (left only where monkey.jungle says so).
+    // Build capability: page dots side (left only where monkey.jungle says so). Since
+    // 1.2.0 sounds are not tied to the dots: every device with dots on the left (UP/DOWN)
+    // also has sounds; only vivoactive 5/6 have neither.
     (:test)
     function testCapsDots(logger as Test.Logger) as Boolean {
         logger.debug("Caps.DOTS_LEFT = " + Caps.DOTS_LEFT.toString());
-        Test.assertEqual(Caps.DOTS_LEFT, Caps.SOUNDS);   // both true only on the Forerunner builds
+        Test.assert(!Caps.DOTS_LEFT || Caps.SOUNDS);
         return true;
     }
 
@@ -1035,7 +1187,8 @@ module WaterLogicTest {
             Store.K_SMART, Store.K_SMART_EXTRA, Store.K_SMART_LAST, Store.K_HIST_DAY, Reminder.K_UNITS,
             Reminder.K_NIGHT_DAY, Reminder.K_REG_AT, Reminder.K_PACE, Store.K_HIST_ML, Store.K_LIFETIME,
             Store.K_BEST_DAY_ML, Store.K_BEST_DAY, Store.K_MEDALS, Store.K_QUICK, Store.K_LOG,
-            Store.K_NOTIF_DAYS, Store.K_PAUSE_DAY] as Array<Number>;
+            Store.K_NOTIF_DAYS, Store.K_PAUSE_DAY, Store.K_TONE_GOAL, Store.K_TONE_BEST,
+            Store.K_TONE_MEDAL] as Array<Number>;
         for (var i = 0; i < keys.size(); i++) {
             for (var j = i + 1; j < keys.size(); j++) {
                 if (keys[i] == keys[j]) {
@@ -1180,7 +1333,7 @@ module WaterLogicTest {
         Application.Storage.setValue(Store.K_TOTAL, 1500);
         Application.Storage.setValue(Store.K_UNDO, [250, 750]);
         Store.load();
-        Test.assertEqual(Reminder.readNum(Store.K_SCHEMA, 0, 100, -1), 6);
+        Test.assertEqual(Reminder.readNum(Store.K_SCHEMA, 0, 100, -1), Store.SCHEMA_VERSION);
         Test.assert(Application.Storage.getValue(Store.K_UNDO) == null);
         Test.assertEqual(Store.log.size(), 2);
         Test.assertEqual(WaterLogic.logMin(Store.log[1]), WaterLogic.LOG_UNKNOWN);

@@ -106,7 +106,25 @@
     <string id="SetSmartGoalSub">Suma tras entrenar</string>
     <string id="SetVibration">Vibración</string>
     <string id="SetVibrationSub">En la app</string>
-    <string id="SetAppSounds">Sonidos</string>
+
+    <!-- Sonidos (v1.2.0, spec 14): ítem de Ajustes y submenús. SoundsOn/Off en masculino (sonidos); NotifStateOn/Off son femeninos (alertas) -->
+    <string id="SetSounds">Sonidos</string>
+    <string id="SoundsOn">Activados</string>
+    <string id="SoundsOff">Desactivados</string>
+    <string id="SoundsMuted">Tonos apagados</string>
+    <string id="SoundsMutedSub">Activa en el reloj</string>
+    <string id="SoundGoal">Meta lograda</string>
+    <string id="SoundBest">Nuevo récord</string>
+    <string id="SoundMedal">Medalla</string>
+    <string id="SoundChosen">En uso</string>
+    <string id="ToneNone">Sin sonido</string>
+    <string id="ToneClassic">Clásico</string>
+    <string id="ToneAlert">Alerta</string>
+    <string id="ToneBird">Pájaro</string>
+    <string id="ToneFanfare">Fanfarria</string>
+    <string id="ToneDrop">Gota</string>
+    <string id="ToneVictory">Victoria</string>
+    <string id="ToneBell">Campana</string>
     <string id="SetResetToday">Reiniciar hoy</string>
     <string id="ConfirmResetToday">¿Reiniciar el total de hoy?</string>
     <string id="SetVersion">Versión</string>
