@@ -1,11 +1,15 @@
 # Strings — WaterReminder (Etapas 1 a 4 + ajustes v0.5.0 + v0.6.0)
 
-> **Estado atual (v0.6.0, após as correções): 97 chaves** nos três arquivos (74 da v0.5.0 + 22 novas). Ver a seção "v0.6.0" no fim.
+> **Estado atual (v1.1.0): 116 chaves** em seis arquivos (EN/PT/ES + DE/FR/IT, mesmas chaves na mesma ordem, os mesmos 18 `scope` e os mesmos placeholders). Ver as seções "v0.6.0", "Alemão, francês e italiano (DE/FR/IT)" e "v1.1.0" no fim. `AddUndo` foi removida dos 6 arquivos (item "Desfazer" substituído por "Hoje").
 
 Arquivos:
 - `resources/strings/strings.xml` — inglês (padrão e fallback para qualquer outro idioma do relógio)
 - `resources-por/strings/strings.xml` — português do Brasil
 - `resources-spa/strings/strings.xml` — espanhol neutro
+- `resources-deu/strings/strings.xml` — alemão
+- `resources-fre/strings/strings.xml` — francês
+- `resources-ita/strings/strings.xml` — italiano
+- Os três novos ainda precisam do código no `<iq:languages>` do `manifest.xml` (`deu`, `fre`, `ita`), a cargo do programador.
 
 Os três arquivos têm exatamente as mesmas **74 chaves** (estado da v0.5.0, já com as 8 dos ajustes pré-Etapa 5). Nenhuma foi removida ainda: as que vão sair estão marcadas com `[REMOVE]` nos XML e listadas na seção "Etapas 3 e 4" no fim deste arquivo, junto com a tabela das novas.
 
@@ -373,3 +377,257 @@ Casos reais (não o extremo): "Recorde em 3 dias" 17, "Faltam 750 ml para 8 dias
 | AchStatGoal | Goal 30 days | Meta 30 dias | Meta 30 días | 12 |
 | GlancePace | On pace | No ritmo | Al día | **nova**, `scope="glance"`; linha de estado do glance |
 | StreakDaysMany | — | — | — | perde o `scope="background"` (a noturna não usa mais) |
+
+---
+
+## Alemão, francês e italiano (DE/FR/IT) — 2026-12-09
+
+Arquivos novos: `resources-deu/`, `resources-fre/`, `resources-ita/` (`strings/strings.xml`), com as 97 chaves, na mesma ordem, com os mesmos 16 atributos `scope` e os mesmos placeholders dos arquivos EN/PT/ES. O `manifest.xml` não foi alterado.
+
+**Novo pior caso de tela: Forerunner 255s, 218×218 px** (84% do 260). Os limites em caracteres continuam os mesmos (título de menu ≤ 12, item ≤ 14, Confirmation ≤ 32, e os limites por chave das tabelas acima), mas no 218 eles têm menos folga real: tudo que está marcado com `!!` precisa ser conferido no simulador fr255s nos três idiomas.
+
+Como o código desenha (conferido em `MainView`, `AchievementsView`, `GoalPickerView`): `Ui.drawFit` desce a fonte até a menor que couber e **não corta o texto**. Se nem a menor couber, o texto passa da largura (pode encostar no anel). Por isso, o que importa de verdade é a largura em pixels na menor fonte, e não só o número de caracteres.
+
+### Termos nativos Garmin usados
+
+| Conceito | DE | FR | IT |
+|---|---|---|---|
+| Meta / objetivo | Ziel (Tagesziel) | Objectif | Obiettivo |
+| Sequência (streak) | Serie | Série | Serie |
+| Treino | Training | entraînement / effort / séance | allenamento / sport |
+| Lembretes | Erinnerungen | Rappels | Promemoria |
+| Não perturbe | Nicht stören | Ne pas déranger | Non disturbare |
+| Horário de sono | Schlafenszeit | heures de sommeil | orario del sonno |
+| Glance | Übersicht (Glance) | résumé (glance) | riepilogo (glance) |
+| Mostrador | Zifferblatt | cadran | quadrante |
+| Ajustes | Einstellungen | Paramètres | Impostazioni |
+| Desfazer | Rückgängig | Annuler | Annulla |
+| Garrafa | Flasche | gourde | borraccia |
+| Personalizado | Benutzerdef. | Personnalisé | Personalizzato |
+
+O nome Garmin de "glance" em DE/FR/IT (Übersicht / résumé / riepilogo) vem dos manuais em cada idioma e deve ser confirmado num relógio real nesse idioma. Por isso, a página da loja sempre mostra "(Glance)" ao lado.
+
+### Tabela
+
+Contagem no pior caso, com os placeholders já substituídos (mesmos valores das seções anteriores). `!!` = no limite ou acima; `!` = atenção.
+
+| id | EN | DE | FR | IT | nº car. DE/FR/IT | limite | onde aparece |
+|---|---|---|---|---|---|---|---|
+| AppName | Water Reminder | Water Reminder | Water Reminder | Water Reminder | 14 | 14 | Lista de apps, título do glance |
+| MainOfGoal | of goal | vom Ziel | de l'objectif | dell'obiettivo | linha "140% …": 13 / 18 / 19 | ~18 | Principal y=71%, TINY, 72% da largura `!` FR `!!` IT |
+| StreakLabel | Streak | Serie | Série | Serie | 5 / 5 / 5 | 12 | Principal y=19%, XTINY |
+| StreakDaysOne | 1 day | 1 Tag | 1 jour | 1 giorno | 5 / 6 / 8 | 12 | Principal y=29% |
+| StreakDaysMany | $1$ days | $1$ Tage | $1$ jours | $1$ giorni | 8 / 9 / 10 (999) | 12 | Idem |
+| GoalReached | Goal reached! | Ziel erreicht! | Objectif atteint! | Obiettivo raggiunto! | 14 / 17 / 20 | 14 | Animação da meta y=66%, SMALL, 78% `!!` |
+| HintMore | More | Mehr | Plus | Altro | 4 / 4 / 5 | 12 | Principal, base (82%) |
+| UndoHint | BACK to undo | BACK löscht | BACK annule | BACK annulla | 11 / 11 / 12 | 12 | Principal y=82%, XTINY, 58% (aparelhos sem toque) `!` IT |
+| UndoHintTouch | Tap to undo | Tippen: löschen | Toucher : annuler | Tocca: annulla | 15 / 17 / 14 | 17 | Idem (aparelhos com toque) `!!` FR |
+| UndoHintMenu | Undo in menu | Rückgängig: Menü | Annuler : menu | Annulla: menu | 16 / 14 / 13 | 17 | Idem (após ação da notificação) `!` DE |
+| HintHold | Hold: +$1$ | Halten: +$1$ | Maintenir +$1$ | Tieni: +$1$ | 16 / 18 / 15 ("1500 ml") | 17 XTINY | Principal y=71% e rodapé de Adicionar `!!` FR |
+| AddWaterTitle | Add water | Trinken | Ajout d'eau | Bere acqua | 7 / 11 / 10 | 12 | Título do Menu2 |
+| AddFavSub | Favorite | Favorit | Favorite | Preferita | 7 / 8 / 9 | 18 | Sub-rótulo |
+| AddCustom | Custom | Eigene Menge | Personnalisé | Personalizza | 12 / 12 / 12 | 14 | Item |
+| AddCustomTitle | Amount | Menge | Quantité | Quantità | 5 / 8 / 8 | 12 | Picker, topo |
+| AddUndo | Undo | Rückgängig | Annuler | Annulla | 10 / 7 / 7 | 14 | Item |
+| AnimGoalToday | $1$ today | $1$ heute | Bu : $1$ | $1$ oggi | 14 / 13 / 13 ("99999 ml") | 14 | Animação, linha 2, TINY `!!` DE |
+| AnimBestTitle | New record! | Neuer Rekord! | Record battu! | Nuovo record! | 13 / 13 / 13 | 14 | Animação, linha 1 |
+| AnimMedalTitle | New milestone! | Neue Medaille! | Une médaille! | Nuova medaglia! | 14 / 13 / 15 | 14 | Animação, linha 1 `!!` DE/IT |
+| OptionsTitle | Options | Optionen | Options | Opzioni | 8 / 7 / 7 | 12 | Título do Menu2 |
+| OptGoal | Goal | Ziel | Objectif | Obiettivo | 4 / 8 / 9 | 12 | Item e título do submenu |
+| GoalByWeight | By weight | Nach Gewicht | Par poids | Dal peso | 12 / 9 / 8 | 14 | Submenu Meta |
+| GoalManual | Manual | Manuell | Manuel | Manuale | 7 / 6 / 7 | 14 | Submenu Meta |
+| OptAchievements | Achievements | Erfolge | Réussites | Traguardi | 7 / 9 / 9 | 12 | Item de Opções |
+| OptSettings | Settings | Einstellungen | Paramètres | Impostazioni | 13 / 10 / 12 | 14 | Item de Opções `!` DE |
+| AchBestLine | Best: $1$ | Rekord: $1$ | Record : $1$ | Record: $1$ | 16 / 18 / 18 ("999 …") | 18 | Conquistas p.1 y=69%, TINY, 75% `!!` FR/IT |
+| WeekdayLetters | SMTWTFS | SMDMDFS | DLMMJVS | DLMMGVS | 7 | exatamente 7 | Gráfico (domingo primeiro) |
+| UnitDayOne | day | Tag | jour | giorno | 3 / 4 / 6 | 5 | p.1 sob o número (SMALL, 60%) `!` IT |
+| UnitDayMany | days | Tage | jours | giorni | 4 / 5 / 6 | 5 | Idem + rótulo das medalhas (XTINY, 24–26%) `!` IT |
+| AchWeekTitle | Last 7 days | 7 Tage | 7 jours | 7 giorni | 6 / 7 / 8 | 12 | p.2, título |
+| AchNearOne | Beat it today! | Heute knacken! | Record ce soir! | Record stasera! | 14 / 15 / 15 | 17 | p.1 y=79% |
+| AchNearMany | Record in $1$ days | Noch $1$ Tage | Encore $1$ jours | Ancora $1$ giorni | 11 / 14 / 15 | 17 | Idem |
+| AchToday | Today | Heute | Auj. | Oggi | 5 / 4 / 4 | 10 | p.2 y=14% |
+| DateDM | $2$/$1$ | $1$.$2$ | $1$/$2$ | $1$/$2$ | 5 ("12.12" / "12/12") | 5 | p.2 e dentro de AchBestDayVal |
+| AchNoData | No data | Keine Daten | Sans données | Nessun dato | 11 / 12 / 11 | 9 (ver caso 6) | p.2 y=23% e valores da p.5 `!!` |
+| AchMonthTitle | Last 30 days | 30 Tage | 30 jours | 30 giorni | 7 / 8 / 9 | 12 | p.3, título |
+| AchMedalsTitle | Milestones | Medaillen | Médailles | Medaglie | 9 / 9 / 8 | 12 | p.4, título |
+| AchStatsTitle | Stats | Statistiken | Statistiques | Statistiche | 11 / 12 / 11 | 12 | p.5, título (XTINY, 50%) `!!` FR |
+| AchStatAvg | 7-day avg | Ø 7 Tage | Moy. 7 j | Media 7 gg | 8 / 8 / 10 | 12 | p.5, rótulo da linha 1 |
+| AchStatTotal | Lifetime | Gesamt | Total bu | Totale | 6 / 8 / 6 | 12 | p.5, rótulo da linha 2 |
+| AchStatGoal | Goal 30 days | Zieltage | Objectif | Obiettivo | 8 / 8 / 9 | 12 | p.5, rótulo da linha 3 |
+| AchGoalDaysVal | $1$ of $2$ | $1$ von $2$ | $1$ sur $2$ | $1$ su $2$ | 9 / 9 / 8 ("30 … 30") | 8 | p.5, valor da linha 3 `!` DE/FR |
+| AchStatBest | Best day | Bester Tag | Meilleur jour | Miglior giorno | 10 / 13 / 14 | 18 | p.5 y=65% |
+| AchBestDayVal | $1$ on $2$ | $1$ am $2$ | $1$ le $2$ | $1$ il $2$ | 16 / 16 / 16 (oz); 15 (métrico) | 16 | p.5 y=75% `!!` |
+| WeightTitle | Weight | Gewicht | Poids | Peso | 7 / 5 / 4 | 12 | Picker, topo |
+| WeightGoalResult | Goal: $1$ | Ziel: $1$ | Obj. : $1$ | Obiett.: $1$ | 13 / 14 / 16 ("6000 ml") | 15 | Picker y=81%, SMALL, 66% `!!` IT |
+| ManualGoalTitle | Daily goal | Tagesziel | Objectif | Obiettivo | 9 / 8 / 9 | 12 | Picker, topo |
+| SettingsTitle | Settings | Einstell. | Paramètres | Impostazioni | 9 / 10 / 12 | 12 | Título do Menu2 `!!` DE (abreviado) / IT |
+| SetNotifications | Reminders | Erinnerungen | Rappels | Promemoria | 12 / 7 / 10 | 14 | Item de Ajustes |
+| NotifStateOn | On | Aktiviert | Activés | Attivati | 9 / 7 / 8 | 18 | Sub-rótulo |
+| NotifStateOff | Off | Deaktiviert | Désactivés | Disattivati | 11 / 10 / 11 | 18 | Sub-rótulo |
+| SetBottle | My bottle | Meine Flasche | Ma gourde | Borraccia | 13 / 9 / 9 | 14 | Item de Ajustes `!` DE |
+| BottleTitle | Bottle | Flasche | Gourde | Borraccia | 7 / 6 / 9 | 12 | Picker, topo |
+| SetUnits | Units | Einheiten | Unités | Unità | 9 / 6 / 5 | 14 | Item |
+| UnitsTitle | Units | Einheiten | Unités | Unità | 9 / 6 / 5 | 12 | Título do Menu2 |
+| UnitsAuto | Automatic | Automatisch | Automatique | Automatico | 11 / 11 / 10 | 14 | Item |
+| UnitsMetric | Metric | Metrisch | Métrique | Metrico | 8 / 8 / 7 | 14 | Item |
+| UnitsMetricSub | ml, kg | ml, kg | ml, kg | ml, kg | 6 | 18 | Sub-rótulo |
+| UnitsImperial | Imperial | Imperial | Impérial | Imperiale | 8 / 8 / 9 | 14 | Item |
+| UnitsImperialSub | oz, lb | oz, lb | oz, lb | oz, lb | 6 | 18 | Sub-rótulo |
+| SetSmartGoal | Smart goal | Auto-Ziel | Objectif auto | Obiettivo auto | 9 / 13 / 14 | 14 | Item (toggle) `!!` IT |
+| SetSmartGoalSub | Adds after workout | Mehr bei Training | Selon vos séances | Più dopo lo sport | 17 / 17 / 17 | 18 | Sub-rótulo `!` |
+| SetVibration | Vibration | Vibration | Vibration | Vibrazione | 9 / 9 / 10 | 14 | Item |
+| SetVibrationSub | In the app | In der App | Dans l'app | Nell'app | 10 / 10 / 8 | 18 | Sub-rótulo |
+| SetAppSounds | App sounds | App-Töne | Sons de l'app | Suoni | 8 / 13 / 5 | 14 | Item (só Forerunner) |
+| SetResetToday | Reset today | Heute löschen | RAZ du jour | Azzera oggi | 13 / 11 / 11 | 14 | Item |
+| ConfirmResetToday | Reset today's total? | Heutige Menge löschen? | Effacer le total du jour? | Azzerare il totale di oggi? | 22 / 25 / 27 | 32 | Confirmation |
+| SetVersion | Version | Version | Version | Versione | 7 / 7 / 8 | 14 | Item |
+| NotifTitle | Reminders | Erinnerungen | Rappels | Promemoria | 12 / 7 / 10 | 12 | Título do Menu2 `!!` DE |
+| NotifEnabled | Enabled | Aktiviert | Activés | Attivati | 9 / 7 / 8 | 14 | Item (toggle) |
+| NotifPace | Pace mode | Nach Plan | Rythme | Ritmo | 9 / 6 / 5 | 14 | Item (toggle) |
+| NotifPaceSub | Only if behind | Nur bei Rückstand | Si en retard | Solo se indietro | 17 / 12 / 16 | 18 | Sub-rótulo `!` DE |
+| NotifMode | Schedule | Zeitplan | Horaire | Orario | 8 / 7 / 6 | 14 | Item |
+| NotifModeStd | Default | Standard | Par défaut | Predefinito | 8 / 10 / 11 | 14 | Item e sub-rótulo |
+| NotifModeCustom | Custom | Benutzerdef. | Personnalisé | Personalizzato | 12 / 12 / 14 | 14 | Item e sub-rótulo `!!` IT |
+| NotifStart | Start | Beginn | Début | Inizio | 6 / 5 / 6 | 12 | Item e título do picker |
+| NotifEnd | End | Ende | Fin | Fine | 4 / 3 / 4 | 12 | Idem |
+| NotifInterval | Interval | Intervall | Intervalle | Intervallo | 9 / 10 / 10 | 14 | Item |
+| ReminderTitle | Time to drink water | Zeit zum Trinken | Pensez à boire | È ora di bere acqua | 16 / 14 / 19 | 20 | Notificação, título (`background`) |
+| ReminderBody | $1$ / $2$ $3$ | igual | igual | igual | 15 | 20 | Notificação, corpo (`background`) |
+| PostWorkoutTitle | Log workout water? | Wasser im Training? | Bu pendant l'effort? | Bevuto allenandoti? | 19 / 20 / 19 | 20 | Notificação pós-treino (`background`) `!!` FR |
+| NightRecordTitle | Record in sight! | Rekord in Sicht! | Record en vue! | Record in vista! | 16 / 14 / 16 | 20 | Noturna de recorde (`background`) |
+| NightRecordBody | $1$ left: $2$-day record | Noch $1$ für $2$ Tage | Reste $1$ pour $2$ jours | Ancora $1$ per $2$ giorni | 25 / 28 / 29 ("7500 ml", 365); real 21 / 24 / 25 | 28 | Noturna de recorde, corpo (`background`) `!!` FR/IT |
+| NightTitle | Final stretch! | Endspurt! | Dernier effort! | Ultimo sforzo! | 9 / 15 / 14 | 20 | Noturna comum (`background`) |
+| NightBody | $1$ to reach your goal | Noch $1$ bis zum Ziel | Objectif&#160;: encore $1$ | Obiettivo: ancora $1$ | 25 / 25 / 25 ("7500 ml") | 28 | Noturna comum, corpo (`background`) |
+| GlanceNext | Next: $1$ | Nächste: $1$ | Rappel à $1$ | Prossimo: $1$ | 12 h: 17 / 17 / 18; 24 h: 14 / 14 / 15 | 17 | Glance, XTINY (`glance`) `!!` IT em 12 h |
+| GlancePace | On pace | Im Plan | Dans les temps | In linea | 7 / 14 / 8 | 17 | Glance, linha de estado (`glance`) `!` FR |
+| UnitMl / UnitOz / UnitL | ml / oz / L | igual | igual | igual | 2 / 2 / 1 | — | `background` / `background` / `glance` |
+| DecimalSep | . | , | , | , | 1 | 1 | `glance` |
+| UnitKg / UnitLb / UnitMin / UnitHour | kg / lb / min / h | igual | igual | igual | 2 / 2 / 3 / 1 | — | |
+| TimeAm / TimePm | AM / PM | AM / PM | AM / PM | AM / PM | 2 | 2 | `glance` (só com o relógio em 12 h) |
+
+### Casos críticos (DE/FR/IT)
+
+1. **GoalReached (FR 17, IT 20; DE 14 no limite)**: "Objectif atteint" e "Obiettivo raggiunto" são as frases que a Garmin usa para meta atingida, e a regra é ter uma frase só por idioma. Não há abreviação natural. Na linha 1 da animação (78% da largura), o `drawFit` desce de SMALL para TINY/XTINY; 20 caracteres em XTINY cabem em ~170 px no fr255s. Se não couber no simulador: FR "Bravo!" (6) / IT "Fatto!" (6), mudando só a animação, porque a frase não aparece em outro lugar.
+2. **SettingsTitle DE "Einstell." (9)**: "Einstellungen" tem 13 (> 12) e foi abreviado só no título. O item `OptSettings` continua com "Einstellungen" (13 ≤ 14). Em pixels, "Einstellungen" é mais estreito que "Configurações" (muitos i/l/t). Se o simulador fr255s mostrar que cabe, voltar para a forma completa, que é mais natural.
+3. **NightRecordBody (FR 28, IT 29 no extremo)**: o extremo só acontece com 7500 ml faltando e uma sequência de 365 dias. O caso real fica em 24/25. A notificação é do sistema e quebra em linhas. Alternativa IT: "Ancora $1$ per $2$ gg" (26).
+4. **HintHold FR "Maintenir +$1$" (18 com "1500 ml"; 17 com a garrafa padrão de 500 ml)**: "Maintenir : +$1$" teria 20. Se passar no XTINY: "Appui +$1$" (13), menos claro.
+5. **WeightGoalResult IT "Obiett.: $1$" (16)**: "Obiettivo: 6000 ml" teria 18. "Obiett." é uma abreviação comum em italiano. Usa SMALL com `drawFit` a 66%, então em TINY cabe com folga. FR foi abreviado do mesmo jeito: "Obj. : $1$" (14).
+6. **AchNoData (11–12, acima do limite nominal de 9)**: "Keine Daten" / "Sans données" / "Nessun dato" são os termos padrão e não há abreviação natural. A restrição real é a soma rótulo + valor na p.5 (≤ 74%, com os dois em XTINY no pior caso), e o pior par do PT era 21. Os rótulos de DE/FR/IT foram encurtados para ficar dentro disso: "Ø 7 Tage" + "Keine Daten" = 19; "Moy. 7 j" / "Objectif" + "Sans données" = 20; "Media 7 gg" + "Nessun dato" = 21. Na p.2 o valor usa `drawFit` a 66%.
+7. **AchStatGoal sem "30"**: os rótulos "Zieltage" / "Objectif" / "Obiettivo" não dizem "30 dias", senão a linha passaria do limite com "Sem dados". O valor "23 von 30" / "23 sur 30" / "23 su 30" já mostra a janela.
+8. **GlanceNext IT (18 em 12 h)**: na Itália o padrão é 24 h ("Prossimo: 14:00" = 15). Em 12 h vale o fallback da spec 10 (só a hora).
+9. **MainOfGoal FR/IT ("140% de l'objectif" 18, "140% dell'obiettivo" 19)**: linha a 71%, TINY, 72% da largura (~157 px no fr255s). O `drawFit` desce para XTINY, onde cabe. Alternativa curta se não couber: FR "de l'obj." / IT "dell'obiett.".
+10. **SetSmartGoal IT "Obiettivo auto" (14) e NotifModeCustom IT "Personalizzato" (14)**: no teto do item. São os termos Garmin ("Obiettivo automatico", "Personalizzato"). Fallback: "Obiett. auto" (12) / "Personalizz." (12). `AddCustom` IT já usa "Personalizza" (12, verbo de ação).
+11. **AnimMedalTitle IT "Nuova medaglia!" (15)**: mesmo caso do ES "¡Nueva medalla!", já aceito (desce para TINY). DE "Neue Medaille!" fica em 14, no limite.
+12. **UnitDayOne/Many IT "giorno"/"giorni" (6)**: 1 acima do limite nominal de 5. Na p.1 há folga (SMALL, 60%). No rótulo das medalhas (XTINY, 24% ≈ 52 px no fr255s), 6 letras em XTINY cabem justas. Conferir no simulador; fallback "gg".
+13. **PostWorkoutTitle FR "Bu pendant l'effort?" (20)**: no limite do título da notificação. "Boire pendant l'effort" é a expressão usual em francês. Alternativa: "Bu en séance?" (13).
+
+### Tipografia francesa
+- **Antes de "!" e "?": sem espaço** em todas as strings FR. O U+202F (espaço fino não separável) não é Latin-1 e não há garantia de que as fontes `FONT_*` dos relógios tenham esse glifo. Se faltar, aparece um quadrado. Sem espaço é a convenção suíça e cabe melhor. Se o tester confirmar o glifo no fr255s e no fr265 em francês, dá para trocar (cada string ganha 1 caractere: GoalReached 18, AchNearOne 16, PostWorkoutTitle 21 > 20, que nesse caso precisaria do fallback).
+- **Antes de ":"**: espaço normal nas strings de tela (`drawText` não quebra linha, então o espaço não separável não muda nada). Na notificação `NightBody`, o espaço é não separável (`&#160;`, Latin-1), porque o sistema quebra linhas ali.
+- Separador decimal "," nos três idiomas ("1,2 L"). Sem separador de milhar ("2500 ml"), igual aos outros idiomas.
+
+### Plural e outras notas para o programador
+- **A regra atual funciona em DE/FR/IT**: `n == 1` → `...One`, qualquer outro valor → `...Many`. Única diferença: em francês, a norma tradicional usa singular para 0 ("0 jour"), e o app mostra "0 jours". Esse uso é comum e aceito no francês atual e na maioria dos apps, por isso **não peço mudança no código**. Para mostrar "0 jour", seria preciso que `StreakDaysOne` tivesse `$1$` em todos os idiomas e uma chave de regra por idioma (ex.: `PluralOneMax` = 1, ou 0/1 no FR), o que altera EN/PT/ES. Fica como decisão do comandante.
+- `AchNearMany` só recebe 2 ou 3 (sempre plural). `NightRecordBody` só sai com recorde ≥ 2 (sempre plural). Nenhum dos dois depende da regra.
+- **DateDM DE = "$1$.$2$"** ("12.12"): o alemão normalmente escreve "12.12." com ponto no fim, mas ele foi tirado para manter 5 caracteres (mesmo pior caso dos outros idiomas).
+- **AnimGoalToday FR = "Bu : $1$"**: o número fica depois do texto. Funciona sem mudança, porque o código usa `Lang.format`.
+- **Glifos fora do ASCII nas strings novas**: ä ö ü Ø (DE), é è à ç (FR), à è È ù (IT). Todos são Latin-1. O tester deve conferir "Ø" em XTINY (p.5) e "È" no título da notificação.
+- **Percentual em FR**: o código monta "140% " + `MainOfGoal`. A tipografia francesa pede "140 %", mas a diferença é pequena e não vale uma chave nova.
+- `TimeAm`/`TimePm` continuam "AM"/"PM": os três idiomas usam 24 h por padrão, e o texto só aparece se o usuário ativar 12 h.
+
+---
+
+## v1.1.0 — lista Hoje, quantidades rápidas, dias ativos, pausa e glance (2026-12-09)
+
+Fontes: CLAUDE.md ("Versão 2", pacote v1.1.0) e specs 09, 10, 12 e 13. **Pior caso: Forerunner 255s (218×218)**; no glance, área de 140 px.
+20 chaves novas, 1 com texto alterado (`UndoHintMenu`). Total: 116 chaves nos 6 arquivos, mesma ordem, 18 `scope`.
+Contagem no pior caso, com placeholders substituídos (`ConfirmLogDelete`: `$1$` = "1500 ml", `$2$` = "10:30 PM"). `!!` = no limite; `!` = atenção.
+
+### Onde ficam nos XML
+- `AppNameShort` logo depois de `AppName` (`scope="glance"`).
+- `UndoHintMenu` no lugar de sempre (texto novo).
+- `LogBefore`, `LogEmpty`, `ConfirmLogDelete` num bloco "Lista Hoje" logo depois de `AddUndo`.
+- `NotifStatePaused` logo depois de `NotifStateOff`; `SetQuick`…`QuickRemove` logo depois de `BottleTitle`.
+- `NotifPause`…`NotifDaysMin` logo depois de `NotifInterval`.
+- `GlancePaused` logo depois de `GlancePace` (`scope="glance"`).
+
+### Tabela EN / PT / ES
+
+| id | EN | PT | ES | nº car. EN/PT/ES | limite | onde aparece / escopo |
+|---|---|---|---|---|---|---|
+| AppNameShort | Water | Água | Agua | 5 / 4 / 4 | 8 | Título curto do glance — `glance` |
+| UndoHintMenu | Edit in Today | Desfazer: Hoje | Deshacer: Hoy | 13 / 14 / 13 | 14 | Principal y=82%, XTINY, após ação de notificação (alterada) `!!` PT |
+| LogBefore | Earlier | Antes | Antes | 7 / 5 / 5 | 15 | Sub-rótulo da linha "Antes" e do item Hoje |
+| LogEmpty | No entries | Sem registros | Sin registros | 10 / 13 / 13 | 14 | Item único da lista vazia; sub-rótulo do item Hoje `!` |
+| ConfirmLogDelete | Delete $1$ ($2$)? | Apagar $1$ ($2$)? | ¿Borrar $1$ ($2$)? | 26 / 26 / 27 | 32 | Confirmation |
+| NotifStatePaused | Paused today | Pausados hoje | Pausadas hoy | 12 / 13 / 12 | 18 | Sub-rótulo de Lembretes em Ajustes |
+| SetQuick | Amounts | Quantidades | Cantidades | 7 / 11 / 10 | 12 | Item de Ajustes e título do menu `!` PT |
+| QuickAdd | Add | Adicionar | Añadir | 3 / 9 / 6 | 14 | Item do menu Quantidades |
+| QuickReset | Use default | Usar padrão | Usar estándar | 11 / 11 / 13 | 14 | Item do menu Quantidades `!` ES |
+| ConfirmQuickReset | Use default amounts? | Usar quantidades padrão? | ¿Usar cantidades estándar? | 20 / 24 / 26 | 32 | Confirmation |
+| QuickEdit | Change | Alterar | Cambiar | 6 / 7 / 7 | 14 | Menu de ação do valor |
+| QuickRemove | Remove | Remover | Quitar | 6 / 7 / 6 | 14 | Menu de ação do valor |
+| NotifPause | Pause today | Pausar hoje | Pausar hoy | 11 / 11 / 10 | 14 | Toggle em Lembretes e em Opções |
+| NotifPauseSub | Until tomorrow | Até amanhã | Hasta mañana | 14 / 10 / 12 | 18 | Sub-rótulo com a pausa ligada |
+| NotifDays | Active days | Dias ativos | Días activos | 11 / 11 / 12 | 12 | Item 8 de Lembretes e título do submenu `!!` ES |
+| DaysAll | Every day | Todos os dias | Todos los días | 9 / 13 / 14 | 18 | Sub-rótulo de Dias ativos |
+| DaysWeekdays | Weekdays | Dias úteis | Lunes a viernes | 8 / 10 / 15 | 18 | Idem (seg–sex) |
+| DaysWeekend | Weekends | Fim de semana | Fin de semana | 8 / 13 / 13 | 18 | Idem (sáb + dom) |
+| NotifDaysMin | At least 1 day | Mínimo de 1 dia | Mínimo 1 día | 14 / 15 / 12 | 18 | Toast ao desmarcar o último dia |
+| GlancePaused | Paused today | Pausados hoje | Pausadas hoy | 12 / 13 / 12 | 14 | Linha de estado do glance — `glance` |
+
+### Tabela DE / FR / IT
+
+| id | DE | FR | IT | nº car. DE/FR/IT | limite | onde aparece |
+|---|---|---|---|---|---|---|
+| AppNameShort | Wasser | Eau | Acqua | 6 / 3 / 5 | 8 | Glance — `glance` |
+| UndoHintMenu | Löschen: Heute | Annuler : Auj. | Annulla: Oggi | 14 / 14 / 13 | 14 | Principal y=82% `!!` DE/FR |
+| LogBefore | Zuvor | Plus tôt | Prima | 5 / 8 / 5 | 15 | Sub-rótulo |
+| LogEmpty | Keine Einträge | Aucune entrée | Nessuna voce | 14 / 13 / 12 | 14 | Item / sub-rótulo `!!` DE |
+| ConfirmLogDelete | $1$ ($2$) löschen? | Supprimer $1$ ($2$)? | Eliminare $1$ ($2$)? | 27 / 29 / 29 | 32 | Confirmation |
+| NotifStatePaused | Heute pausiert | En pause auj. | In pausa oggi | 14 / 13 / 13 | 18 | Sub-rótulo |
+| SetQuick | Mengen | Quantités | Quantità | 6 / 9 / 8 | 12 | Item e título |
+| QuickAdd | Hinzufügen | Ajouter | Aggiungi | 10 / 7 / 8 | 14 | Item |
+| QuickReset | Zurücksetzen | Réinitialiser | Ripristina | 12 / 13 / 10 | 14 | Item `!` FR |
+| ConfirmQuickReset | Auf Standard zurücksetzen? | Réinitialiser les quantités? | Ripristinare le quantità? | 26 / 29 / 25 | 32 | Confirmation |
+| QuickEdit | Ändern | Modifier | Modifica | 6 / 8 / 8 | 14 | Item |
+| QuickRemove | Entfernen | Supprimer | Rimuovi | 9 / 9 / 7 | 14 | Item |
+| NotifPause | Heute Pause | Pause du jour | Pausa oggi | 11 / 13 / 10 | 14 | Toggle `!` FR |
+| NotifPauseSub | Bis morgen | Jusqu'à demain | Fino a domani | 10 / 14 / 13 | 18 | Sub-rótulo |
+| NotifDays | Aktive Tage | Jours actifs | Giorni | 11 / 12 / 6 | 12 | Item e título `!!` FR; IT encurtado |
+| DaysAll | Täglich | Tous les jours | Ogni giorno | 7 / 14 / 11 | 18 | Sub-rótulo |
+| DaysWeekdays | Wochentags | En semaine | Lunedì-venerdì | 10 / 10 / 14 | 18 | Sub-rótulo |
+| DaysWeekend | Am Wochenende | Le week-end | Fine settimana | 13 / 11 / 14 | 18 | Sub-rótulo |
+| NotifDaysMin | Mindestens 1 Tag | Au moins 1 jour | Almeno 1 giorno | 16 / 15 / 15 | 18 | Toast |
+| GlancePaused | Heute pausiert | En pause auj. | In pausa oggi | 14 / 13 / 13 | 14 | Glance — `glance` `!!` DE |
+
+### Escolhas de texto
+
+- **Concordância da pausa**: o que fica pausado são os lembretes. PT "Lembretes" (masc. pl.) → **"Pausados hoje"**; ES "Alertas" (fem. pl., nome usado no app inteiro) → **"Pausadas hoy"** (não "Pausados"). DE/IT não flexionam ("Heute pausiert", "In pausa oggi"); FR "En pause" é invariável. O glance usa o **mesmo texto** do sub-rótulo (a spec 10 sugeria o singular "Pausado hoje"; o plural concorda com o item que o usuário vê nos Ajustes e evita ler como "o app está pausado"). +1 caractere em PT, ainda dentro dos 14.
+- **UndoHintMenu**: padrão "ação: lugar", o mesmo da versão anterior ("Desfazer no menu", DE "Rückgängig: Menü") e que nomeia o item exato do menu Adicionar (`AchToday`). PT "Desfazer: Hoje" no lugar de "Apague em Hoje" (spec): "Apague" no imperativo, logo depois de registrar, soa como uma ordem; "Desfazer" é a palavra que o usuário já conhece do aviso de 4 s. ES "Deshacer: Hoy" pelo mesmo motivo. EN mantém "Edit in Today", como pedido.
+- **DaysWeekdays**: ES "Lunes a viernes" em vez de "Días laborables" (Espanha) / "Días hábiles" (América Latina): neutro e sem ambiguidade. DE "Wochentags" (não "Werktage", que no alemão pode incluir o sábado); IT "Lunedì-venerdì" (não "Feriali", que na Itália costuma incluir o sábado). Hífen ASCII, porque o travessão "–" não é Latin-1.
+- **QuickReset / ConfirmQuickReset (DE/FR/IT)**: "Zurücksetzen" / "Réinitialiser" / "Ripristina" são os verbos que a Garmin usa para "restaurar o padrão". A confirmação repete o verbo do item ("Réinitialiser les quantités?"), o que deixa claro o que vai acontecer. A versão literal FR "Rétablir les quantités par défaut?" tinha 34 (> 32).
+- **QuickRemove ES "Quitar"**: tira da lista, não apaga dado. "Eliminar"/"Borrar" ficam para o registro de água (`ConfirmLogDelete`).
+- **ConfirmLogDelete**: verbo de exclusão de cada idioma (Apagar / Borrar / Löschen / Supprimer / Eliminare). Em DE o verbo vai no fim ("1500 ml (22:30) löschen?"), ordem natural; funciona porque o código usa `Lang.format`.
+- **LogBefore**: FR "Plus tôt" (o "Avant" sozinho soa incompleto); DE "Zuvor"; IT "Prima".
+- **LogEmpty IT "Nessuna voce"**: "Nessun registro" teria 15 (> 14).
+- **NotifPause DE "Heute Pause"**: "Heute pausieren" tem 15 (> 14). FR "Pause du jour": "Pause aujourd'hui" tem 17.
+- **AppNameShort**: palavra da categoria em cada idioma, como pedido pelo comandante.
+
+### Casos críticos (v1.1.0)
+
+1. **NotifDays IT** — "Giorni attivi" tem 13 (> 12 do título de Menu2). Ficou **"Giorni"** (6): dentro do menu Promemoria e com o sub-rótulo "Ogni giorno" / "Lunedì-venerdì" logo abaixo, o sentido fica claro. Se o título do Menu2 no fr255s couber 13 (letras estreitas: i, t, l), voltar para "Giorni attivi". ES "Días activos" e FR "Jours actifs" ficam em 12, no limite.
+2. **UndoHintMenu (PT/DE/FR, 14)** — no limite, a 82% da altura (corda curta, XTINY, 58% da largura ≈ 126 px no fr255s). Fallbacks: PT "Veja em Hoje" (12), DE "Siehe Heute" (11), FR "Voir : Auj." (11).
+3. **FR: o item Hoje é "Auj."** — `AchToday` (reutilizada como item do menu Adicionar e título da lista) é "Auj." em francês desde a v0.6.0, por causa do limite de 10 na p.2 das Conquistas. Num item de menu, uma abreviação isolada fica pobre, e a dica `UndoHintMenu` FR precisa repetir "Auj.". **Proposta ao comandante**: uma chave só para o item e o título da lista (ex.: `LogTitle`, "Aujourd'hui" = 11, cabe nos 12 do título; nos outros idiomas igual a `AchToday`). Com ela, a dica FR passaria a "Voir : Aujourd'hui" (18), longa demais; seria preciso "Annuler : liste" (15) ou manter "Auj." só na dica. Não criei a chave porque a spec 12 fixa `AchToday`.
+4. **GlancePaused DE "Heute pausiert" (14)** — no limite. Com total 0 o texto tem 88% de 140 px ≈ 123 px: cabe. Com barra (55% ≈ 77 px ≈ 10 caracteres) **nenhum idioma cabe** (12 a 14 caracteres): vale o símbolo de pausa da spec 10, como previsto.
+5. **LogEmpty DE "Keine Einträge" (14)** — no limite do item. Fallback: "Leer" (4).
+6. **ConfirmLogDelete (FR/IT, 29)** — dentro dos 32 com o pior caso ("1500 ml", "10:30 PM"); em 24 h ("22:30") fica em 26. Sem risco.
+7. **QuickReset FR "Réinitialiser" (13)** — dentro dos 14. Fallback: "Par défaut" (10).
+8. **Toast `NotifDaysMin`** — o `showToast` do sistema pode mostrar em fonte grande; DE "Mindestens 1 Tag" (16) é o mais longo. Fallback: "Min. 1 Tag" (10).
+
+### Para o programador
+- `AddUndo` **removida** dos 6 XML pelo programador junto com a troca do item "Desfazer" pelo item "Hoje" (spec 12).
+- `ConfirmLogDelete`: `$1$` = volume com unidade, `$2$` = hora pronta ("14:05", "2:05 PM" com `TimeAm`/`TimePm`, ou "--:--"). O código nunca troca a ordem (o DE põe o verbo no fim pelo próprio resource).
+- `NotifStatePaused` e `GlancePaused` têm o mesmo texto em cada idioma, mas escopos diferentes; não unificar (o glance não enxerga chaves sem `scope`, e pôr `scope="glance"` na do app gastaria memória do glance só para o menu).
+- Contagem de dias (`StreakDaysOne`/`StreakDaysMany`) no sub-rótulo de Dias ativos: em IT/DE/FR já funciona ("4 giorni", "4 Tage", "4 jours").
+- Glifos novos fora do ASCII, todos Latin-1: ü ä (DE), é ô ç à (FR), ì à (IT), ñ á í (ES), ú á ê (PT).

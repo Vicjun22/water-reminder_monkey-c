@@ -5,7 +5,7 @@ Fontes: CLAUDE.md, README.md, CHANGELOG.md (0.4.2 a 0.6.0), `docs/market/2026-12
 
 Como usar este arquivo:
 - Cada campo está em um bloco de texto pronto para copiar e colar no Developer Dashboard. A loja não interpreta markdown: os blocos usam só parágrafos, títulos em maiúsculas e listas com "•".
-- Inglês é o idioma principal da página; português (Brasil) e espanhol (neutro) entram como traduções.
+- Inglês é o idioma principal da página; português (Brasil), espanhol (neutro), alemão, francês e italiano entram como traduções. As seções DE/FR/IT foram traduzidas do texto em inglês (2026-12-09).
 - Os nomes de telas e ajustes citados são os mesmos que aparecem no app em cada idioma (ex.: EN "Smart goal" / PT e ES "Meta dinâmica"; EN "Streak" / PT "Sequência" / ES "Racha").
 - Nenhum concorrente é citado. Só aparecem funcionalidades que existem na versão atual.
 
@@ -15,7 +15,10 @@ Como usar este arquivo:
 2. **Segurar START nos vívoactive**: segurar o botão de cima ainda não foi validado no relógio real (CLAUDE.md). O texto diz "segure START (ou toque e segure a tela)"; o toque longo cobre os vívoactive de qualquer jeito.
 3. **Complicação**: escrita como "para mostradores compatíveis, como o Face It e mostradores Connect IQ que aceitam complicações". Não prometemos os mostradores nativos da Garmin.
 4. **Forerunner 265 Music**: o README diz que usa o mesmo ID do FR265; o CLAUDE.md diz que não existe no SDK. A lista de aparelhos abaixo segue o pedido (5 aparelhos). A própria loja mostra a lista oficial a partir do manifest.
-5. **Termos de sistema**: PT "Não perturbe", ES "No molestar" (nomes usados nos relógios Garmin). Glance: PT "resumo (glance)", ES "vistazo (glance)". Mostrador: ES "esfera", como no Garmin em espanhol.
+5. **Termos de sistema**: PT "Não perturbe", ES "No molestar" (nomes usados nos relógios Garmin). Glance: PT "resumo (glance)", ES "vistazo (glance)". Mostrador: ES "esfera", como no Garmin em espanhol. DE: "Nicht stören", "Übersicht (Glance)", "Zifferblatt". FR: "Ne pas déranger", "résumé (glance)", "cadran". IT: "Non disturbare", "riepilogo (glance)", "quadrante". O nome Garmin de glance em DE/FR/IT deve ser confirmado num relógio nesses idiomas; por isso aparece sempre "(Glance)" ao lado.
+6. **Idiomas nas seções EN/PT/ES**: a descrição completa e as novidades em EN, PT e ES ainda dizem "inglês, português e espanhol". Quando o `manifest.xml` ganhar `deu`, `fre` e `ita`, essas linhas precisam listar os seis idiomas. As seções DE/FR/IT já listam os seis. Não alterei as seções existentes.
+7. **Tratamento**: DE usa "du" (tom atual das lojas e do marketing Garmin em alemão); FR usa "vous" (como a Garmin em francês); IT usa "tu" (como os manuais Garmin em italiano: "premi", "tieni premuto").
+8. **Forerunner 255s**: é o novo pior caso de tela, mas não está na lista de aparelhos abaixo porque o manifest ainda não o inclui. Quando entrar, acrescentar nos 6 idiomas (e "Forerunner 255s Music", se também entrar).
 
 ---
 
@@ -26,6 +29,9 @@ Como usar este arquivo:
 | EN | Water Reminder |
 | PT | Water Reminder |
 | ES | Water Reminder |
+| DE | Water Reminder |
+| FR | Water Reminder |
+| IT | Water Reminder |
 
 ---
 
@@ -36,8 +42,12 @@ Como usar este arquivo:
 | EN | Smart water reminders and fast logging. 100% offline, no phone needed. | 70 |
 | PT | Lembretes inteligentes e registro rápido de água. Sem internet, sem celular. | 76 |
 | ES | Recordatorios inteligentes y registro rápido de agua. Sin internet ni teléfono. | 79 |
+| DE | Clevere Trinkerinnerungen und schnelles Erfassen. 100 % offline, ohne Handy. | 76 |
+| FR | Rappels intelligents pour boire et saisie rapide. Sans internet ni téléphone. | 77 |
+| IT | Promemoria intelligenti per bere, registro rapido. Senza internet né telefono. | 78 |
 
 Caso crítico: ES está a 1 caractere do limite. Alternativa mais curta, se o campo contar diferente: "Recordatorios inteligentes y registro rápido de agua. Sin internet." (67).
+DE/FR/IT também ficaram perto do limite. Alternativas mais curtas: DE "Clevere Trinkerinnerungen und schnelles Erfassen. Ohne Handy." (61); FR "Rappels intelligents pour boire et saisie rapide. Sans internet." (64); IT "Promemoria intelligenti per bere, registro rapido. 100% offline." (64). DE usa "100 %" com espaço (norma Duden); IT "100%" sem espaço (uso comum em italiano).
 PT evita "offline" na frase curta (termo comum, mas "sem internet" é mais direto); a descrição completa usa "100% offline" como marca do app.
 
 ---
@@ -89,7 +99,7 @@ MADE FOR YOUR WATCH
 • Your data is kept when the app is updated
 
 COMPATIBLE DEVICES
-Forerunner 255, Forerunner 255 Music, Forerunner 265, vívoactive 5, vívoactive 6
+Forerunner, fēnix, epix, Enduro, Instinct 3 AMOLED, MARQ, D2, Descent, Venu, vívoactive, Approach (65 models; full list on this page)
 
 HOW TO USE
 1. Open Water Reminder from the glance or from the app list.
@@ -149,7 +159,7 @@ FEITO PARA O SEU RELÓGIO
 • Seus dados são mantidos quando o app é atualizado
 
 APARELHOS COMPATÍVEIS
-Forerunner 255, Forerunner 255 Music, Forerunner 265, vívoactive 5, vívoactive 6
+Forerunner, fēnix, epix, Enduro, Instinct 3 AMOLED, MARQ, D2, Descent, Venu, vívoactive, Approach (65 modelos; lista completa nesta página)
 
 COMO USAR
 1. Abra o Water Reminder pelo resumo (glance) ou pela lista de apps.
@@ -209,7 +219,7 @@ HECHO PARA TU RELOJ
 • Tus datos se conservan al actualizar la app
 
 DISPOSITIVOS COMPATIBLES
-Forerunner 255, Forerunner 255 Music, Forerunner 265, vívoactive 5, vívoactive 6
+Forerunner, fēnix, epix, Enduro, Instinct 3 AMOLED, MARQ, D2, Descent, Venu, vívoactive, Approach (65 modelos; lista completa en esta página)
 
 CÓMO USAR
 1. Abre Water Reminder desde el vistazo (glance) o desde la lista de apps.
@@ -224,10 +234,192 @@ Water Reminder es 100 % sin conexión. Nunca se conecta al teléfono ni a intern
 • Publicación de complicaciones: comparte solo el progreso del día (%) con las esferas que elijas
 ```
 
+### DE
+
+```text
+Water Reminder hilft dir, jeden Tag genug Wasser zu trinken, direkt am Handgelenk. Erfasse ein Getränk mit einem Tastendruck, erhalte Erinnerungen nur dann, wenn du sie brauchst, und baue eine Serie von Tagen mit erreichtem Ziel auf.
+
+Alles läuft auf der Uhr: kein Handy, kein Internet, kein Konto. Keine Daten verlassen deine Uhr.
+
+SCHNELL ERFASSEN
+• Halte START 1,5 Sekunden gedrückt (oder berühre und halte den Bildschirm), um deine Lieblingsflasche hinzuzufügen
+• Oder öffne Trinken und wähle deine Flasche, eine Schnellmenge oder eine eigene Menge
+• Versehentlich erfasst? Mach den Eintrag direkt danach rückgängig oder bis zu 5 Einträge des Tages über das Menü
+• Hauptbildschirm mit der heutigen Menge, deinem Ziel, einem Fortschrittsring und deinem echten Prozentwert, auch über 100 %
+
+INTELLIGENTE ERINNERUNGEN
+• Erinnerungen funktionieren auch bei geschlossener App: stündlich von 8 bis 22 Uhr oder mit eigenem Beginn, Ende und Intervall (30 Min. bis 3 Std.)
+• Nach Plan (standardmäßig aktiviert): Du wirst nur erinnert, wenn du hinter dem erwarteten Tagesverlauf liegst
+• Stumm während des Trainings, bei „Nicht stören“, in deiner Schlafenszeit, nach Erreichen des Ziels und direkt nach einem Eintrag
+• Erfasse deine Flasche direkt aus der Erinnerung mit der Taste „+“
+• Abendübersicht 1 Stunde vor Ende der Erinnerungen: wie viel noch bis zum Ziel fehlt oder dass ein neuer Serienrekord in Reichweite ist. Höchstens einmal am Tag und nur, wenn das Ziel noch nicht erreicht ist
+
+ZIELE, DIE SICH DEINEM TRAINING ANPASSEN
+• Tagesziel nach Gewicht (35 ml pro kg) oder manuell
+• Auto-Ziel (optional): plus 500 ml pro Trainingsstunde, bis zu 1.500 ml pro Tag
+• Nach dem Training fragt eine Benachrichtigung, ob du dabei getrunken hast, mit einer Taste zum Erfassen deiner Flasche
+
+ERFOLGE
+• Aktuelle und beste Serie, mit Hinweis, wenn dein Rekord nah ist
+• Diagramm der letzten 7 Tage mit Ziellinie und ein 30-Tage-Kalender
+• Medaillen: Serien von 7, 30, 100 und 365 Tagen und 100 L Wasser
+• Statistiken: Durchschnitt der letzten 7 Tage, Gesamtmenge, Tage mit erreichtem Ziel in den letzten 30 Tagen und dein bester Tag
+• Animation und Vibration, wenn du dein Ziel oder einen neuen Rekord erreichst (plus Töne auf der Forerunner)
+
+IMMER IM BLICK
+• Übersicht (Glance) mit dem heutigen Stand, deinem Plan-Status und der Uhrzeit der nächsten Erinnerung
+• Plan-Markierung auf dem Ring und in der Übersicht: wo du jetzt stehen solltest
+• Komplikation mit dem heutigen Fortschritt (%) für kompatible Zifferblätter, z. B. Face It und Connect IQ-Zifferblätter, die Komplikationen unterstützen
+
+FÜR DEINE UHR GEMACHT
+• Volle Bedienung mit Tasten und per Touch: Auf der Forerunner 255 funktioniert alles mit den Tasten
+• ml/kg oder oz/lb: automatisch (wie die Uhr), metrisch oder imperial
+• Deutsch, Englisch, Französisch, Italienisch, Portugiesisch und Spanisch, je nach Sprache der Uhr
+• Der Tag wechselt von selbst, auch wenn die App um Mitternacht geöffnet ist
+• Deine Daten bleiben bei App-Updates erhalten
+
+KOMPATIBLE GERÄTE
+Forerunner, fēnix, epix, Enduro, Instinct 3 AMOLED, MARQ, D2, Descent, Venu, vívoactive, Approach (65 Modelle; vollständige Liste auf dieser Seite)
+
+SO GEHT'S
+1. Öffne Water Reminder über die Übersicht (Glance) oder die App-Liste.
+2. Drücke START (oder tippe auf die Bildschirmmitte), um Wasser hinzuzufügen.
+3. Drücke DOWN, wische nach oben oder tippe auf „Mehr“, um die Optionen zu öffnen: Ziel, Erfolge und Einstellungen.
+
+DATENSCHUTZ
+Water Reminder ist zu 100 % offline. Die App verbindet sich nie mit dem Handy oder dem Internet, und keine Daten verlassen deine Uhr. Die App fordert keine Kommunikationsberechtigung an: Du kannst das in der Liste der Berechtigungen auf dieser Seite prüfen.
+• Hintergrund (Background): Erinnerungen bei geschlossener App
+• Benachrichtigungen: zeigt die Erinnerungen an
+• Benutzerprofil: liest nur Startzeit und Dauer deiner Trainings (Auto-Ziel und Frage nach dem Training) und deine Schlafenszeit (damit die Erinnerungen stumm bleiben). Nichts wird angezeigt und nichts verlässt die Uhr
+• Komplikationen veröffentlichen: teilt nur den heutigen Fortschritt (%) mit den Zifferblättern, die du auswählst
+```
+
+### FR
+
+```text
+Water Reminder vous aide à boire assez d'eau chaque jour, directement depuis votre poignet. Enregistrez une boisson d'une seule pression, recevez des rappels uniquement quand vous en avez besoin et construisez une série de jours avec votre objectif atteint.
+
+Tout fonctionne sur la montre : pas de téléphone, pas d'internet, pas de compte. Aucune donnée ne quitte votre montre.
+
+SAISIE RAPIDE
+• Maintenez START 1,5 seconde (ou maintenez le doigt sur l'écran) pour ajouter votre gourde favorite
+• Ou ouvrez Ajout d'eau et choisissez votre gourde, une quantité rapide ou une quantité personnalisée
+• Une erreur ? Annulez juste après l'enregistrement, ou annulez jusqu'à 5 entrées du jour depuis le menu
+• Écran principal avec le total du jour, votre objectif, un anneau de progression et votre pourcentage réel, même au-delà de 100 %
+
+RAPPELS INTELLIGENTS
+• Les rappels fonctionnent même app fermée : toutes les heures de 8 h à 22 h, ou avec le début, la fin et l'intervalle de votre choix (de 30 min à 3 h)
+• Rythme (activé par défaut) : vous n'êtes rappelé que si vous êtes en retard sur le rythme prévu de la journée
+• Silencieux pendant l'entraînement, en mode « Ne pas déranger », pendant vos heures de sommeil, une fois l'objectif atteint et juste après un enregistrement
+• Enregistrez votre gourde directement depuis le rappel avec le bouton « + »
+• Résumé du soir, 1 heure avant la fin des rappels : ce qu'il reste pour atteindre votre objectif, ou qu'un nouveau record de série est à portée. Au maximum une fois par jour, et seulement si l'objectif n'est pas encore atteint
+
+DES OBJECTIFS QUI SUIVENT VOTRE ENTRAÎNEMENT
+• Objectif quotidien selon le poids (35 ml par kg) ou manuel
+• Objectif auto (facultatif) : ajoute 500 ml par heure d'entraînement, jusqu'à 1 500 ml par jour
+• Après un entraînement, une notification vous demande si vous avez bu pendant l'effort, avec un bouton pour enregistrer votre gourde
+
+RÉUSSITES
+• Série actuelle et meilleure série, avec un signal quand votre record est proche
+• Graphique des 7 derniers jours avec la ligne d'objectif, et calendrier de 30 jours
+• Médailles : séries de 7, 30, 100 et 365 jours, et 100 L d'eau
+• Statistiques : moyenne sur 7 jours, total bu, jours avec objectif atteint sur les 30 derniers jours et votre meilleur jour
+• Animation et vibration quand vous atteignez votre objectif ou un nouveau record (et sons sur les Forerunner)
+
+TOUJOURS EN VUE
+• Résumé (glance) avec le bilan du jour, votre rythme et l'heure du prochain rappel
+• Repère de rythme sur l'anneau et dans le résumé : où vous devriez en être maintenant
+• Complication avec la progression du jour (%) pour les cadrans compatibles, comme Face It et les cadrans Connect IQ qui acceptent les complications
+
+CONÇU POUR VOTRE MONTRE
+• Contrôle complet avec les boutons et l'écran tactile : sur la Forerunner 255, tout fonctionne avec les boutons
+• ml/kg ou oz/lb : automatique (selon la montre), métrique ou impérial
+• Français, anglais, allemand, italien, portugais et espagnol, selon la langue de la montre
+• Le jour change tout seul, même avec l'app ouverte à minuit
+• Vos données sont conservées lors des mises à jour de l'app
+
+APPAREILS COMPATIBLES
+Forerunner, fēnix, epix, Enduro, Instinct 3 AMOLED, MARQ, D2, Descent, Venu, vívoactive, Approach (65 modèles ; liste complète sur cette page)
+
+UTILISATION
+1. Ouvrez Water Reminder depuis le résumé (glance) ou la liste des applications.
+2. Appuyez sur START (ou touchez le centre de l'écran) pour ajouter de l'eau.
+3. Appuyez sur DOWN, balayez vers le haut ou touchez « Plus » pour ouvrir les Options : objectif, réussites et paramètres.
+
+CONFIDENTIALITÉ
+Water Reminder est 100 % hors ligne. L'app ne se connecte jamais au téléphone ni à internet, et aucune donnée ne quitte votre montre. Elle ne demande pas l'autorisation de communication : vous pouvez le vérifier dans la liste des autorisations de cette page.
+• Arrière-plan (Background) : rappels avec l'app fermée
+• Notifications : afficher les rappels
+• Profil utilisateur : lit uniquement l'heure de début et la durée de vos entraînements (objectif auto et question après l'entraînement) et vos heures de sommeil (pour garder les rappels silencieux). Rien n'est affiché et rien ne quitte la montre
+• Publication de complications : partage uniquement la progression du jour (%) avec les cadrans que vous choisissez
+```
+
+### IT
+
+```text
+Water Reminder ti aiuta a bere abbastanza acqua ogni giorno, direttamente dal polso. Registra un bicchiere con una sola pressione, ricevi promemoria solo quando servono e costruisci una serie di giorni con l'obiettivo raggiunto.
+
+Tutto funziona sull'orologio: niente telefono, niente internet, nessun account. Nessun dato lascia l'orologio.
+
+REGISTRAZIONE RAPIDA
+• Tieni premuto START per 1,5 secondi (o tieni il dito sullo schermo) per aggiungere la tua borraccia preferita
+• Oppure apri Bere acqua e scegli la borraccia, una quantità rapida o una quantità personalizzata
+• Registrato per errore? Annulla subito dopo, oppure annulla fino a 5 registrazioni del giorno dal menu
+• Schermata principale con il totale di oggi, l'obiettivo, un anello di avanzamento e la percentuale reale, anche oltre il 100%
+
+PROMEMORIA INTELLIGENTI
+• I promemoria funzionano anche con l'app chiusa: ogni ora dalle 8 alle 22, oppure con inizio, fine e intervallo scelti da te (da 30 min a 3 h)
+• Ritmo (attivo per impostazione predefinita): ricevi un promemoria solo se sei indietro rispetto al ritmo previsto per la giornata
+• Silenziosi durante l'allenamento, in "Non disturbare", nelle ore di sonno, dopo aver raggiunto l'obiettivo e subito dopo una registrazione
+• Registra la borraccia direttamente dal promemoria con il pulsante "+"
+• Riepilogo serale, 1 ora prima della fine dei promemoria: quanto manca all'obiettivo, oppure che un nuovo record di serie è a portata di mano. Al massimo una volta al giorno, e solo se l'obiettivo non è ancora raggiunto
+
+OBIETTIVI CHE SEGUONO IL TUO ALLENAMENTO
+• Obiettivo giornaliero in base al peso (35 ml per kg) o manuale
+• Obiettivo auto (facoltativo): aggiunge 500 ml per ogni ora di allenamento, fino a 1.500 ml al giorno
+• Dopo un allenamento, una notifica ti chiede se hai bevuto durante l'attività, con un pulsante per registrare la borraccia
+
+TRAGUARDI
+• Serie attuale e serie migliore, con un avviso quando il record è vicino
+• Grafico degli ultimi 7 giorni con la linea dell'obiettivo e calendario di 30 giorni
+• Medaglie: serie di 7, 30, 100 e 365 giorni e 100 L d'acqua
+• Statistiche: media degli ultimi 7 giorni, totale bevuto, giorni con obiettivo raggiunto negli ultimi 30 giorni e il tuo giorno migliore
+• Animazione e vibrazione quando raggiungi l'obiettivo o un nuovo record (e suoni sui Forerunner)
+
+SEMPRE IN VISTA
+• Riepilogo (glance) con il resoconto di oggi, il tuo ritmo e l'ora del prossimo promemoria
+• Indicatore di ritmo sull'anello e nel riepilogo: dove dovresti essere adesso
+• Complicazione con l'avanzamento del giorno (%) per i quadranti compatibili, come Face It e i quadranti Connect IQ che supportano le complicazioni
+
+FATTO PER IL TUO OROLOGIO
+• Controllo completo con i tasti e con il touchscreen: sul Forerunner 255 tutto funziona con i tasti
+• ml/kg o oz/lb: automatico (come l'orologio), metrico o imperiale
+• Italiano, inglese, francese, tedesco, portoghese e spagnolo, in base alla lingua dell'orologio
+• Il giorno cambia da solo, anche con l'app aperta a mezzanotte
+• I tuoi dati restano anche dopo gli aggiornamenti dell'app
+
+DISPOSITIVI COMPATIBILI
+Forerunner, fēnix, epix, Enduro, Instinct 3 AMOLED, MARQ, D2, Descent, Venu, vívoactive, Approach (65 modelli; elenco completo in questa pagina)
+
+COME SI USA
+1. Apri Water Reminder dal riepilogo (glance) o dall'elenco delle app.
+2. Premi START (o tocca il centro dello schermo) per aggiungere acqua.
+3. Premi DOWN, scorri verso l'alto o tocca "Altro" per aprire Opzioni: obiettivo, traguardi e impostazioni.
+
+PRIVACY
+Water Reminder è 100% offline. Non si collega mai al telefono né a internet, e nessun dato lascia l'orologio. L'app non richiede l'autorizzazione di comunicazione: puoi verificarlo nell'elenco delle autorizzazioni di questa pagina.
+• Background (in secondo piano): promemoria con l'app chiusa
+• Notifiche: mostrare i promemoria
+• Profilo utente: legge solo l'ora di inizio e la durata degli allenamenti (obiettivo auto e domanda dopo l'allenamento) e le ore di sonno (per tenere silenziosi i promemoria). Nulla viene mostrato e nulla lascia l'orologio
+• Pubblicazione di complicazioni: condivide solo l'avanzamento del giorno (%) con i quadranti che scegli
+```
+
 Notas de formato:
 - Números: EN "1,500 ml", "1.5 seconds"; PT "1.500 ml", "1,5 segundo"; ES "1500 ml" (norma RAE: sem separador em 4 dígitos), "1,5 segundos", "100 %" com espaço.
 - Horários: EN "8 AM to 10 PM"; PT "8h às 22h"; ES "8:00 a 22:00".
 - "Logged by mistake?" / "Registrou sem querer?" / "¿Te equivocaste?" se referem ao desfazer (até 5 registros do dia).
+- DE: "1.500 ml", "1,5 Sekunden", "100 %" com espaço, "8 bis 22 Uhr", aspas „…“. FR: "1 500 ml", "1,5 seconde" (singular abaixo de 2), "100 %", "8 h à 22 h", aspas « … ». Os espaços antes de : ? « » estão como espaço comum nos blocos; se o campo da loja aceitar, trocar por espaço não separável (U+00A0) para não quebrar linha antes da pontuação. IT: "1.500 ml", "1,5 secondi", "100%", "dalle 8 alle 22".
+- Os nomes de telas e ajustes nas seções DE/FR/IT são os mesmos dos `strings.xml`: DE "Trinken", "Auto-Ziel", "Nach Plan", "Erfolge", "Mehr"; FR "Ajout d'eau", "Objectif auto", "Rythme", "Réussites", "Plus"; IT "Bere acqua", "Obiettivo auto", "Ritmo", "Traguardi", "Altro".
 
 ---
 
@@ -271,9 +463,121 @@ Permisos y para qué los usa la app:
 • Publicación de complicaciones: comparte solo el progreso del día (%) con las esferas que elijas usar. No se comparte ningún otro dato.
 ```
 
+### DE
+
+```text
+Water Reminder ist zu 100 % offline. Die App verbindet sich nie mit dem Handy oder dem Internet, hat kein Konto und keine Werbung, und keine Daten verlassen deine Uhr. Alle Daten (erfasstes Wasser, Ziel, Serien, Verlauf und Einstellungen) werden nur auf der Uhr gespeichert.
+
+Berechtigungen und wofür die App sie nutzt:
+• Hintergrund (Background): damit Erinnerungen und die Frage nach dem Training auch bei geschlossener App funktionieren.
+• Benachrichtigungen: zeigt die Erinnerungen, die Abendübersicht und die Frage nach dem Training an.
+• Benutzerprofil: liest nur Startzeit und Dauer deiner Trainings (für das Auto-Ziel und die Frage nach dem Training) und die auf der Uhr eingestellte Schlafenszeit (damit die Erinnerungen stumm bleiben, während du schläfst). Die Schlafenszeit wird nie gespeichert oder angezeigt. Von den Trainings speichert die App auf der Uhr nur die Startzeit des zuletzt gezählten Trainings, damit es nicht doppelt gezählt wird. Nichts aus deinem Profil wird angezeigt oder verlässt die Uhr.
+• Komplikationen veröffentlichen: teilt nur den heutigen Fortschritt (%) mit den Zifferblättern, die du verwendest. Keine anderen Daten werden geteilt.
+```
+
+### FR
+
+```text
+Water Reminder est 100 % hors ligne. L'app ne se connecte jamais au téléphone ni à internet, n'a ni compte ni publicité, et aucune donnée ne quitte votre montre. Toutes les données (eau enregistrée, objectif, séries, historique et paramètres) sont stockées uniquement sur la montre.
+
+Autorisations et leur utilisation :
+• Arrière-plan (Background) : permet aux rappels et à la question après l'entraînement de fonctionner app fermée.
+• Notifications : affiche les rappels, le résumé du soir et la question après l'entraînement.
+• Profil utilisateur : lit uniquement l'heure de début et la durée de vos entraînements (pour l'objectif auto et la question après l'entraînement) et les heures de sommeil réglées sur la montre (pour garder les rappels silencieux pendant que vous dormez). Vos heures de sommeil ne sont jamais enregistrées ni affichées. Des entraînements, l'app conserve sur la montre uniquement l'heure de début du dernier entraînement déjà compté, pour ne pas le compter deux fois. Aucune donnée du profil n'est affichée ni ne quitte la montre.
+• Publication de complications : partage uniquement la progression du jour (%) avec les cadrans que vous choisissez d'utiliser. Aucune autre donnée n'est partagée.
+```
+
+### IT
+
+```text
+Water Reminder è 100% offline. Non si collega mai al telefono né a internet, non ha account né pubblicità, e nessun dato lascia l'orologio. Tutti i dati (acqua registrata, obiettivo, serie, cronologia e impostazioni) sono salvati solo sull'orologio.
+
+Autorizzazioni e a cosa servono:
+• Background (in secondo piano): permette ai promemoria e alla domanda dopo l'allenamento di funzionare con l'app chiusa.
+• Notifiche: mostra i promemoria, il riepilogo serale e la domanda dopo l'allenamento.
+• Profilo utente: legge solo l'ora di inizio e la durata degli allenamenti (per l'obiettivo auto e la domanda dopo l'allenamento) e le ore di sonno impostate sull'orologio (per tenere silenziosi i promemoria mentre dormi). Le ore di sonno non vengono mai salvate né mostrate. Degli allenamenti, l'app conserva sull'orologio solo l'ora di inizio dell'ultimo allenamento già conteggiato, per non contarlo due volte. Nessun dato del profilo viene mostrato o lascia l'orologio.
+• Pubblicazione di complicazioni: condivide solo l'avanzamento del giorno (%) con i quadranti che scegli di usare. Nessun altro dato viene condiviso.
+```
+
 ---
 
-## 5. Novidades da versão 1.0.0 ("What's new")
+## 5. Novidades da versão 1.1.0 ("What's new")
+
+### EN
+
+```text
+• 65 Garmin watches: Forerunner, fēnix, epix, Enduro, Instinct 3 AMOLED, MARQ, D2, Descent, Venu, vívoactive and Approach
+• German, French and Italian
+• Today list: every drink with its time; delete any entry
+• Settings > Amounts: choose up to 6 amounts for the Add water menu. New defaults: 200, 250, 300, 500, 750 and 1000 ml (100 and 150 ml can be added back in Amounts)
+• Reminders: active days and "Pause today"
+• Second notification button with a smaller amount (e.g. +250 ml)
+• Glance title never cut off
+```
+
+### PT
+
+```text
+• 65 relógios Garmin: Forerunner, fēnix, epix, Enduro, Instinct 3 AMOLED, MARQ, D2, Descent, Venu, vívoactive e Approach
+• Alemão, francês e italiano
+• Lista Hoje: cada registro com a hora; apague qualquer um
+• Ajustes > Quantidades: escolha até 6 quantidades do menu Beber água. Novo padrão: 200, 250, 300, 500, 750 e 1000 ml (100 e 150 ml podem voltar em Quantidades)
+• Lembretes: dias ativos e "Pausar hoje"
+• Segundo botão na notificação com uma quantidade menor (ex.: +250 ml)
+• Título do glance nunca cortado
+```
+
+### ES
+
+```text
+• 65 relojes Garmin: Forerunner, fēnix, epix, Enduro, Instinct 3 AMOLED, MARQ, D2, Descent, Venu, vívoactive y Approach
+• Alemán, francés e italiano
+• Lista Hoy: cada registro con su hora; borra el que quieras
+• Ajustes > Cantidades: elige hasta 6 cantidades del menú Añadir agua. Nuevos valores: 200, 250, 300, 500, 750 y 1000 ml (100 y 150 ml se pueden volver a añadir en Cantidades)
+• Recordatorios: días activos y "Pausar hoy"
+• Segundo botón en la notificación con una cantidad menor (p. ej., +250 ml)
+• El título del vistazo ya no se corta
+```
+
+### DE
+
+```text
+• 65 Garmin-Uhren: Forerunner, fēnix, epix, Enduro, Instinct 3 AMOLED, MARQ, D2, Descent, Venu, vívoactive und Approach
+• Deutsch, Französisch und Italienisch
+• Liste „Heute“: jeder Eintrag mit Uhrzeit; beliebige Einträge löschen
+• Einstellungen > Mengen: bis zu 6 Mengen für das Menü „Trinken“. Neue Standardwerte: 200, 250, 300, 500, 750 und 1000 ml (100 und 150 ml lassen sich unter „Mengen“ wieder hinzufügen)
+• Erinnerungen: aktive Tage und „Heute Pause“
+• Zweite Taste in der Benachrichtigung mit einer kleineren Menge (z. B. +250 ml)
+• Glance-Titel wird nie abgeschnitten
+```
+
+### FR
+
+```text
+• 65 montres Garmin : Forerunner, fēnix, epix, Enduro, Instinct 3 AMOLED, MARQ, D2, Descent, Venu, vívoactive et Approach
+• Allemand, français et italien
+• Liste Aujourd'hui : chaque prise avec son heure ; supprimez celle que vous voulez
+• Paramètres > Quantités : jusqu'à 6 quantités pour le menu Ajout d'eau. Nouvelles valeurs par défaut : 200, 250, 300, 500, 750 et 1000 ml (100 et 150 ml peuvent être rajoutés dans Quantités)
+• Rappels : jours actifs et « Pause du jour »
+• Second bouton dans la notification avec une quantité plus petite (ex. : +250 ml)
+• Le titre du glance n'est plus coupé
+```
+
+### IT
+
+```text
+• 65 orologi Garmin: Forerunner, fēnix, epix, Enduro, Instinct 3 AMOLED, MARQ, D2, Descent, Venu, vívoactive e Approach
+• Tedesco, francese e italiano
+• Elenco Oggi: ogni registrazione con l'ora; elimina quella che vuoi
+• Impostazioni > Quantità: fino a 6 quantità per il menu Bere acqua. Nuovi valori predefiniti: 200, 250, 300, 500, 750 e 1000 ml (100 e 150 ml si possono riaggiungere in Quantità)
+• Promemoria: giorni e "Pausa oggi"
+• Secondo pulsante nella notifica con una quantità minore (es. +250 ml)
+• Il titolo del glance non viene più tagliato
+```
+
+---
+
+## 5b. Novidades da versão 1.0.0 (histórico)
 
 ### EN
 
@@ -314,6 +618,45 @@ Primera versión pública.
 • Español, inglés y portugués. 100 % sin conexión
 ```
 
+### DE
+
+```text
+Erste öffentliche Version.
+• Erfassen mit einer Geste: START gedrückt halten oder den Bildschirm berühren und halten, um deine Flasche hinzuzufügen, mit Rückgängig
+• Intelligente Erinnerungen: Nach Plan, stumm beim Training, bei „Nicht stören“ und im Schlaf
+• Abendübersicht und Frage nach dem Training
+• Ziel nach Gewicht, manuell oder automatisch (mehr Wasser an Trainingstagen)
+• Erfolge: Serien, Medaillen, Statistiken, 7-Tage-Diagramm und 30-Tage-Kalender
+• Übersicht (Glance), Zifferblatt-Komplikation, ml/oz, Tasten und Touch
+• Deutsch, Englisch, Französisch, Italienisch, Portugiesisch und Spanisch. 100 % offline
+```
+
+### FR
+
+```text
+Première version publique.
+• Enregistrement en un geste : maintenez START ou le doigt sur l'écran pour ajouter votre gourde, avec annulation
+• Rappels intelligents : selon le rythme, silencieux pendant l'entraînement, en « Ne pas déranger » et pendant le sommeil
+• Résumé du soir et question après l'entraînement
+• Objectif selon le poids, manuel ou auto (plus d'eau les jours d'entraînement)
+• Réussites : séries, médailles, statistiques, graphique sur 7 jours et calendrier de 30 jours
+• Résumé (glance), complication pour cadran, ml/oz, boutons et écran tactile
+• Français, anglais, allemand, italien, portugais et espagnol. 100 % hors ligne
+```
+
+### IT
+
+```text
+Prima versione pubblica.
+• Registrazione con un gesto: tieni premuto START o il dito sullo schermo per aggiungere la borraccia, con annullamento
+• Promemoria intelligenti: in base al ritmo, silenziosi durante l'allenamento, in "Non disturbare" e nel sonno
+• Riepilogo serale e domanda dopo l'allenamento
+• Obiettivo dal peso, manuale o automatico (più acqua nei giorni di allenamento)
+• Traguardi: serie, medaglie, statistiche, grafico di 7 giorni e calendario di 30 giorni
+• Riepilogo (glance), complicazione per quadrante, ml/oz, tasti e touchscreen
+• Italiano, inglese, francese, tedesco, portoghese e spagnolo. 100% offline
+```
+
 ---
 
 ## 6. Palavras-chave / tags sugeridas
@@ -323,5 +666,8 @@ Primera versión pública.
 | EN | water reminder, hydration, drink water, water tracker, water intake, offline, privacy, no phone, streak, pace, workout, Forerunner, vivoactive |
 | PT | lembrete de água, hidratação, beber água, controle de água, sem celular, offline, privacidade, sequência, metas, ritmo, treino, Forerunner, vivoactive |
 | ES | recordatorio de agua, hidratación, beber agua, control de agua, sin teléfono, sin conexión, privacidad, racha, metas, ritmo, entrenamiento, Forerunner, vivoactive |
+| DE | Trinkerinnerung, Wasser trinken, Flüssigkeitszufuhr, Trinkmenge, Hydration, offline, Datenschutz, ohne Handy, Serie, Ziel, Training, Forerunner, vivoactive |
+| FR | rappel d'eau, hydratation, boire de l'eau, suivi d'hydratation, hors ligne, confidentialité, sans téléphone, série, objectif, rythme, entraînement, Forerunner, vivoactive |
+| IT | promemoria acqua, idratazione, bere acqua, monitoraggio acqua, offline, privacy, senza telefono, serie, obiettivo, ritmo, allenamento, Forerunner, vivoactive |
 
 Categoria sugerida na loja: Saúde e fitness (Health & Fitness).

@@ -1,7 +1,7 @@
 # 09 — Lembretes (Menu2 nativo + submenus + picker de hora)
 
 ## Objetivo
-Ligar/desligar os lembretes de beber água e escolher horário e intervalo. Também as notificações do sistema (lembrete com botão, pergunta pós-treino e, na v0.6.0, a noturna) e o que o app mostra quando é aberto por elas. **v0.6.0: ver a seção no fim do arquivo (lembrete por ritmo, "Não perturbe", noturna).**
+Ligar/desligar os lembretes de beber água e escolher horário e intervalo. Também as notificações do sistema (lembrete com botão, pergunta pós-treino e, na v0.6.0, a noturna) e o que o app mostra quando é aberto por elas. **v0.6.0: ver a seção no fim do arquivo (lembrete por ritmo, "Não perturbe", noturna). v1.1.0: dias ativos, "Pausar hoje" e 2º botão nas notificações (seção final).**
 
 ## Menu principal (Menu2)
 
@@ -208,3 +208,101 @@ Limites de notificação: título ≤ 20 (1 linha no sistema), corpo ≤ 28 (o s
 | `StreakDaysMany` | alterada (escopo) | `$2$` do corpo recorde | ≤ 12 | passa a ter `scope="background"` | — |
 
 Reutilizadas no background: `UnitMl`, `UnitOz` (já com escopo).
+
+---
+
+## v1.1.0 — Dias ativos, "Pausar hoje" e botão "+ copo pequeno" (vale sobre o resto deste arquivo)
+
+### Menu Lembretes (ordem final)
+
+| # | Tipo | id | Rótulo | Sub-rótulo | Padrão |
+|---|---|---|---|---|---|
+| 1 | Toggle | `NOTIF_ON` | `NotifEnabled` | — | ligado |
+| 2 | **Toggle (novo)** | `NOTIF_PAUSE` | `NotifPause` | ligado: `NotifPauseSub` ("Até amanhã"); desligado: nenhum | desligado |
+| 3 | Toggle | `NOTIF_PACE` | `NotifPace` | `NotifPaceSub` | ligado |
+| 4 | Menu | `NOTIF_MODE` | `NotifMode` | `NotifModeStd` / `NotifModeCustom` | Padrão |
+| 5–7 | Menu | Início / Fim / Intervalo | (v0.4.1) | hora / intervalo | 8:00 / 22:00 / 1 h |
+| 8 | **Menu (novo)** | `NOTIF_DAYS` | `NotifDays` | resumo dos dias (abaixo) | todos |
+
+- "Pausar hoje" fica logo abaixo de Ligados: é a ação do dia a dia (doença, viagem, dia de descanso), junto do liga/desliga.
+- "Dias ativos" fica no fim, junto dos horários. **Não** muda o modo para Personalizado (vale nos dois modos; a regra da v0.4.1 é só para Início/Fim/Intervalo).
+- Todos os itens sempre visíveis, mesmo com lembretes desligados (regra da v0.4.1).
+
+### Pausar lembretes hoje
+- `ToggleMenuItem`; ligar grava `K_PAUSE_DAY` = hoje; desligar apaga (ou grava -1). Vale **só hoje**: à meia-noite a pausa termina sozinha (`K_PAUSE_DAY` ≠ hoje), sem gravação.
+- Efeito (parecer): passo 1b da ordem de decisão do background → nada e sem gravar. Vale para o lembrete comum, a **noturna** e a **pergunta pós-treino**.
+- **Como desfazer**: desligar o mesmo toggle (aqui ou em Opções, 03). Recomendação: ao **ligar** "Ligados" (de desligado para ligado), apagar a pausa de hoje: quem religa os lembretes quer recebê-los.
+- **Também em Opções** (03, último item), porque o caminho Opções → Ajustes → Lembretes → Pausar tem 4 níveis para uma ação de um dia. Em Opções o mesmo toggle aparece só com lembretes ligados **e** hoje sendo dia ativo (fora disso não há o que pausar). Sub-rótulo em Opções: desligado `SetNotifications` ("Lembretes", explica o que se pausa); ligado `NotifPauseSub`.
+- Onde a pausa aparece: sub-rótulo do item Lembretes em Ajustes passa a `NotifStatePaused` ("Pausados hoje") quando ligado + pausado; glance "Pausado hoje" (10). A principal não muda (sem ícone; o glance e os menus bastam).
+- Sem vibração nem confirmação: é reversível com o mesmo toque.
+
+### Dias ativos
+Submenu Menu2, título `NotifDays`, 7 `CheckboxMenuItem` (aqui é escolha múltipla, ao contrário de Unidades).
+
+```
+   .-~ Dias ativos ~-.
+  |> [x] Domingo     |       ordem a partir do 1º dia da semana do relógio
+  |  [x] Segunda     |
+  |  [x] Terça       |
+  |  ...             |
+  |  [ ] Sábado      |
+   '-.____________.-'
+```
+
+- **Nomes dos dias do sistema**, sem strings novas: `Gregorian.info(momento, Time.FORMAT_LONG).day_of_week` para 7 momentos consecutivos (já vem no idioma do relógio, inclusive DE/FR/IT). Se o especialista constatar nome longo demais em algum idioma (> 14 no 218), usar `FORMAT_MEDIUM` ("Seg", "Mon"). Se algum aparelho devolver em inglês fora do idioma, plano B: 7 strings `Day1…Day7` (custo pequeno).
+- Ordem: a partir de `System.getDeviceSettings().firstDayOfWeek` quando existir (`has`), senão domingo — a mesma regra do calendário da 08.
+- Máscara `K_NOTIF_DAYS` = 42, 7 bits (bit 0 = domingo … bit 6 = sábado, independente da ordem exibida); ausente = todos. Grava **a cada mudança** (padrão nativo de ajustes), não ao sair.
+- **Nunca vazio**: desmarcar o último dia marcado é recusado — o delegate remarca o item (`setChecked(true)`), redesenha e mostra o toast `NotifDaysMin` se `WatchUi has :showToast`; sem toast, a marca simplesmente não sai. (Se a máscara vier 0 do Storage por dado inválido, o parecer manda tratar como lembretes desligados; a interface nunca grava 0.)
+- Foco inicial: o 1º dia da lista. BACK volta ao menu Lembretes, que atualiza o sub-rótulo.
+
+Sub-rótulo do item 8:
+
+| Máscara | Texto |
+|---|---|
+| 7 dias | `DaysAll` ("Todos os dias") |
+| seg–sex | `DaysWeekdays` ("Dias úteis") |
+| sáb + dom | `DaysWeekend` ("Fim de semana") |
+| outras | `StreakDaysOne` / `StreakDaysMany` com a contagem ("1 dia", "4 dias") |
+
+Efeito no background: dia inativo = passo 1b (nada, sem gravar) para comum, noturna e pós-treino. Glance: "Próximo: <dia> 8:00" (10).
+
+### Navegação (menus desta seção)
+
+| Ação | 5 teclas (FR255/255s/265, fēnix…) | E + B / E + M + B (vívoactive, Venu, Approach) | Touch |
+|---|---|---|---|
+| Navegar | UP / DOWN | — | swipe cima / baixo |
+| Alternar pausa / marcar dia | START | botão de cima | toque no item |
+| Voltar | BACK | botão de baixo | swipe para a direita |
+
+### Notificações: 2º botão "+ copo pequeno"
+Vale para as três: lembrete (A), pós-treino (B) e noturna (C).
+
+```
++---------------------------+
+| Hora de beber água        |
+| 1250 / 2500 ml            |
+|   [ +500 ml ] [ +200 ml ] |   1º = garrafa favorita; 2º = copo pequeno
++---------------------------+
+```
+
+- **1º botão**: garrafa favorita (como hoje). **2º botão**: a 1ª quantidade rápida (13) diferente da favorita, em ordem crescente (normalmente a menor). Rótulo por concatenação `"+" + N + " " + unidade` (≤ 10, sem string nova).
+- Sem 2º botão se não houver quantidade diferente da favorita.
+- A ordem e o desenho dos botões são do sistema (lista ou lado a lado). FR255/255s e Instinct AMOLED: UP/DOWN + START; com toque: toque no botão.
+- Cada botão leva no `:data` o **volume em ml** além de `{dia, hora, tipo}`: o app soma o que o botão prometia, mesmo que o usuário mude a favorita ou as quantidades antes de tocar. Idempotência: o id processado (`K_LAST_ACTION`) é o mesmo para os dois botões de uma notificação (tocar os dois soma só o primeiro).
+- Ao abrir: mesmo fluxo da tabela "O que o app mostra ao abrir" (soma, aviso com `UndoHintMenu`, animação se cruzar a meta). O registro entra na lista Hoje (12) com a hora em que o app processou a ação.
+- "Adiar" não entra (parecer: o background não recebe ações; "Mais tarde" = dispensar já adia um intervalo).
+
+### Strings v1.1.0 deste arquivo (pior caso 218×218)
+
+| ID | Status | Posição | Limite | Escopo | Sugestão EN / PT / ES |
+|---|---|---|---|---|---|
+| `NotifPause` | **nova** | item 2 de Lembretes; item de Opções | ≤ 14 | app | "Pause today" / "Pausar hoje" / "Pausar hoy" |
+| `NotifPauseSub` | **nova** | sub-rótulo com a pausa ligada | ≤ 18 | app | "Until tomorrow" / "Até amanhã" / "Hasta mañana" |
+| `NotifStatePaused` | **nova** | sub-rótulo de Lembretes em Ajustes | ≤ 18 | app | "Paused today" / "Pausados hoje" / "Pausadas hoy" |
+| `NotifDays` | **nova** | item 8 e título do submenu | ≤ 12 | app | "Active days" / "Dias ativos" / "Días activos" |
+| `DaysAll` | **nova** | sub-rótulo | ≤ 18 | app | "Every day" / "Todos os dias" / "Todos los días" |
+| `DaysWeekdays` | **nova** | sub-rótulo | ≤ 18 | app | "Weekdays" / "Dias úteis" / "Días laborables" |
+| `DaysWeekend` | **nova** | sub-rótulo | ≤ 18 | app | "Weekends" / "Fim de semana" / "Fin de semana" |
+| `NotifDaysMin` | **nova** | toast ao tentar desmarcar o último dia | ≤ 18 | app | "At least 1 day" / "Mínimo de 1 dia" / "Mínimo 1 día" |
+
+Reutilizadas: `SetNotifications` (sub-rótulo em Opções), `StreakDaysOne`/`StreakDaysMany` (contagem de dias), `UnitMl`/`UnitOz` (botões).

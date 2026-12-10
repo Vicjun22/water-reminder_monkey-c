@@ -285,3 +285,32 @@ Nenhuma string para o indicador de página nem para as medalhas além dos rótul
 - Títulos: um só tamanho de fonte para as 5 páginas, escolhido uma vez pelo título mais longo (se algum não couber em 50% no tamanho do aparelho, todos usam XTINY).
 - Página 4 no AMOLED (`requiresBurnInProtection`): medalha acesa = anel grosso (0,2·R) na cor da medalha, número/gota na mesma cor. MIP sem mudança.
 - "Melhor dia" com hoje: só substitui se hoje for estritamente maior (empate mantém a data antiga, mesma regra da virada).
+
+## v1.1.0 — Tamanhos novos e aparelhos só com E/B (vale sobre o resto deste arquivo)
+
+Classe de tamanho da 00: 218–280 usam a coluna "260"; 360–466 a coluna "390/416". Posições em % sem mudança, salvo o indicado.
+
+### 218 (fr255s/sm, pior caso, sem toque)
+| Página | Risco | Regra |
+|---|---|---|
+| Pontos | raio 1,2% = 2,6 px → mínimo 3 px; espaçamento 4,5% = 9,8 px | ok |
+| 1 | NUMBER_HOT da sequência (24–52%) + unidade (57%): se `hNum/2 > 14% da altura`, descer para NUMBER_MEDIUM (cadeia já existe) | [testar] |
+| 1 | "Recorde em 3 dias" XTINY em 66% = 144 px | ok em PT/ES; DE/FR pelo `drawFit` |
+| 2 | barras 7% = 15 px, colunas 10% = 22 px; letras XTINY | ok; seleção só por botão (sem toque) |
+| 3 | `Rd` 2,5% = 5 px; células a 9% = 19,6 px | ok; anel de hoje 1,45·Rd = 8 px |
+| 4 | `R` 8,5% = 18,5 px; "365" em TINY precisa caber em 1,5·R = 28 px → cai para XTINY; rótulo "3381 oz" em 26% = 57 px | no limite → `drawFit`; se nem XTINY couber no rótulo, usar só o número ("3381") — a unidade já está no contexto da medalha de volume |
+| 5 | rótulo + 3% + valor ≤ 74% = 161 px: pior par "Média 7 dias" + "Sem dados" ≈ 158 px em XTINY | **no limite**. Último degrau novo: vão de 3% → 1%. Localização deve manter os rótulos ≤ 10 caracteres em DE/FR/IT |
+| 5 | "12,3 L em 12/12" TINY em 74% | ok com `drawFit` |
+
+### 240 / 280 MIP com toque (fēnix 7S/7X, Enduro)
+Como o 260; a seleção de barra por toque (colunas de 10%) dá 24/28 px por coluna: ok.
+
+### 360–466 AMOLED
+- Títulos/letras TINY, valores SMALL (coluna grande). Medalhas `R` 8,5% (454: 39 px) e pontos `Rd` (454: 11 px) crescem: área acesa da página 4 continua ≈ 11% da tela (proporcional), com o anel grosso do AMOLED (correções v0.6.0).
+- Pen de linhas: max(1, 0,5% da largura) → 2 px; contorno da seleção 2 px.
+
+### Entrada
+- **E + B (vívoactive 6, Venu 4, Approach S72)**: idêntico ao vívoactive (botão de cima percorre 1 → 2 (seleção) → 3 → 4 → 5 → 1; de baixo sai). Pontos à direita (padrão do jungle para quem não tem UP/DOWN).
+- **5 teclas sem toque (fr255s, Instinct AMOLED)**: idêntico ao FR255; pontos à esquerda.
+- **5 teclas + toque (fēnix, epix, fr965…)**: idêntico ao FR265; pontos à esquerda.
+- Nenhuma string nova.

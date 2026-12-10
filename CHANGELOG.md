@@ -3,6 +3,28 @@
 Todas as mudanças relevantes do **Water Reminder** são registradas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.1.0] - 2026-12-10
+
+### Adicionado
+- 65 relógios (Forerunner, fēnix, epix, Enduro, Instinct 3 AMOLED, MARQ, D2, Descent, Venu, vívoactive e Approach), com `minApiLevel` 5.1.0.
+- Alemão, francês e italiano, além de inglês, português e espanhol.
+- Lista **Hoje** (último item do menu Adicionar): cada registro do dia com a hora; qualquer um pode ser apagado (com confirmação). O título mostra o total do dia quando cabe ("Hoje · 1250 ml"). O que não está na lista (registros além de 30 ou sem hora conhecida) aparece como "Sem horário".
+- Ajustes → **Quantidades**: escolha até 6 quantidades do menu Adicionar (alterar, "Nova quantidade", remover, usar padrão). Quantidades repetidas não são aceitas (também em oz).
+- Lembretes → **Pausar hoje** (também em Opções; só aparece com os lembretes ligados) e **Dias ativos** (lista com caixas de seleção; pelo menos 1 dia). Em dia pausado ou inativo não há lembrete nem notificação noturna. A pergunta pós-treino respeita a pausa, mas não os dias ativos (treino pode acontecer em qualquer dia).
+- Segundo botão nas notificações: "+ copo pequeno" (a menor quantidade diferente da garrafa favorita).
+- Glance: "Pausado hoje" e o próximo lembrete com o dia quando não é hoje ("Próximo: seg 8:00").
+
+### Alterado
+- O item "Desfazer" do menu Adicionar deu lugar à lista Hoje; o desfazer rápido (aviso de 4 s) apaga o registro mais recente da lista.
+- Quantidades padrão do menu Adicionar: 200, 250, 300, 500, 750 e 1000 ml (8, 12, 16, 20, 24 e 32 oz). 100 e 150 ml saíram do padrão; podem ser adicionadas em Ajustes → Quantidades.
+- Glance: título, linha de estado e símbolo de pausa ficam dentro de uma área segura em telas redondas; o título nunca é cortado (nome completo, nome curto ou sem título, conforme o espaço).
+- Menus abrem com o título visível no vívoactive 6 e no Venu 4 (antes abriam rolados para baixo).
+- Aviso após ação de notificação: "Apague em Hoje" (antes apontava para o item Desfazer).
+- Telas ajustadas para relógios de 218 a 466 px e para aparelhos só com dois botões (toque e botões).
+
+### Dados
+- Atualizar não apaga nada. Os registros que podiam ser desfeitos na versão anterior entram na lista Hoje com a hora desconhecida ("--:--"). Uma máscara de dias ativos vazia lida do armazenamento vale como todos os dias.
+
 ## [1.0.0] - 2026-12-09
 
 Primeira versão pública, enviada à Connect IQ Store. Mesmo código da 0.6.0.

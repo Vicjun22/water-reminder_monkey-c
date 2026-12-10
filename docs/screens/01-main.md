@@ -150,3 +150,18 @@ Mostra onde o usuário deveria estar agora: `ritmo = meta × fração`, com `fra
 - Linha 82% durante o aviso: `UndoHint` ("BACK desfaz") em aparelho sem toque; `UndoHintTouch` ("Toque p/ desfazer") em aparelho com toque (capacidade `isTouchScreen`, nunca ID). BACK desfaz nos dois. Aberto por botão da notificação: `UndoHintMenu` ("Desfazer no menu"); BACK sai do app. Largura máx. da dica durante o aviso: 58%.
 - START curto: abre Adicionar quando chegam o soltar e o `onSelect`, em qualquer ordem; se só o soltar chegar, abre após 0,3 s. Sempre uma vez.
 - O bloqueio de 1 s depois de pular uma animação vale **só para BACK**. Toque longo e tecla presa expiram em 3 s: BACK sempre funciona.
+
+## v1.1.0 (vale sobre o resto deste arquivo)
+
+### Desfazer
+- O desfazer rápido (aviso de 4 s) **apaga o registro mais recente da lista Hoje** (12), pela mesma função de apagar; a pilha `K_UNDO` deixa de existir. Visual e tempos sem mudança.
+- Aberto por botão de notificação (inclusive o 2º botão, "+ copo pequeno"): dica `UndoHintMenu` com o texto novo ("Apague em Hoje", 12).
+- Toda adição (menu, Personalizado, atalho, notificação) grava o registro com a hora atual.
+
+### Tamanhos novos (classe de tamanho na 00)
+- **218 (fr255s/sm, pior caso, sem toque)**: posições em % sem mudança. Larguras: total (NUMBER_MEDIUM) em 80% = 174 px — 4 dígitos cabem; 5 dígitos já caem para NUMBER_MILD. Meta "/ 6000 ml" SMALL em 85% = 185 px ✓. Linha de estado "9999% da meta" TINY em 72% = 157 px: no limite → `drawFit` para XTINY. `UndoHint`/`UndoHintMenu` XTINY em 58% = 126 px ≈ 14 car. ✓ em PT/ES; DE/FR provavelmente vão a 2 palavras curtas (Localização). Sequência "999 dias" SMALL em 71% ✓.
+- **Risco vertical no 218**: o total (centro 44%) e a meta (centro 60%) ficam a 16% = 35 px de distância; se NUMBER_MEDIUM do fr255s tiver mais de ~34 px de altura, encostam. Regra: se `hTotal/2 + hMeta/2 > 16% da altura`, o total desce um degrau (NUMBER_MILD). [testar]
+- **240 / 280 MIP com toque (fēnix 7S/7X, Enduro)**: como o 260; zonas de toque em % sem mudança.
+- **360–466 AMOLED**: coluna "grande". Anel 7% de r (454: 16 px). Marcador de ritmo: pen 5 px em 454/466. Nada mais muda.
+- **E + B (Venu 4, Approach S72)**: idêntico ao vívoactive 6 (Opções por swipe para cima ou toque em "Mais"; dica "Mais" sempre visível fora do aviso).
+- **Instinct AMOLED sem toque**: idêntico ao FR255 (botões); subtela não é usada.

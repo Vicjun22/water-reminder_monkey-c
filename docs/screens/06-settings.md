@@ -113,3 +113,21 @@ Título `UnitsTitle`.
 | `UnitsImperialSub` | sub-rótulo dos itens 1 e 3 | ≤ 18 | "oz, lb" nos 3 |
 
 Nenhuma dessas strings vai para o background nem para o glance (sem `scope`).
+
+---
+
+## v1.1.0 (vale sobre o resto deste arquivo)
+
+| # | Tipo | id | Rótulo | Sub-rótulo | Ao escolher |
+|---|---|---|---|---|---|
+| 1 | `MenuItem` | `SET_NOTIF` | `SetNotifications` | `NotifStateOn` / `NotifStateOff` / **`NotifStatePaused`** (ligados e pausados hoje) | abre 09 Lembretes |
+| 2 | `MenuItem` | `SET_BOTTLE` | `SetBottle` | volume | picker Garrafa |
+| 3 | **`MenuItem` (novo)** | `SET_QUICK` | `SetQuick` | `NotifModeStd` / `NotifModeCustom` | abre 13 Quantidades |
+| 4 | `MenuItem` | `SET_UNITS` | `SetUnits` | escolha atual | menu Unidades |
+| 5 | Toggle | `SET_VIBRATION` | `SetVibration` | `SetVibrationSub` | alterna |
+| 6 | Toggle | `SET_SOUNDS` | `SetAppSounds` | — | só onde `Caps.SOUNDS` (Forerunner) |
+| 7 | `MenuItem` | `SET_RESET` | `SetResetToday` | — | Confirmation; também esvazia a lista Hoje (12) |
+| 8 | `MenuItem` | `SET_VERSION` | `SetVersion` | versão | sem ação |
+
+- Quantidades logo abaixo de Minha garrafa (mesmo assunto). `onShow` atualiza os sub-rótulos 1–4.
+- Picker Garrafa, Unidades e navegação sem mudança. Nenhuma string nova além das da 09 e da 13.

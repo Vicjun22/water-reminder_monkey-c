@@ -1,6 +1,7 @@
 import Toybox.Application;
 import Toybox.Background;
 import Toybox.Lang;
+import Toybox.System;
 import Toybox.Time;
 
 // Persistent data (Application.Storage) with schema version, migration and validation.
@@ -11,11 +12,13 @@ module Store {
     // v3: Etapa 3 (weight in tenths of kg, undo stack, hold tip, favorite bottle,
     //     last notification action). v4: Etapa 4 (7-day history, smart goal).
     // v5: 0.6.0 (30-day history in % and ml, lifetime total, best day, milestones).
-    const SCHEMA_VERSION = 5;
+    // v6: 1.1.0 (today's log replaces the undo stack, quick amounts, active days, pause).
+    const SCHEMA_VERSION = 6;
 
-    // Storage keys (never reuse or renumber). Keys 5-7, 13-19, 23, 26-27 and 30-33 are
-    // defined in Reminder (background / glance). 38 is reserved (dropped before release).
-    // Next free key: 40.
+    // Storage keys (never reuse or renumber). Keys 5-7, 13-19, 23, 26-27, 30-33, 40 and
+    // 42-43 are defined in Reminder (background / glance). 38 is reserved (dropped before
+    // release); 21 (undo stack) is only read by the v6 migration, then deleted.
+    // Next free key: 44.
     const K_SCHEMA = 0;
     const K_TOTAL = 1;          // ml drunk on K_DAY
     const K_DAY = 2;            // local day number of K_TOTAL
@@ -30,7 +33,7 @@ module Store {
     const K_PREV_BEST = 11;
     const K_GOAL_ANIM_DAY = 12; // v2: day the goal animation was shown, -1 = never
     const K_SOUNDS = 20;        // v2: Boolean, app sounds (only used where Caps.SOUNDS)
-    const K_UNDO = 21;          // v3: Array<Number> of ml, today's last additions (<= 5)
+    const K_UNDO = 21;          // v3-v5: Array<Number> of ml, today's last additions; v6: migrated to K_LOG
     const K_TIP_HOLD = 22;      // v3: Boolean, hold-START tip already seen
     const K_BOTTLE = Reminder.K_BOTTLE; // v3: favorite bottle, ml (23)
     const K_LAST_ACTION = 24;   // v3: reminder time (epoch s) of the last notification action used
@@ -44,6 +47,10 @@ module Store {
     const K_BEST_DAY_ML = 36;   // v5: best day total, ml; absent = none
     const K_BEST_DAY = 37;      // v5: day number of K_BEST_DAY_ML
     const K_MEDALS = 39;        // v5: milestone bits (WaterLogic.MEDAL_*), never cleared
+    const K_QUICK = Reminder.K_QUICK;   // v6: quick amounts, ml (40); absent = default list
+    const K_LOG = 41;           // v6: today's log (WaterLogic.logEntry), oldest first, <= 30
+    const K_NOTIF_DAYS = Reminder.K_NOTIF_DAYS; // v6: active days mask (42); absent = all
+    const K_PAUSE_DAY = Reminder.K_PAUSE_DAY;   // v6: day with reminders paused (43)
 
     // Old weight range in whole kg (v1-v2).
     const OLD_WEIGHT_MIN = 30;
@@ -65,7 +72,7 @@ module Store {
     var prevBest as Number = 0;
     var goalAnimDay as Number = -1;
     var sounds as Boolean = true;
-    var undo as Array<Number> = [] as Array<Number>;
+    var log as Array<Number> = [] as Array<Number>;   // today's entries (K_LOG)
     var tipSeen as Boolean = false;
     var bottle as Number = Reminder.BOTTLE_DEFAULT;
     var lastAction as Number = -1;
@@ -86,6 +93,8 @@ module Store {
     var notifStart as Number = Reminder.STD_START;
     var notifEnd as Number = Reminder.STD_END;
     var notifInterval as Number = Reminder.STD_INTERVAL;
+    var daysMask as Number = Reminder.DAYS_ALL;
+    var pauseDay as Number = -1;
 
     // Result of the last addWater: animation flags and total before it.
     var lastAnim as Number = 0;
@@ -168,6 +177,16 @@ module Store {
         Application.Storage.setValue(K_MEDALS,
             m | WaterLogic.medalBits(Reminder.readNum(K_BEST, 0, WaterLogic.STREAK_MAX, 0), 0));
         // K_BEST_DAY_ML / K_BEST_DAY / K_NIGHT_DAY / K_REG_AT / K_PACE stay absent until first use.
+        // v5 -> v6. Undo stack -> today's log with unknown times (they belong to K_DAY,
+        // like the stack; the rollover empties both). The old key goes only after the new
+        // one is written; an existing log is never overwritten (idempotent).
+        if (!(Application.Storage.getValue(K_LOG) instanceof Array)) {
+            var lg = WaterLogic.logFromUndo(Application.Storage.getValue(K_UNDO),
+                Reminder.readNum(K_TOTAL, 0, WaterLogic.TOTAL_MAX, 0));
+            Application.Storage.setValue(K_LOG, lg as Array<Application.Storage.ValueType>);
+        }
+        Application.Storage.deleteValue(K_UNDO);
+        // K_QUICK / K_NOTIF_DAYS / K_PAUSE_DAY stay absent (= default list / all days / none).
         Application.Storage.setValue(K_SCHEMA, SCHEMA_VERSION);
     }
 
@@ -199,7 +218,14 @@ module Store {
         vibration = Reminder.readBool(K_VIBRATION, true);
         goalAnimDay = Reminder.readNum(K_GOAL_ANIM_DAY, -1, DAY_MAX, -1);
         sounds = Reminder.readBool(K_SOUNDS, true);
-        undo = WaterLogic.cleanUndo(Application.Storage.getValue(K_UNDO), total);
+        var rawLog = Application.Storage.getValue(K_LOG);
+        log = WaterLogic.cleanLog(rawLog, total);
+        if (rawLog instanceof Array && rawLog.size() != log.size()) {
+            try {
+                saveLog();      // corrected log written back now (audit M4)
+            } catch (e) {
+            }
+        }
         tipSeen = Reminder.readBool(K_TIP_HOLD, false);
         bottle = Reminder.bottle();
         lastAction = Reminder.readNum(K_LAST_ACTION, 0, DAY_MAX, -1);
@@ -224,6 +250,8 @@ module Store {
         notifStart = Reminder.readNum(Reminder.K_NOTIF_START, 0, Reminder.TIME_LAST, -1);
         notifEnd = Reminder.readNum(Reminder.K_NOTIF_END, 0, Reminder.TIME_LAST, -1);
         notifInterval = Reminder.readNum(Reminder.K_NOTIF_INTERVAL, 30, 180, -1);
+        daysMask = Reminder.daysMask();
+        pauseDay = Reminder.pauseDay();
         if (notifMode == Reminder.MODE_CUSTOM) {
             // One rule for the window in effect: the same as the background and the glance.
             var sch = Reminder.schedule();
@@ -283,11 +311,11 @@ module Store {
         }
         day = t;
         total = 0;
-        undo = [] as Array<Number>;
+        log = [] as Array<Number>;
         smartExtra = 0;
         // K_TOTAL before K_DAY: the background never sees today's day with yesterday's total.
         Application.Storage.setValue(K_TOTAL, total);
-        saveUndo();
+        saveLog();
         Application.Storage.setValue(K_SMART_EXTRA, smartExtra);
         Application.Storage.setValue(K_DAY, day);
         publish();
@@ -323,8 +351,28 @@ module Store {
         return nb;
     }
 
-    function saveUndo() as Void {
-        Application.Storage.setValue(K_UNDO, undo as Array<Application.Storage.ValueType>);
+    function saveLog() as Void {
+        Application.Storage.setValue(K_LOG, log as Array<Application.Storage.ValueType>);
+    }
+
+    // Part of today's total not in the log ("Earlier"): entries beyond 30, or a log lost
+    // by an interrupted write. Never negative.
+    function before() as Number {
+        var b = total - WaterLogic.logSum(log);
+        return b > 0 ? b : 0;
+    }
+
+    // Newest entry of today's log, -1 = none. No date check here: callers that show it
+    // run refreshDay first (TodayLog.summary); deleteEntry checks the day itself.
+    function lastEntry() as Number {
+        var n = log.size();
+        return (n > 0) ? log[n - 1] : -1;
+    }
+
+    // Local minute of the day now.
+    function minuteNow() as Number {
+        var ct = System.getClockTime();
+        return ct.hour * 60 + ct.min;
     }
 
     // Goal in effect today: base goal + smart goal extra (only while the setting is on).
@@ -384,9 +432,9 @@ module Store {
             return 0;
         }
         total += add;
-        undo = WaterLogic.pushUndo(undo, add);
+        log = WaterLogic.pushLog(log, WaterLogic.logEntry(minuteNow(), add));
         Application.Storage.setValue(K_TOTAL, total);
-        saveUndo();
+        saveLog();
         Application.Storage.setValue(Reminder.K_LAST_LOG, Time.now().value());
         setTipSeen();
         var g = dayGoal();
@@ -405,31 +453,49 @@ module Store {
         return add;
     }
 
-    // ml of the addition Undo would remove (0 = nothing to undo).
-    function undoPeek() as Number {
-        refreshDay();
-        var n = undo.size();
-        return (n > 0) ? undo[n - 1] : 0;
-    }
-
-    // Removes today's last addition. Returns the ml removed (0 = nothing).
-    // The goal animation day is kept: crossing again today does not replay it.
-    function undoLast() as Number {
-        var ml = undoPeek();
-        if (ml <= 0) {
+    // Deletes one entry of today's log (spec 12). Returns the ml removed; 0 if the day
+    // turned or the entry is gone (nothing changes). Medals never go out; the goal
+    // animation day is kept: crossing again today does not replay it.
+    function deleteEntry(e as Number) as Number {
+        if (e < 0 || refreshDay()) {
             return 0;
         }
-        undo = undo.slice(0, undo.size() - 1);
+        var i = WaterLogic.logFind(log, e);
+        if (i < 0) {
+            return 0;
+        }
+        var ml = WaterLogic.logMl(e);
+        log = log.slice(0, i).addAll(log.slice(i + 1, null));
         total -= ml;
         if (total < 0) {
             total = 0;
         }
-        // Stack before total: an interruption can lose an undo, never undo twice.
-        saveUndo();
+        // Log before total: an interruption can turn an entry into "Earlier", never
+        // delete it twice.
+        saveLog();
         Application.Storage.setValue(K_TOTAL, total);
+        // Last log = newest entry left with a known time (reminders, "logged recently");
+        // none with a time: cleared, so a deleted sip never silences a reminder (audit M1).
+        var last = -1;
+        for (var j = log.size() - 1; j >= 0 && last < 0; j--) {
+            var m = WaterLogic.logMin(log[j]);
+            if (m < WaterLogic.LOG_UNKNOWN) {
+                last = Time.today().value() + m * 60;
+            }
+        }
+        if (last >= 0) {
+            Application.Storage.setValue(Reminder.K_LAST_LOG, last);
+        } else {
+            Application.Storage.deleteValue(Reminder.K_LAST_LOG);
+        }
         uncountToday();
         publish();
         return ml;
+    }
+
+    // Quick undo (4 s notice): deletes the newest entry. Returns the ml removed (0 = nothing).
+    function undoLast() as Number {
+        return deleteEntry(lastEntry());
     }
 
     // Total = 0; undoes today's streak count if there was one.
@@ -437,9 +503,9 @@ module Store {
     function resetToday() as Void {
         refreshDay();
         total = 0;
-        undo = [] as Array<Number>;
+        log = [] as Array<Number>;
         Application.Storage.setValue(K_TOTAL, total);
-        saveUndo();
+        saveLog();
         uncountToday();
         publish();
     }
@@ -551,9 +617,97 @@ module Store {
     // ---- Reminders ----
 
     function setNotifOn(on as Boolean) as Void {
+        if (on && !notifOn) {
+            setPause(false);    // turning reminders back on means wanting them (spec 09)
+        }
         notifOn = on;
         Application.Storage.setValue(Reminder.K_NOTIF_ON, on);
         syncReminder();
+    }
+
+    // "Pause today" (1.1.0): only today; ends by itself at midnight (other day number).
+    function paused() as Boolean {
+        return pauseDay >= 0 && pauseDay == today();
+    }
+
+    function setPause(on as Boolean) as Void {
+        if (on) {
+            pauseDay = today();
+            Application.Storage.setValue(K_PAUSE_DAY, pauseDay);
+        } else {
+            pauseDay = -1;
+            Application.Storage.deleteValue(K_PAUSE_DAY);
+        }
+    }
+
+    // Today is an active day of the week (independent of the pause).
+    function todayActive() as Boolean {
+        return Reminder.dayActive(daysMask, -1, today());
+    }
+
+    // Active days (bit 0 = Sunday). Never empty: 0 or invalid is refused.
+    function setDays(mask as Number) as Boolean {
+        if (mask <= 0 || mask > Reminder.DAYS_ALL) {
+            return false;
+        }
+        daysMask = mask;
+        Application.Storage.setValue(K_NOTIF_DAYS, mask);
+        return true;
+    }
+
+    // ---- Quick amounts (spec 13) ----
+
+    function imperial() as Boolean {
+        return Reminder.imperialFor(units);
+    }
+
+    // Quick amounts in effect, ml ascending (custom list, or the default of the unit).
+    function quick() as Array<Number> {
+        return Reminder.quick(imperial());
+    }
+
+    function quickCustom() as Boolean {
+        return Reminder.cleanQuick(Application.Storage.getValue(K_QUICK)).size() > 0;
+    }
+
+    // Replaces oldMl (-1 = add) with newMl in the list in effect and saves it in ml,
+    // ascending, without repeats. A full list (6) does not grow.
+    function setQuick(oldMl as Number, newMl as Number) as Void {
+        var cur = quick();
+        if (oldMl < 0 && cur.size() >= Reminder.QUICK_N) {
+            return;
+        }
+        var out = [] as Array<Number>;
+        for (var i = 0; i < cur.size(); i++) {
+            if (cur[i] != oldMl) {
+                out.add(cur[i]);
+            }
+        }
+        out.add(newMl);
+        saveQuick(out);
+    }
+
+    // Removes ml from the list; at least one value always stays (small cup).
+    function removeQuick(ml as Number) as Void {
+        var cur = quick();
+        if (cur.size() < 2) {
+            return;
+        }
+        cur = cur.slice(0, null);
+        cur.remove(ml);
+        saveQuick(cur);
+    }
+
+    function saveQuick(list as Array<Number>) as Void {
+        var c = Reminder.cleanQuick(list);
+        if (c.size() > 0) {
+            Application.Storage.setValue(K_QUICK, c as Array<Application.Storage.ValueType>);
+        }
+    }
+
+    // "Use default": deletes the key, the default list of the unit in effect returns.
+    function resetQuick() as Void {
+        Application.Storage.deleteValue(K_QUICK);
     }
 
     function setNotifMode(mode as Number) as Void {

@@ -91,3 +91,10 @@ Reutilizadas: `AddWaterTitle`, `AddCustom`, `AddCustomTitle`, `UnitMl`/`UnitOz`.
 - Ordem: favorita, **250 ml** (8 oz em imperial) logo depois se não for a favorita, as demais rápidas, Personalizado, Desfazer.
 - O desfazer imediato do aviso (01) agora dura 4 s.
 - Picker Personalizado: confirmar só com START ou no ✓; segurar repete o ajuste (04).
+
+## v1.1.0 (vale sobre o resto deste arquivo)
+- **Ordem**: garrafa favorita (foco) → quantidades rápidas de `K_QUICK` em ordem crescente, sem a igual à favorita (13) → Personalizado → **Hoje** (12).
+- A regra "250 ml em 2º" sai (a lista é do usuário, em ordem crescente; ver a lista padrão proposta na 13).
+- **"Desfazer" sai** e dá lugar ao item **Hoje** (`AchToday`, sub-rótulo = registro mais recente com hora, "Antes" ou "Sem registros"), sempre visível. A seção "Desfazer: quantos níveis" acima fica obsoleta: a lista guarda até 30 registros e apaga qualquer um.
+- Máximo de itens: 1 + 6 + 2 = 9 (antes eram até 10).
+- Rodapé `HintHold` sem mudança.

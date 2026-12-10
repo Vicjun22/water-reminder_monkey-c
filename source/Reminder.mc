@@ -33,6 +33,25 @@ module Reminder {
     const K_NIGHT_DAY = 31;         // day of the last evening summary; written only by the background
     const K_REG_AT = 32;            // epoch s when the temporal event was registered (glance "next")
     const K_PACE = 33;              // Boolean, pace mode (absent = on)
+    // 1.1.0 (schema v6)
+    const K_QUICK = 40;             // Array<Number> of 1-6 quick amounts, ml, ascending; absent = default
+    const K_NOTIF_DAYS = 42;        // active days, bit 0 = Sunday ... bit 6 = Saturday; absent = all
+    const K_PAUSE_DAY = 43;         // day number with reminders paused ("Pause today"); other = none
+
+    const DAYS_ALL = 127;
+    const DAYS_WEEKDAYS = 62;       // Monday-Friday
+    const DAYS_WEEKEND = 65;        // Saturday + Sunday
+
+    // Quick amounts (spec 13): ml 50-1500 step 50, oz 2-50 step 2, at most 6.
+    const QUICK_MIN = 50;
+    const QUICK_MAX = 1500;
+    const QUICK_STEP = 50;
+    const QUICK_OZ_MIN = 2;
+    const QUICK_OZ_MAX = 50;
+    const QUICK_OZ_STEP = 2;
+    const QUICK_N = 6;
+    const QUICK_ML = [200, 250, 300, 500, 750, 1000] as Array<Number>;
+    const QUICK_OZ = [8, 12, 16, 20, 24, 32] as Array<Number>;
 
     const UNITS_AUTO = 0;           // follow the watch (weightUnits)
     const UNITS_METRIC = 1;
@@ -58,7 +77,7 @@ module Reminder {
     const BOTTLE_MAX = 1500;
     const BOTTLE_DEFAULT = 500;
 
-    // Notification action payload: [type, day number, epoch s of the notification].
+    // Notification action payload: [type, day number, epoch s of the notification, ml].
     const ACTION_ADD = 1;           // reminder
     const ACTION_POST = 2;          // post-workout question (v4)
     const ACTION_NIGHT = 3;         // evening summary (0.6.0)
@@ -159,13 +178,102 @@ module Reminder {
     }
 
     // Post-workout decision (spec 09 B): duration in s, -1 = unknown (ask anyway).
-    // Ignores the reminder window, the goal and the last log on purpose.
+    // Ignores the reminder window, the goal, the last log and the active days on purpose
+    // (beta decision, 1.1.0); the caller passes notifOn && not paused today.
     function shouldAskPost(notifOn as Boolean, durSec as Number) as Boolean {
         return notifOn && (durSec < 0 || durSec >= POST_MIN_S);
     }
 
     function bottle() as Number {
         return readNum(K_BOTTLE, BOTTLE_MIN, BOTTLE_MAX, BOTTLE_DEFAULT);
+    }
+
+    // ---- Quick amounts (1.1.0, spec 13) ----
+
+    // Validated quick amounts in ml: ascending, no repeats, 1-6 values in range.
+    // Absent or nothing valid -> the default list of the unit in effect.
+    // May return the QUICK_ML constant itself: never modify the result, copy with slice.
+    function quick(imp as Boolean) as Array<Number> {
+        var out = cleanQuick(Application.Storage.getValue(K_QUICK));
+        if (out.size() > 0) {
+            return out;
+        }
+        if (!imp) {
+            return QUICK_ML;
+        }
+        out = [] as Array<Number>;
+        for (var i = 0; i < QUICK_OZ.size(); i++) {
+            out.add(ozToMl(QUICK_OZ[i]));
+        }
+        return out;
+    }
+
+    // Valid values of v (Numbers in [QUICK_MIN, QUICK_MAX]) sorted, without repeats,
+    // the first QUICK_N; empty if v is not an array.
+    function cleanQuick(v as Object?) as Array<Number> {
+        var out = [] as Array<Number>;
+        if (!(v instanceof Array)) {
+            return out;
+        }
+        for (var i = 0; i < v.size() && i < 30; i++) {
+            var e = v[i];
+            if (e instanceof Number && e >= QUICK_MIN && e <= QUICK_MAX) {
+                // insertion in order; repeats ignored (at most 6 kept, n is tiny)
+                var j = 0;
+                while (j < out.size() && out[j] < e) {
+                    j++;
+                }
+                if (j == out.size() || out[j] != e) {
+                    out = out.slice(0, j).add(e).addAll(out.slice(j, null));
+                }
+            }
+        }
+        return (out.size() > QUICK_N) ? out.slice(0, QUICK_N) : out;
+    }
+
+    // "Small cup" (2nd notification button): the first quick amount that does not show
+    // as the favorite bottle in the unit in effect; -1 = none.
+    function smallCup(list as Array<Number>, bottleMl as Number, imp as Boolean) as Number {
+        var b = volNum(bottleMl, imp);
+        for (var i = 0; i < list.size(); i++) {
+            if (volNum(list[i], imp) != b) {
+                return list[i];
+            }
+        }
+        return -1;
+    }
+
+    // ---- Active days and "Pause today" (1.1.0, decision step 1b) ----
+
+    // Day of the week of a day number, 0 = Sunday (1970-01-01 was a Thursday).
+    function weekday(dayNum as Number) as Number {
+        return ((dayNum % 7) + 11) % 7;
+    }
+
+    // Reminders may run on this day: active in the mask and not paused. Mask 0 (only by
+    // invalid data; the menu never writes it) = reminders off.
+    function dayActive(mask as Number, pauseDay as Number, dayNum as Number) as Boolean {
+        return ((mask >> weekday(dayNum)) & 1) != 0 && pauseDay != dayNum;
+    }
+
+    // 0 is never written by the app: invalid like any other value -> all days (audit M2).
+    function daysMask() as Number {
+        return readNum(K_NOTIF_DAYS, 1, DAYS_ALL, DAYS_ALL);
+    }
+
+    function pauseDay() as Number {
+        return readNum(K_PAUSE_DAY, 0, DAY_MAX, -1);
+    }
+
+    // Post-workout question from storage: reminders on and not paused today. The active
+    // days do not apply (beta decision, 1.1.0).
+    function postOn(today as Number) as Boolean {
+        return readBool(K_NOTIF_ON, true) && pauseDay() != today;
+    }
+
+    // Step 1b from storage: today is an active day and not paused.
+    function dayOn(today as Number) as Boolean {
+        return dayActive(daysMask(), pauseDay(), today);
     }
 
     // ---- Units (spec 11): stored values are always ml; display follows the watch ----
@@ -332,15 +440,16 @@ module Reminder {
         return DECIDE_REMIND;
     }
 
-    // Glance (spec 10): minute of the day of the next possible reminder, the first
-    // registration + k x I at or after max(now, last reminder + I, last log + I, start).
+    // Glance (spec 10): epoch s of the next possible reminder, the first registration
+    // + k x I at or after max(now, last reminder + I, last log + I, start) inside the window
+    // of an active, not paused day (today or up to 7 days ahead); -1 = none.
     // With pace mode the start itself is skipped (nobody is behind at the start).
-    // Past the end of the window: the first one tomorrow. Times in the future (clock
-    // moved back) do not push it. regAt < 0 (unknown): the base itself.
-    function nextRemind(nowSec as Number, dayStart as Number, startMin as Number, endMin as Number,
-            intervalMin as Number, regAt as Number, lastRemind as Number, lastLog as Number,
-            pace as Boolean) as Number {
-        var iv = intervalMin * 60;
+    // Times in the future (clock moved back) do not push it. regAt < 0 (unknown): the base.
+    // Days ahead are dayStart + k x 86400 (an hour off across a DST change: display only).
+    function nextRemind(nowSec as Number, dayStart as Number, today as Number,
+            sch as [Number, Number, Number], regAt as Number, lastRemind as Number,
+            lastLog as Number, pace as Boolean, mask as Number, paused as Number) as Number {
+        var iv = sch[2] * 60;
         var base = nowSec;
         if (lastRemind >= 0 && lastRemind <= nowSec && lastRemind + iv > base) {
             base = lastRemind + iv;
@@ -348,12 +457,16 @@ module Reminder {
         if (lastLog >= 0 && lastLog <= nowSec && lastLog + iv > base) {
             base = lastLog + iv;
         }
-        var next = fireAt(base, dayStart + startMin * 60, regAt, iv, pace);
-        if (next > dayStart + endMin * 60) {
-            dayStart += 86400;
-            next = fireAt(dayStart + startMin * 60, dayStart + startMin * 60, regAt, iv, pace);
+        for (var k = 0; k <= 7; k++) {
+            var ds = dayStart + k * 86400;
+            if (dayActive(mask, paused, today + k)) {
+                var next = fireAt(base, ds + sch[0] * 60, regAt, iv, pace);
+                if (next <= ds + sch[1] * 60) {
+                    return next;
+                }
+            }
         }
-        return (next - dayStart) / 60;
+        return -1;
     }
 
     // First event time (regAt + k x I) at or after max(base, start); after the start with pace.

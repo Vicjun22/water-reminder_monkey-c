@@ -106,7 +106,7 @@ class AchievementsView extends WatchUi.View {
         for (var i = 0; i < WEEK; i++) {
             var back = WEEK - 1 - i;
             var d = today - back;
-            var k = WaterLogic.weekday(d);
+            var k = Reminder.weekday(d);
             _wkLetter[i] = _sLetters.substring(k, k + 1) as String;
             var dt = WaterLogic.dateOf(d);
             _wkDate[i] = (back == 0) ? sToday : Lang.format(fmtDate, [dt[2], dt[1]]);
@@ -125,16 +125,10 @@ class AchievementsView extends WatchUi.View {
         }
         _todayLine = sToday + " " + _wkVal[WEEK - 1];
 
-        // Page 3: calendar aligned to the week; first day from the watch if available.
-        var first = 0;
-        var ds = System.getDeviceSettings();
-        if (ds has :firstDayOfWeek) {
-            var f = ds.firstDayOfWeek;
-            if (f instanceof Number && f >= 1 && f <= 7) {
-                first = f - 1;      // Gregorian: 1 = Sunday
-            }
-        }
-        _colToday = (WaterLogic.weekday(today) - first + 7) % 7;
+        // Page 3: calendar aligned to the week; first day from the watch (same rule as
+        // Active days).
+        var first = NotifFmt.firstDay();
+        _colToday = (Reminder.weekday(today) - first + 7) % 7;
         _hdr = new Array<String>[WEEK];
         for (var c = 0; c < WEEK; c++) {
             var k = (first + c) % 7;
@@ -479,8 +473,12 @@ class AchievementsView extends WatchUi.View {
             } else {
                 Ui.drawMedal(dc, x, y, R, Ui.WATER, null, font, (_medals & WaterLogic.MEDAL_VOL) != 0, true);
             }
-            Ui.drawFit(dc, x, Ui.pct(h, row1 ? 0.46 : 0.75), label, Graphics.FONT_XTINY,
-                Ui.pct(w, row1 ? 0.24 : 0.26), Ui.TEXT_2);
+            var lw = Ui.pct(w, row1 ? 0.24 : 0.26);
+            if (i == nSeq && dc.getTextWidthInPixels(label, Graphics.FONT_XTINY) > lw) {
+                // 218 px in oz: the number alone ("3381"); the unit is clear from the medal.
+                label = Units.volNum(WaterLogic.MEDAL_VOL_ML).toString();
+            }
+            Ui.drawFit(dc, x, Ui.pct(h, row1 ? 0.46 : 0.75), label, Graphics.FONT_XTINY, lw, Ui.TEXT_2);
         }
     }
 
@@ -496,13 +494,18 @@ class AchievementsView extends WatchUi.View {
             var lf = Graphics.FONT_XTINY;
             var vf = valueFont(w);
             var lw = dc.getTextWidthInPixels(_statLabel[i], lf);
-            if (lw + gap + dc.getTextWidthInPixels(_stat[i], vf) > maxW) {
+            var val = _stat[i];
+            if (lw + gap + dc.getTextWidthInPixels(val, vf) > maxW) {
                 vf = Graphics.FONT_XTINY;   // never cut: both already XTINY at worst
+                // Last step (218 px, FR / IT "no data"): gap down to 1%, then a dash.
+                if (lw + Ui.pct(w, 0.01) + dc.getTextWidthInPixels(val, vf) > maxW) {
+                    val = "--";
+                }
             }
             dc.setColor(Ui.TEXT_2, Graphics.COLOR_TRANSPARENT);
             dc.drawText(xl, y, lf, _statLabel[i], Graphics.TEXT_JUSTIFY_LEFT | vc);
             dc.setColor(_statCol[i], Graphics.COLOR_TRANSPARENT);
-            dc.drawText(xr, y, vf, _stat[i], Graphics.TEXT_JUSTIFY_RIGHT | vc);
+            dc.drawText(xr, y, vf, val, Graphics.TEXT_JUSTIFY_RIGHT | vc);
         }
         var cx = w / 2;
         Ui.drawFit(dc, cx, Ui.pct(h, 0.65), _statLabel[3], Graphics.FONT_XTINY, Ui.pct(w, 0.70), Ui.TEXT_2);

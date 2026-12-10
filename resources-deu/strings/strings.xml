@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Deutsch. Platzhalter im Lang.format-Stil: $1$
+     Scopes: "background" gilt auch für Glance und App; "glance" gilt auch für die App.
+     Längen und kritische Fälle: docs/strings.md, Abschnitt "DE/FR/IT". -->
+<strings>
+    <string id="AppName" scope="glance">Water Reminder</string>
+    <!-- Kurzer Glance-Titel (v1.1.0): Wort der Kategorie, keine Abkürzung der Marke; max. 8 -->
+    <string id="AppNameShort" scope="glance">Wasser</string>
+
+    <!-- Hauptbildschirm -->
+    <string id="MainOfGoal">vom Ziel</string>
+    <string id="StreakLabel">Serie</string>
+    <string id="StreakDaysOne">1 Tag</string>
+    <string id="StreakDaysMany">$1$ Tage</string>
+    <string id="GoalReached">Ziel erreicht!</string>
+    <string id="HintMore">Mehr</string>
+    <string id="UndoHint">BACK löscht</string>
+    <string id="UndoHintTouch">Tippen: löschen</string>
+    <!-- Nach Aktion aus der Benachrichtigung: verweist auf die Liste Heute (v1.1.0) -->
+    <string id="UndoHintMenu">In Heute löschen</string>
+    <string id="HintHold">Halten: +$1$</string>
+
+    <!-- Wasser hinzufügen -->
+    <string id="AddWaterTitle">Trinken</string>
+    <string id="AddFavSub">Favorit</string>
+    <string id="AddCustom">Eigene Menge</string>
+    <string id="AddCustomTitle">Menge</string>
+    <!-- Liste Heute (v1.1.0). ConfirmLogDelete: $1$ = Menge ("1500 ml"), $2$ = Uhrzeit ("22:30"; unbekannte Zeit = Striche) -->
+    <string id="LogBefore">Ohne Zeit</string>
+    <string id="LogEmpty">Keine Einträge</string>
+    <string id="ConfirmLogDelete">$1$ ($2$) löschen?</string>
+
+    <!-- Animationen -->
+    <string id="AnimGoalToday">$1$ heute</string>
+    <string id="AnimBestTitle">Neuer Rekord!</string>
+    <string id="AnimMedalTitle">Neue Medaille!</string>
+
+    <!-- Optionen -->
+    <string id="OptionsTitle">Optionen</string>
+    <string id="OptGoal">Ziel</string>
+    <string id="GoalByWeight">Nach Gewicht</string>
+    <string id="GoalManual">Manuell</string>
+    <string id="OptAchievements">Erfolge</string>
+    <string id="OptSettings">Einstellungen</string>
+
+    <!-- Erfolge -->
+    <string id="AchBestLine">Rekord: $1$</string>
+    <!-- 7 Buchstaben, Index = Gregorian day_of_week - 1 (Sonntag zuerst): So Mo Di Mi Do Fr Sa -->
+    <string id="WeekdayLetters">SMDMDFS</string>
+    <string id="UnitDayOne">Tag</string>
+    <string id="UnitDayMany">Tage</string>
+    <!-- Seite 2: die letzten 7 Tage bis heute, nicht die Kalenderwoche -->
+    <string id="AchWeekTitle">7 Tage</string>
+    <!-- Seite 1, "Rekord in Reichweite": One = heute schlagen; Many: $1$ = 2 oder 3 -->
+    <string id="AchNearOne">Heute knacken!</string>
+    <string id="AchNearMany">Noch $1$ Tage</string>
+    <!-- Seite 2, Datum des Balkens. DateDM: IMMER [Tag, Monat]; $1$ = Tag, $2$ = Monat,
+         ohne führende Null. DE zeigt Tag.Monat (ohne Schlusspunkt, Platz) -->
+    <string id="AchToday">Heute</string>
+    <string id="LogTitle">Heute</string>
+    <string id="DateDM">$1$.$2$</string>
+    <string id="AchNoData">Keine Daten</string>
+    <string id="AchMonthTitle">30 Tage</string>
+    <string id="AchMedalsTitle">Medaillen</string>
+    <string id="AchStatsTitle">Statistiken</string>
+    <string id="AchStatAvg">Ø 7 Tage</string>
+    <string id="AchStatTotal">Gesamt</string>
+    <string id="AchStatGoal">Zieltage</string>
+    <!-- $1$ = Tage mit erreichtem Ziel, $2$ = Tage mit Daten (letzte 30) -->
+    <string id="AchGoalDaysVal">$1$ von $2$</string>
+    <string id="AchStatBest">Bester Tag</string>
+    <!-- $1$ = Menge ("3,4 L" / "115 oz"), $2$ = fertig formatiertes DateDM -->
+    <string id="AchBestDayVal">$1$ am $2$</string>
+
+    <!-- Ziel nach Gewicht -->
+    <string id="WeightTitle">Gewicht</string>
+    <string id="WeightGoalResult">Ziel: $1$</string>
+
+    <!-- Manuelles Ziel -->
+    <string id="ManualGoalTitle">Tagesziel</string>
+
+    <!-- Einstellungen (Titel abgekürzt: Menütitel max. 12 Zeichen) -->
+    <string id="SettingsTitle">Einstellungen</string>
+    <string id="SetNotifications">Erinnerungen</string>
+    <string id="NotifStateOn">Aktiviert</string>
+    <string id="NotifStateOff">Deaktiviert</string>
+    <!-- Untertitel von Erinnerungen, wenn an + heute pausiert (v1.1.0) -->
+    <string id="NotifStatePaused">Heute pausiert</string>
+    <string id="SetBottle">Meine Flasche</string>
+    <string id="BottleTitle">Flasche</string>
+    <!-- Schnellmengen (v1.1.0): SetQuick = Eintrag in Einstellungen und Menütitel -->
+    <string id="SetQuick">Mengen</string>
+    <string id="QuickAdd">Neue Menge</string>
+    <string id="QuickReset">Zurücksetzen</string>
+    <string id="ConfirmQuickReset">Auf Standard zurücksetzen?</string>
+    <string id="QuickEdit">Ändern</string>
+    <string id="QuickRemove">Entfernen</string>
+    <string id="SetUnits">Einheiten</string>
+    <string id="UnitsTitle">Einheiten</string>
+    <string id="UnitsAuto">Automatisch</string>
+    <string id="UnitsMetric">Metrisch</string>
+    <string id="UnitsMetricSub">ml, kg</string>
+    <string id="UnitsImperial">Imperial</string>
+    <string id="UnitsImperialSub">oz, lb</string>
+    <string id="SetSmartGoal">Auto-Ziel</string>
+    <string id="SetSmartGoalSub">Mehr bei Training</string>
+    <string id="SetVibration">Vibration</string>
+    <string id="SetVibrationSub">In der App</string>
+    <string id="SetAppSounds">App-Töne</string>
+    <string id="SetResetToday">Heute löschen</string>
+    <string id="ConfirmResetToday">Heutige Menge löschen?</string>
+    <string id="SetVersion">Version</string>
+
+    <!-- Erinnerungen -->
+    <string id="NotifTitle">Erinnerungen</string>
+    <string id="NotifEnabled">Aktiviert</string>
+    <string id="NotifPace">Nach Plan</string>
+    <string id="NotifPaceSub">Nur bei Rückstand</string>
+    <string id="NotifMode">Zeitplan</string>
+    <string id="NotifModeStd">Standard</string>
+    <string id="NotifModeCustom">Benutzerdef.</string>
+    <string id="NotifStart">Beginn</string>
+    <string id="NotifEnd">Ende</string>
+    <string id="NotifInterval">Intervall</string>
+    <!-- Heute pausieren und aktive Tage (v1.1.0). DaysWeekdays = Mo-Fr; DaysWeekend = Sa + So -->
+    <string id="NotifPause">Heute Pause</string>
+    <string id="NotifPauseSub">Bis morgen</string>
+    <string id="NotifDays">Aktive Tage</string>
+    <string id="DaysAll">Täglich</string>
+    <string id="DaysWeekdays">Wochentags</string>
+    <string id="DaysWeekend">Am Wochenende</string>
+    <string id="NotifDaysMin">Mindestens 1 Tag</string>
+    <string id="ReminderTitle" scope="background">Zeit zum Trinken</string>
+    <!-- $1$ = Summe, $2$ = Ziel, $3$ = UnitMl / UnitOz -->
+    <string id="ReminderBody" scope="background">$1$ / $2$ $3$</string>
+    <string id="PostWorkoutTitle" scope="background">Wasser im Training?</string>
+    <!-- Abendübersicht. $1$ = fehlende Menge mit Einheit ("750 ml"), $2$ = Zahl der Rekordserie ("8") -->
+    <string id="NightRecordTitle" scope="background">Rekord in Sicht!</string>
+    <string id="NightRecordBody" scope="background">$1$ für Rekord: $2$ Tage</string>
+    <string id="NightTitle" scope="background">Endspurt!</string>
+    <string id="NightBody" scope="background">Noch $1$ bis zum Ziel</string>
+
+    <!-- Glance: $1$ = Uhrzeit ("14:00" / "10:30 PM"); weiblich wegen "Erinnerung" -->
+    <string id="GlanceNext" scope="glance">Nächste: $1$</string>
+    <!-- Glance-Statuszeile: Modus "Nach Plan" an und nicht im Rückstand -->
+    <string id="GlancePace" scope="glance">Im Plan</string>
+    <!-- Glance-Statuszeile: Erinnerungen heute pausiert (v1.1.0); wie NotifStatePaused -->
+    <string id="GlancePaused" scope="glance">Heute pausiert</string>
+
+    <!-- Einheiten und Zahlenformat -->
+    <string id="UnitMl" scope="background">ml</string>
+    <string id="UnitOz" scope="background">oz</string>
+    <string id="UnitL" scope="glance">L</string>
+    <string id="DecimalSep" scope="glance">,</string>
+    <string id="UnitKg">kg</string>
+    <string id="UnitLb">lb</string>
+    <string id="UnitMin">min</string>
+    <string id="UnitHour">h</string>
+    <string id="TimeAm" scope="glance">AM</string>
+    <string id="TimePm" scope="glance">PM</string>
+</strings>

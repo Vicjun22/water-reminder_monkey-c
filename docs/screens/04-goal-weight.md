@@ -75,3 +75,11 @@ Sem vibração nesta tela. No limite, a seta correspondente fica TRACK e o ajust
 ## Revisão de navegação v0.4.1 (vale sobre o resto deste arquivo)
 - Segurar UP/DOWN (ou manter o dedo na metade de cima/baixo) repete o ajuste: 1º passo em 0,5 s, depois cada vez mais rápido (250 ms → 60 ms); para no limite. Timer só existe enquanto segura.
 - O soltar da tecla que abriu o picker (vindo de um menu) não arma confirmação: só confirma um START apertado dentro do picker.
+
+## v1.1.0 — Tamanhos novos (vale para todos os modos do picker: peso, meta, garrafa, Personalizado, hora, quantidades da 13)
+- **218 (fr255s, sem toque)**: grupo do valor "1500 ml" / "6000 ml" / "440 lb" em NUMBER_HOT + unidade SMALL precisa caber em 80% = 174 px; se não couber, a regra existente desce para NUMBER_MEDIUM. Verticalmente, NUMBER_HOT (centro 47%) não pode encostar nas setas (27% e 68%): se `hNum/2 > 18% da altura`, descer para NUMBER_MEDIUM. Hora "22:30" + "PM": mesma regra. Título (17%) e linha de 81%: XTINY; "Meta: 6000 ml" na base (corda a 85% ≈ 66% = 144 px) no limite → `drawFit`.
+- **Check** (87%, 29%) continua na posição do botão de cima em todos os redondos (raio 0,85r). Zona de toque do check (raio 10% da largura) só onde há toque.
+- **240 / 280 MIP com toque**: como o 260. Toque na metade de cima/baixo sem mudança.
+- **360–466 AMOLED**: título e linha de 81% em TINY (coluna grande). Seta 8% × 4% e check 5% crescem com a tela; pen do check max(2, 1% da largura).
+- **E + B (vívoactive 6, Venu 4, Approach S72)**: ajuste só por toque/swipe; confirmar pelo botão de cima ou ✓; cancelar pelo botão de baixo. Segurar o botão de cima não ajusta (é confirmar).
+- **5 teclas sem toque com tela AMOLED (Instinct AMOLED)**: como o FR255. Segurar UP no picker também é MENU do sistema (pendência já conhecida da v0.4.1; validar no relógio).

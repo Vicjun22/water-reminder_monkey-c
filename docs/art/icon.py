@@ -46,9 +46,29 @@ def png(path,px):
     def ch(t,d): return struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff)
     data=b'\x89PNG\r\n\x1a\n'+ch(b'IHDR',struct.pack('>IIBBBBB',n,n,8,6,0,0,0))+ch(b'IDAT',zlib.compress(raw,9))+ch(b'IEND',b'')
     os.makedirs(os.path.dirname(path),exist_ok=True); open(path,'wb').write(data)
-XML='<drawables>\n    <bitmap id="LauncherIcon" filename="launcher_icon.png" />\n</drawables>\n'
-for folder,n,mip in (('resources',40,True),('resources-fr265',60,False),('resources-vivoactive5',56,False),('resources-vivoactive6',54,False)):
-    d=os.path.join(ROOT,folder,'drawables'); png(os.path.join(d,'launcher_icon.png'),render(n,8,mip))
-    open(os.path.join(d,'drawables.xml'),'w',newline='\n').write(XML)
-    if n==40:
-        for r in render(n,8,mip): print(''.join('.' if p[3]==0 else ('o' if p[0]==255 and p[1]==255 else '#') for p in r))
+# Launcher + complication icon in every drawables.xml (an override folder must keep ComplicationIcon).
+XML=('<drawables>\n    <bitmap id="LauncherIcon" filename="launcher_icon.png" />\n'
+     '    <bitmap id="ComplicationIcon" filename="complication_icon.svg" />\n</drawables>\n')
+XML_LEGACY='<drawables>\n    <bitmap id="LauncherIcon" filename="launcher_icon.png" />\n</drawables>\n'
+def mono(px):
+    # 1-bit Instinct: white drop, highlight becomes a transparent cut, binary alpha
+    return [[(255,255,255,255) if p[3] and p[:3]==WATER else (0,0,0,0) for p in r] for r in px]
+def write(folder,n,mode,xml):
+    d=os.path.join(ROOT,folder,'drawables'); px=render(n,8,mode=='mip')
+    if mode=='mono': px=mono(render(n,8,True))
+    png(os.path.join(d,'launcher_icon.png'),px)
+    if xml: open(os.path.join(d,'drawables.xml'),'w',newline='\n').write(xml)
+    if xml==XML and folder!='resources':
+        svg=open(os.path.join(ROOT,'resources','drawables','complication_icon.svg'),'rb').read()
+        open(os.path.join(d,'complication_icon.svg'),'wb').write(svg)
+    return px
+# Base (40, MIP-safe: also covers every 40 px device, MIP or AMOLED) and current per-device folders.
+write('resources',40,'mip',XML)
+for folder,n in (('resources-fr265',60),('resources-vivoactive5',56),('resources-vivoactive6',54)):
+    write(folder,n,'amoled',XML_LEGACY)
+# Per-size folders (docs/devices-expansion.md). 52 and 62 = Instinct E / Instinct 3 Solar (1-bit).
+for n,mode in ((38,'amoled'),(52,'mono'),(54,'amoled'),(56,'amoled'),(60,'amoled'),(61,'amoled'),(62,'mono'),(65,'amoled'),(70,'amoled')):
+    px=write('resources-icon%d'%n,n,mode,XML)
+    if '-v' in sys.argv:
+        print(n,mode)
+        for r in px: print(''.join('.' if p[3]==0 else ('o' if p[0]==255 and p[1]==255 and p[2]==255 else '#') for p in r))

@@ -97,3 +97,32 @@ Menu2, ToggleMenuItem e Confirmation usam o visual do sistema; não definir core
 
 - Zonas de toque em % da tela, testadas com `clickEvent.getCoordinates()`.
 - Tap e hold no FR255/FR255m não existem: toda ação de toque tem equivalente de botão (ver cada tela).
+
+---
+
+## v1.1.0 — Aparelhos novos (218 a 466 px) e entradas (vale sobre o resto deste arquivo)
+
+Fonte: docs/devices-expansion.md (lotes 1–3). Nada por id: classe pela medida (`dc.getWidth()`) e entrada por capacidade (`isTouchScreen`, `has :onMenu`/teclas recebidas).
+
+### Classe de tamanho (substitui as colunas 260 / 390 / 416 das tabelas de fonte)
+
+| Classe | Condição | Aparelhos (exemplos) | Coluna de fonte a usar |
+|---|---|---|---|
+| **Pequena** | largura < 300 px | 218 (fr255s/sm), 240 (fenix7s), 260 (fr255, fr955, fenix7), 280 (fenix7x, enduro) — todos MIP | a coluna "260" de cada spec |
+| **Grande** | largura ≥ 300 px | 360 (fr265s), 390, 416, 454 (fr965, venu3, fenix8), 466 (fenix9pro51mm) — todos AMOLED | a coluna "390/416" de cada spec |
+
+- **Novo pior caso de texto: 218×218 MIP sem toque** (fr255s, 512 KB). Fontes do sistema no 218 não encolhem na mesma proporção da tela: os limites em caracteres medidos em 260 **não** valem automaticamente. Para strings novas: limite = limite de 260 × 0,85 (título ≤ 10, item ≤ 12, sub-rótulo ≤ 15, Confirmation ≤ 28) quando o texto é desenhado pelo app; Menu2/Confirmation nativos seguem a fonte do sistema e mantêm os limites da seção "Telas nativas", com a ressalva de conferir DE/FR/IT no fr255s.
+- A regra de encaixe (`drawFit`: desce um degrau de fonte, nunca trunca) passa a ser **obrigatória** em todo texto desenhado pelo app, também por causa do `fontScale` 0,8–1,4 dos aparelhos API 6.
+- Traços com mínimo em px (anel ≥ 4, marcador ≥ 2, pontos ≥ 3) já cobrem 218/240. Em 454/466 os traços proporcionais ficam mais grossos (anel 16 px, marcador 5 px): aceitável, igual ao padrão nativo dessas telas.
+
+### Classe de entrada
+
+| Classe | Aparelhos | Caminho |
+|---|---|---|
+| 5 teclas, sem toque | fr255/255m/255s/255sm, Instinct Crossover AMOLED, Instinct 3 AMOLED | tudo por UP/DOWN/START/BACK (+ MENU segurando UP) |
+| 5 teclas + toque | fr265/265s, fr955/965/970/165/170/570/70, fēnix 7/8/9/E, epix, MARQ, D2 Mach, Enduro, Descent | os dois caminhos completos; **o usuário pode desligar o toque** (fēnix/FR): o caminho por botão precisa estar completo |
+| E + M (segurar) + B + toque | vívoactive 5, Venu 3/3S, Approach S50 | como o vívoactive 5 |
+| E + M (tecla própria) + B + toque | Approach S70 | como o vívoactive 5; `onMenu` vem por tecla |
+| **E + B + toque** | vívoactive 6, Venu 4, Approach S72 | como o vívoactive 6: sem UP/DOWN e **sem MENU**; rolagem por swipe; botão de cima = escolher/avançar, de baixo = voltar |
+
+Regra mantida: nenhuma ação depende só de MENU, nem só de UP/DOWN, nem só de toque. Toda tela nova (12, 13) é Menu2/picker já validados nos dois mundos.
