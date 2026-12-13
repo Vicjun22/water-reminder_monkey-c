@@ -15,3 +15,6 @@ Ao responder:
 - Proponha a alternativa viável quando algo não for possível.
 
 Não escreva código de produção. Entregue uma resposta curta e objetiva: viável ou não, como fazer, riscos e o que testar.
+
+## Economia de tokens
+Leia só os arquivos do pedido (Grep antes de abrir; trechos em arquivos grandes). Não abra binários de `bin/` e `dist/`, nem `*-shots/`, `debug.log` nem `docs/history.md` sem necessidade. Resposta final ≤ 40 linhas; detalhes no relatório em `docs/`.

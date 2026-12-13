@@ -730,3 +730,28 @@ Pedido do comandante (CLAUDE.md, "Depois da avaliação do beta"): rótulos dos 
 - Sub-rótulo de Sons em Ajustes: caso 1 → `SoundsOff`; caso 2 → `SoundsMuted`; caso 3 → nome do som (`Tone*`); caso 4 → `SoundsOn`.
 - `SetAppSounds`: remover dos 6 XML junto com o toggle antigo (já marcada `[REMOVE]`).
 - Glifos fora do ASCII nas chaves novas, todos Latin-1: á í é (ES/PT), ö (DE), è é (FR).
+
+## v1.3.0 — Só no pulso (Lembretes, spec 09) — 2026-12-13
+
+Fonte: `docs/screens/09-notifications.md`, seção "v1.3.0 — No pulso". Menu2 nativo; **3 chaves novas**, escopo app (sem `scope`), sem placeholder, logo depois de `NotifPaceSub` nos 6 XML.
+
+| id | EN | PT | ES | DE | FR | IT | nº car. EN/PT/ES/DE/FR/IT | limite | onde aparece |
+|---|---|---|---|---|---|---|---|---|---|
+| NotifWrist | On wrist only | Só no pulso | Solo en muñeca | Nur am Arm | Si portée | Solo al polso | 13 / 11 / 14 / 10 / 9 / 13 | 14 | Item 4 (toggle) de Lembretes `!!` ES |
+| NotifWristSub | Removed: no alerts | Tirado: sem avisos | Quitado: sin aviso | Abgelegt: stumm | Retirée : silence | Tolto: silenzio | 18 / 18 / 18 / 15 / 17 / 15 | 18 | Sub-rótulo do item 4 `!!` EN/PT/ES |
+| NotifNoHr | No HR: no alerts | Sem FC: sem avisos | Sin FC: sin avisos | Ohne HF: stumm | Sans FC : silence | Senza FC: silenzio | 16 / 18 / 18 / 14 / 17 / 18 | 18 | Sub-rótulo de aviso e toast ao ligar `!!` PT/ES/IT |
+
+**Revisão pós-beta (2026-12-13, docs/reviews/beta-1.3.0.md, itens 3 e 4):** o sub-rótulo passa a dizer o **efeito** e o aviso a **consequência**, no padrão "causa: efeito". "Tirado/Removed/Quitado/Abgelegt/Retirée/Tolto" cobre também o relógio carregando (no cabo ele está fora do pulso); "carregando" explícito não cabe em 18 sem abreviar ("Cala fora/carreg." rejeitado). DE/FR/IT usam "stumm/silence/silenzio" (palavra dos ajustes de alerta do relógio) por falta de espaço para "keine Hinweise"/"aucun rappel"/"nessun avviso". DE "Nur getragen" → "Nur am Arm" (Garmin DE diz "am Handgelenk", que não cabe; "am Arm" é o uso coloquial); FR "Si au poignet" → "Si portée" (montre, feminino; paralelo a "Si en retard"). A explicação completa (FC no pulso desligada, carregando) fica na loja (FAQ) e no futuro "Por que não lembrou?".
+
+### Escolhas de texto
+- Sigla da FC como no relógio: HR (EN, "Wrist Heart Rate"), FC (PT/ES/FR/IT), HF (DE, "Herzfrequenz").
+- **PT**: "FC no pulso" é o nome do sensor no relógio em PT-BR; por isso "Usa FC no pulso" / "Sem FC no pulso" em vez de "do pulso" (proposta do designer), mais curtos (15).
+- **ES**: mantida a proposta; "Solo en la muñeca" (17) não cabe no item.
+- **DE**: "Nur am Handgelenk" (17) não cabe → ~~"Nur getragen"~~ "Nur am Arm" (revisão pós-beta).
+- **FR**: ~~"Si au poignet"~~ "Si portée" (revisão pós-beta; condição, como "Si en retard" do Ritmo); "Uniquement au poignet" (21) não cabe.
+- **IT**: "Solo al polso", paralelo a "Solo se indietro".
+
+### Casos críticos (v1.3.0)
+1. **NotifWrist ES "Solo en muñeca" (14)** — no teto do item. Fallback: "Solo puesto" (11).
+2. **NotifWristSub/NotifNoHr no teto (18)** em EN/PT/ES (e IT no aviso). `NotifNoHr` é também toast (`showToast`), que pode usar fonte maior: conferir no fr255s. Fallbacks: EN "Off: no alerts" (14) / "No HR: silent" (13); PT "Tirado: mudo" (12) / "Sem FC: mudo" (12); ES "Quitado: mudo" (13) / "Sin FC: mudo" (12); IT "Senza FC: muto" (14).
+3. Glifos fora do ASCII: ó (PT "Só"), ñ (ES), é (FR "portée", "Retirée"), todos Latin-1.

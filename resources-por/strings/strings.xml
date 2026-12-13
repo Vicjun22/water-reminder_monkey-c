@@ -134,6 +134,10 @@
     <string id="NotifEnabled">Ativados</string>
     <string id="NotifPace">Por ritmo</string>
     <string id="NotifPaceSub">Só se atrasado</string>
+    <!-- Só no pulso (v1.3.0, spec 09): "FC no pulso" é o termo do relógio -->
+    <string id="NotifWrist">Só no pulso</string>
+    <string id="NotifWristSub">Tirado: sem avisos</string>
+    <string id="NotifNoHr">Sem FC: sem avisos</string>
     <string id="NotifMode">Horário</string>
     <string id="NotifModeStd">Padrão</string>
     <string id="NotifModeCustom">Personalizado</string>

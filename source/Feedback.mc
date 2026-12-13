@@ -109,32 +109,43 @@ module Feedback {
             || ((ds has :doNotDisturb) && ds.doNotDisturb == true);
     }
 
-    // Notes of a custom melody (spec 14, docs/sounds-1.2.0.md): pairs Hz, ms, all <= 1 s.
-    // Built only when played, so nothing stays on the heap (k = id - TONE_FANFARE).
-    function melody(k as Number) as Array<Number> {
-        if (k == 0) {
-            return [2093, 100, 2637, 100, 3136, 100, 4186, 350] as Array<Number>;            // Fanfare
-        } else if (k == 1) {
-            return [3136, 70, 4186, 70, 3136, 70, 5274, 200] as Array<Number>;               // Drop
-        } else if (k == 2) {
+    // Notes of a ToneProfile sound (spec 14, docs/sounds-1.2.0.md): pairs Hz, ms, all <= 1 s,
+    // every note in the piezo-safe band 1500-4200 Hz. Built only when played, so nothing
+    // stays on the heap. Alert and Bird are imitations of the system tones: TONE_CANARY is
+    // silent on the FR265 firmware (1.2.1), while ToneProfile plays on every CUSTOM_TONES build.
+    function melody(tone as Number) as Array<Number> {
+        if (tone == WaterLogic.TONE_ALERT) {
+            return [3136, 120, 2093, 60, 3136, 120, 2093, 60, 3136, 200] as Array<Number>;
+        } else if (tone == WaterLogic.TONE_BIRD) {
+            return [3520, 40, 4186, 40, 3520, 40, 4186, 40, 3951, 40, 4186, 40, 3729, 60]
+                as Array<Number>;
+        } else if (tone == WaterLogic.TONE_FANFARE) {
+            return [2093, 100, 2637, 100, 3136, 100, 4186, 350] as Array<Number>;
+        } else if (tone == WaterLogic.TONE_DROP) {
+            return [3136, 70, 4186, 70, 3136, 70, 2637, 200] as Array<Number>;
+        } else if (tone == WaterLogic.TONE_VICTORY) {
             return [1568, 110, 2093, 110, 2637, 110, 3136, 110, 2637, 90, 3136, 450]
-                as Array<Number>;                                                            // Victory
+                as Array<Number>;
         }
-        return [4186, 150, 3136, 150, 4186, 150, 6272, 450] as Array<Number>;                // Bell
+        return [4186, 150, 3136, 150, 4186, 150, 3136, 450] as Array<Number>;   // Bell
     }
 
     // Plays a sound id (WaterLogic.TONE_*): only where the build enables app sounds,
     // never in the background. The callers decide about tones off / Do not disturb
     // (the preview in Settings > Sounds always plays: explicit request, no vibration).
-    // A melody on firmware without ToneProfile plays the Classic tone instead.
+    // On firmware without ToneProfile a melody (10-13) plays the Classic tone instead and
+    // Alert / Bird play the system TONE_ALERT_HI / TONE_CANARY.
     function play(tone as Number) as Void {
         if (!Caps.SOUNDS || !(Attention has :playTone)) {
             return;
         }
-        var custom = Caps.CUSTOM_TONES && tone >= WaterLogic.TONE_FANFARE && tone <= WaterLogic.TONE_BELL;
+        // On CUSTOM_TONES builds every sound but Classic is a ToneProfile (system TONE_*
+        // may be silent there, e.g. TONE_CANARY on the FR265).
+        var profile = Caps.CUSTOM_TONES && tone >= WaterLogic.TONE_ALERT && (Attention has :ToneProfile);
+        var custom = tone >= WaterLogic.TONE_FANFARE && tone <= WaterLogic.TONE_BELL;
         try {
-            if (custom && (Attention has :ToneProfile)) {
-                var m = melody(tone - WaterLogic.TONE_FANFARE);
+            if (profile) {
+                var m = melody(tone);
                 var notes = [] as Array<Attention.ToneProfile>;
                 for (var i = 0; i < m.size(); i += 2) {
                     notes.add(new Attention.ToneProfile(m[i], m[i + 1]));

@@ -14,3 +14,6 @@ Regras:
 - Registre cada recurso em `resources/drawables/drawables.xml`.
 
 Entregue os arquivos e uma lista do que foi criado, tamanhos e onde cada um é usado.
+
+## Economia de tokens
+Leia só os arquivos do pedido (Grep antes de abrir; trechos em arquivos grandes). Não abra binários de `bin/` e `dist/`, nem `*-shots/`, `debug.log` nem `docs/history.md` sem necessidade. Resposta final ≤ 40 linhas; detalhes no relatório em `docs/`.

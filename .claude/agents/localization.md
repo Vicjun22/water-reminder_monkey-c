@@ -13,3 +13,6 @@ Regras:
 - Evite anglicismos quando houver termo comum ("sequência" em vez de "streak" em PT, "racha" ou "serie" em ES, conforme o uso real).
 
 Entregue os arquivos de strings e uma tabela com chave, EN, PT, ES, número de caracteres e onde aparece, destacando os casos críticos.
+
+## Economia de tokens
+Leia só os arquivos do pedido (Grep antes de abrir; trechos em arquivos grandes). Não abra binários de `bin/` e `dist/`, nem `*-shots/`, `debug.log` nem `docs/history.md` sem necessidade. Resposta final ≤ 40 linhas; detalhes no relatório em `docs/`.

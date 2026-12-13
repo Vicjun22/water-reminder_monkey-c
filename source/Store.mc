@@ -16,11 +16,10 @@ module Store {
     // v7: 1.2.0 (a sound per event replaces the "App sounds" switch).
     const SCHEMA_VERSION = 7;
 
-    // Storage keys (never reuse or renumber). Keys 5-7, 13-19, 23, 26-27, 30-33, 40 and
-    // 42-43 are defined in Reminder (background / glance). 38 is reserved (dropped before
-    // release); 21 (undo stack) is only read by the v6 migration and 20 (app sounds) by
-    // the v7 migration, then deleted.
-    // Next free key: 47.
+    // Storage keys (never reuse or renumber). Keys 5-7, 13-19, 23, 26-27, 30-33, 40,
+    // 42-43 and 47 are defined in Reminder (background / glance). 38 is reserved (dropped
+    // before release); 21 (undo stack) is only read by the v6 migration and 20 (app sounds)
+    // by the v7 migration, then deleted. Next free key: 48.
     const K_SCHEMA = 0;
     const K_TOTAL = 1;          // ml drunk on K_DAY
     const K_DAY = 2;            // local day number of K_TOTAL
@@ -93,6 +92,7 @@ module Store {
     var bestDay as Number = -1;
     var medals as Number = 0;
     var pace as Boolean = true;
+    var wrist as Boolean = false;   // 1.3.0: remind only on the wrist (K_WRIST, absent = off)
     var smart as Boolean = false;
     var smartExtra as Number = 0;
     var smartLast as Number = -1;
@@ -275,6 +275,7 @@ module Store {
         }
         medals = Reminder.readNum(K_MEDALS, 0, WaterLogic.MEDAL_ALL, 0);
         pace = Reminder.readBool(Reminder.K_PACE, true);
+        wrist = Reminder.readBool(Reminder.K_WRIST, false);
         smart = Reminder.readBool(K_SMART, false);
         smartExtra = Reminder.readNum(K_SMART_EXTRA, 0, WaterLogic.SMART_MAX, 0);
         smartLast = Reminder.readNum(K_SMART_LAST, 0, DAY_MAX, -1);
@@ -651,6 +652,12 @@ module Store {
     function setPace(on as Boolean) as Void {
         pace = on;
         Application.Storage.setValue(Reminder.K_PACE, on);
+    }
+
+    // "On wrist only" (1.3.0): written only here, read by the background.
+    function setWrist(on as Boolean) as Void {
+        wrist = on;
+        Application.Storage.setValue(Reminder.K_WRIST, on);
     }
 
     // ---- Reminders ----

@@ -24,3 +24,6 @@ Entregue um relatório em `docs/market/` (data no nome do arquivo) com:
 3. Onde o WaterReminder já se destaca.
 4. Recomendações priorizadas (impacto × esforço).
 5. Sugestões para a página da loja: palavras-chave e argumentos.
+
+## Economia de tokens
+Leia só os arquivos do pedido (Grep antes de abrir; trechos em arquivos grandes). Não abra binários de `bin/` e `dist/`, nem `*-shots/`, `debug.log` nem `docs/history.md` sem necessidade. Resposta final ≤ 40 linhas; detalhes no relatório em `docs/`.

@@ -136,6 +136,10 @@
     <string id="NotifEnabled">Activés</string>
     <string id="NotifPace">Rythme</string>
     <string id="NotifPaceSub">Si en retard</string>
+    <!-- Au poignet (v1.3.0, spec 09) : FC = fréquence cardiaque au poignet -->
+    <string id="NotifWrist">Si portée</string>
+    <string id="NotifWristSub">Retirée : silence</string>
+    <string id="NotifNoHr">Sans FC : silence</string>
     <string id="NotifMode">Horaire</string>
     <string id="NotifModeStd">Par défaut</string>
     <string id="NotifModeCustom">Personnalisé</string>

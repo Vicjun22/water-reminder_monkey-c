@@ -306,3 +306,68 @@ Vale para as três: lembrete (A), pós-treino (B) e noturna (C).
 | `NotifDaysMin` | **nova** | toast ao tentar desmarcar o último dia | ≤ 18 | app | "At least 1 day" / "Mínimo de 1 dia" / "Mínimo 1 día" |
 
 Reutilizadas: `SetNotifications` (sub-rótulo em Opções), `StreakDaysOne`/`StreakDaysMany` (contagem de dias), `UnitMl`/`UnitOz` (botões).
+
+## v1.3.0 — No pulso (vale sobre o resto deste arquivo)
+
+Objetivo: ajuste opcional "só lembrar com o relógio no pulso". Parecer técnico: `docs/offwrist-1.3.0.md` (sinais, riscos, ordem de decisão). Decisões do comandante: `ToggleMenuItem`, **desligado por padrão**.
+
+### Menu Lembretes (ordem final)
+
+| # | Tipo | id | Rótulo | Sub-rótulo | Padrão |
+|---|---|---|---|---|---|
+| 1 | Toggle | `NOTIF_ON` | `NotifEnabled` | — | ligado |
+| 2 | Toggle | `NOTIF_PAUSE` | `NotifPause` | (v1.1.0) | desligado; só com lembretes ligados |
+| 3 | Toggle | `NOTIF_PACE` | `NotifPace` | `NotifPaceSub` | ligado |
+| 4 | **Toggle (novo)** | `NOTIF_WRIST` | `NotifWrist` | `NotifWristSub` ou `NotifNoHr` (abaixo) | **desligado** |
+| 5 | Menu | `NOTIF_MODE` | `NotifMode` | Padrão / Personalizado | Padrão |
+| 6–8 | Menu | Início / Fim / Intervalo | (v0.4.1) | hora / intervalo | 8:00 / 22:00 / 1 h |
+| 9 | Menu | `NOTIF_DAYS` | `NotifDays` | resumo dos dias | todos |
+
+```
+   .-~ Lembretes ~-.
+  |  Ligados    [on] |
+  |  Por ritmo  [on] |
+  |> Só no pulso[  ] |      sub-rótulo: "Usa a FC do pulso"
+  |  Modo            |
+   '-.____________.-'
+```
+
+- **Logo após Ritmo**: os dois são filtros de "quando lembrar"; ficam juntos, antes dos horários.
+- **Sempre visível**, mesmo com lembretes desligados (regra da v0.4.1, como Ritmo e os horários). "Pausar hoje" é a única exceção porque é uma ação do dia, não um ajuste. Assim a reconstrução da lista (`build()`) não muda por causa deste item; `_count` passa a 8 / 9.
+- Grava a cada mudança (padrão nativo). Chave nova sugerida: `K_WRIST` = 47 (ausente = desligado). O programador confirma o número.
+- Efeito (parecer, seção 5): passo 3 da ordem de decisão, junto com DND/sono → nada e sem gravar. Vale para o lembrete comum e a **noturna**; **não** vale para a pergunta pós-treino.
+
+### Sub-rótulo e aviso "Sem FC do pulso"
+
+Detecção no app (mesma regra do parecer, seção 3): **sem FC do pulso** = `currentHeartRate == null` **e** nenhuma amostra válida de `ActivityMonitor.getHeartRateHistory` nas últimas 2 h. API ausente ou exceção = "tem FC" (falha aberta: nunca acusa à toa). Calculada só em `build()`/`onShow()` e no momento de ligar o toggle; sem timer.
+
+| Estado do ajuste | FC detectada | Sub-rótulo do item 4 | Toast |
+|---|---|---|---|
+| desligado | qualquer | `NotifWristSub` ("Usa a FC do pulso") | — |
+| ligado | sim | `NotifWristSub` | — |
+| ligado | **não** | `NotifNoHr` ("Sem FC do pulso") | — |
+| ao **ligar** (desligado → ligado) | **não** | `NotifNoHr` | `NotifNoHr`, se `WatchUi has :showToast` |
+
+- **Sub-rótulo é o aviso permanente**: cada vez que o usuário abre Lembretes com o ajuste ligado e sem FC, o item mostra "Sem FC do pulso" no lugar da explicação. Não há toast ao abrir o menu (seria repetitivo a cada visita).
+- **Toast só no momento de ligar**, para a causa e o efeito ficarem juntos. Sem `showToast`, o sub-rótulo basta.
+- **O toggle fica ligado** mesmo sem FC: é escolha explícita do usuário, e a falta de amostra pode ser momentânea (sensor ainda lendo ao abrir, relógio recém-colocado). Toggle nativo que desliga sozinho parece defeito. O sub-rótulo explica por que os lembretes podem não vir.
+- Sem vibração nem confirmação (reversível com o mesmo toque).
+- Sub-rótulo de Lembretes em Ajustes **não** muda (continua ligado / desligado / pausado): o aviso fica onde está o ajuste.
+
+### Navegação
+Igual à tabela v1.1.0 acima: UP/DOWN ou swipe navegam; START / botão de cima / toque alternam; BACK / botão de baixo / swipe para a direita voltam. FR255 e FR255 Music: tudo pelos botões. vívoactive 6 (sem MENU): o caminho é Opções → Ajustes → Lembretes, sem depender de `onMenu`.
+
+### Variações por aparelho
+Nenhuma: os 65 ids têm FC no pulso (parecer, seção 1), então o item aparece em todos, sem `Caps`. Fonte e layout são do Menu2 nativo. Em MIP e AMOLED o toast e o sub-rótulo são do sistema.
+
+### Strings v1.3.0 deste arquivo (pior caso 218×218)
+
+| ID | Status | Posição | Limite | Escopo | Sugestão EN / PT / ES |
+|---|---|---|---|---|---|
+| `NotifWrist` | **nova** | item 4 de Lembretes | ≤ 14 | app | "On wrist only" (13) / "Só no pulso" (11) / "Solo en muñeca" (14) |
+| `NotifWristSub` | **nova** | sub-rótulo do item 4 | ≤ 18 | app | "Uses wrist HR" (13) / "Usa a FC do pulso" (17) / "Usa FC de muñeca" (16) |
+| `NotifNoHr` | **nova** | sub-rótulo de aviso e toast ao ligar | ≤ 18 | app | "No wrist HR" (11) / "Sem FC do pulso" (15) / "Sin FC de muñeca" (16) |
+
+- "FC" / "HR" seguem o vocabulário do próprio relógio ("FC no pulso", "Wrist Heart Rate"), que o usuário encontra em Configurações → Sensores.
+- DE/FR/IT: a Localização define dentro dos mesmos limites (sugestão de termo: o nome que o relógio usa para a FC no pulso naquele idioma).
+- Nenhuma string com `scope="background"`: o background não mostra nada novo.

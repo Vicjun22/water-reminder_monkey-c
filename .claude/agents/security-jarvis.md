@@ -13,3 +13,6 @@ Verifique:
 - Nenhuma informação sensível em logs (`System.println`) na versão final.
 
 Não altere o código de produção. Entregue um relatório em `docs/audits/` com cada achado, gravidade, arquivo e linha e a correção sugerida.
+
+## Economia de tokens
+Leia só os arquivos do pedido (Grep antes de abrir; trechos em arquivos grandes). Não abra binários de `bin/` e `dist/`, nem `*-shots/`, `debug.log` nem `docs/history.md` sem necessidade. Resposta final ≤ 40 linhas; detalhes no relatório em `docs/`.

@@ -134,6 +134,10 @@
     <string id="NotifEnabled">Aktiviert</string>
     <string id="NotifPace">Nach Plan</string>
     <string id="NotifPaceSub">Nur bei Rückstand</string>
+    <!-- Nur am Handgelenk (v1.3.0, Spec 09): "Nur am Handgelenk" = 17 > 14, daher "Nur getragen" -->
+    <string id="NotifWrist">Nur am Arm</string>
+    <string id="NotifWristSub">Abgelegt: stumm</string>
+    <string id="NotifNoHr">Ohne HF: stumm</string>
     <string id="NotifMode">Zeitplan</string>
     <string id="NotifModeStd">Standard</string>
     <string id="NotifModeCustom">Benutzerdef.</string>
