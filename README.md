@@ -4,21 +4,25 @@ Este repositório contém o **Water Reminder**, um aplicativo de lembrete de ág
 
 O aplicativo é **100% offline**: não usa internet, não se conecta ao celular e nenhum dado sai do relógio.
 
+Disponível na [Connect IQ Store](https://apps.garmin.com/apps/13c511b6-91db-4944-96fe-d0f0e259b564).
+
 ## Objetivo
 
-O objetivo deste projeto é construir um aplicativo de hidratação completo e com qualidade de loja para o ecossistema Garmin Connect IQ, com telas adaptadas a cada tamanho de tela redonda, suporte a botões e toque, três idiomas e o menor consumo possível de bateria e memória.
+O objetivo deste projeto é construir um aplicativo de hidratação completo e com qualidade de loja para o ecossistema Garmin Connect IQ, com telas adaptadas a cada tamanho de tela redonda, suporte a botões e toque, seis idiomas e o menor consumo possível de bateria e memória.
 
 ## Funcionalidades
 
 - Tela principal com o total bebido / meta do dia, anel de progresso, percentual real (inclusive acima de 100%) e sequência de dias
-- Registro de água pela garrafa favorita, opções rápidas ou quantidade personalizada
+- Registro de água pela garrafa favorita, quantidades rápidas (até 6, editáveis em Ajustes → Quantidades) ou quantidade personalizada
 - Atalho: segurar START por 1,5 s (ou toque longo na tela) adiciona a garrafa favorita
-- Desfazer: aviso de 4 s logo após cada registro e item Desfazer no menu (até 5 registros do dia)
+- Desfazer: aviso de 4 s logo após cada registro (BACK ou toque desfaz)
+- Lista **Hoje**: cada registro do dia com a hora; qualquer um pode ser apagado
 - Meta diária pelo peso (35 ml por kg), manual ou inteligente (+500 ml por hora de treino, até +1.500 ml por dia)
 - Animações com vibração ao bater a meta do dia e ao alcançar a melhor sequência; som de cada conquista à escolha do usuário (Ajustes → Sons), em todos os relógios menos vívoactive 5/6
 - Conquistas em 5 páginas com scroll infinito: sequências (e quanto falta para o recorde), gráfico de 7 dias com a linha da meta, calendário de 30 dias, medalhas (7, 30, 100 e 365 dias; 100 L bebidos) e estatísticas
-- Lembretes com o app fechado: horário padrão (8h às 22h, de 1 em 1 hora) ou personalizado, com botão "+ garrafa" direto na notificação
+- Lembretes com o app fechado: horário padrão (8h às 22h, de 1 em 1 hora) ou personalizado, com os botões "+ garrafa" e "+ copo pequeno" direto na notificação; dias ativos da semana e "Pausar hoje"
 - Lembretes inteligentes: por ritmo (só quando você está atrasado), silenciosos em "Não perturbe", no horário de sono, durante um treino, depois que a meta foi batida e logo após um registro
+- **Só no pulso** (opcional, desligado por padrão): sem lembretes com o relógio fora do pulso ou carregando
 - Resumo da noite, 1 hora antes do fim dos lembretes: quanto falta para a meta ou para um novo recorde
 - Marcador de ritmo no anel e no glance: onde você deveria estar agora
 - Pergunta pós-treino para registrar a água bebida durante a atividade
@@ -59,7 +63,7 @@ O aplicativo segue o idioma do relógio: **Inglês**, **Português**, **Espanhol
 | -------------- | ---------- | ------------------------------------------------------------ |
 | Monkey C       | SDK 9.3.0  | [Connect IQ Docs](https://developer.garmin.com/connect-iq/)  |
 | Connect IQ SDK | 9.3.0      | [SDK Download](https://developer.garmin.com/connect-iq/sdk/) |
-| API mínima     | 5.2.0      | [API Docs](https://developer.garmin.com/connect-iq/api-docs/) |
+| API mínima     | 5.1.0      | [API Docs](https://developer.garmin.com/connect-iq/api-docs/) |
 | VS Code        | Última     | [VS Code Docs](https://code.visualstudio.com/docs)           |
 | Java           | JDK 17     | [Java Docs](https://docs.oracle.com/en/java/javase/17/)      |
 
@@ -96,7 +100,13 @@ monkeydo bin/test.prg fr255 /t
 
 ## Build
 
-Para gerar o pacote da Connect IQ Store, use no VS Code `Ctrl+Shift+P` → `Monkey C: Export Project`. O arquivo `.iq` gerado é o que deve ser enviado no Developer Dashboard da Garmin.
+Para gerar o pacote da Connect IQ Store, use no VS Code `Ctrl+Shift+P` → `Monkey C: Export Project`, ou pela linha de comando:
+
+```bash
+monkeyc -e -f monkey.jungle -o dist/WaterReminder.iq -y <caminho>/developer_key -r -l 3 -w
+```
+
+O arquivo `.iq` gerado é o que deve ser enviado no Developer Dashboard da Garmin (a pasta `dist/` fica fora do git).
 
 ## A organização do repositório
 
@@ -111,6 +121,7 @@ water-reminder_monkey-c
 │  ├─ market
 │  ├─ reviews
 │  ├─ screens
+│  ├─ store
 │  └─ tests
 ├─ resources
 ├─ resources-por / -spa / -deu / -fre / -ita
@@ -133,11 +144,14 @@ Onde:
   - `reviews` contém as revisões de código limpo.
   - `tests` contém os relatórios de teste no simulador.
   - `screens` contém as especificações de cada tela (layout, navegação por botão e toque, textos).
-  - `strings.md` contém a tabela de textos nos três idiomas e os limites de caracteres.
+  - `store` contém os textos da página da loja nos 6 idiomas.
+  - `strings.md` contém a tabela de textos nos seis idiomas e os limites de caracteres.
+  - `history.md` guarda o histórico completo das decisões até a 1.2.0; os pareceres técnicos de cada versão ficam em arquivos próprios (ex.: `sounds-1.2.0.md`, `offwrist-1.3.0.md`).
+  - `token-economy.md` reúne as regras para gastar menos tokens no desenvolvimento com agentes.
   - `extending.md` explica como adicionar novos dispositivos e novos idiomas.
 - `resources` contém os textos em inglês (idioma padrão) e o ícone base.
-- `resources-por` e `resources-spa` contêm os textos em português e espanhol.
-- `resources-<dispositivo>` contém o ícone no tamanho de cada dispositivo.
+- `resources-por`, `-spa`, `-deu`, `-fre` e `-ita` contêm os textos em português, espanhol, alemão, francês e italiano.
+- `resources-iconNN` contém o ícone em cada tamanho (54 a 70 px), escolhido por dispositivo no `monkey.jungle`.
 - `source` contém o código Monkey C:
 
 ```text
@@ -146,19 +160,23 @@ source/
 ├── MainView.mc            # Tela principal (progresso, sequência, animações)
 ├── MainDelegate.mc        # Botões e toque da tela principal
 ├── AddWaterMenu.mc        # Menu de adicionar água
+├── TodayLog.mc            # Lista Hoje (registros do dia, apagar)
+├── QuickMenu.mc           # Ajustes → Quantidades
 ├── GoalPickerView.mc      # Seletor de valores (peso, meta, quantidade)
 ├── GoalPickerDelegate.mc  # Botões e toque do seletor
 ├── OptionsMenu.mc         # Menu de opções e submenu Meta
 ├── AchievementsView.mc    # Tela de conquistas
 ├── SettingsMenu.mc        # Menu de ajustes
 ├── NotifMenu.mc           # Menu de notificações
+├── SoundsMenu.mc          # Ajustes → Sons (escolha e prévia)
 ├── Store.mc               # Persistência, validação e migração de dados
 ├── WaterLogic.mc          # Regras de dia, sequência e meta (sem interface)
 ├── Reminder.mc            # Regras dos lembretes (usado em segundo plano)
 ├── ReminderService.mc     # Serviço de lembretes em segundo plano
+├── Wrist.mc               # Detecção de relógio fora do pulso (Só no pulso)
 ├── Feedback.mc            # Vibração e sons
 ├── Units.mc               # Conversão ml/oz e kg/lb
-├── Publish.mc            # Complicação de mostrador (progresso do dia)
+├── Publish.mc             # Complicação de mostrador (progresso do dia)
 ├── Workouts.mc            # Leitura dos treinos (meta inteligente e pós-treino)
 ├── WaterGlance.mc         # Glance (resumo no carrossel de widgets)
 ├── Caps.mc                # Recursos disponíveis por dispositivo
@@ -177,10 +195,14 @@ O aplicativo não se conecta à internet nem ao celular, e todos os dados ficam 
 | UserProfile   | Ler apenas o início e a duração dos treinos (meta inteligente e pós-treino) e o horário de sono (silenciar lembretes). Só o horário de início do último treino contado fica salvo no relógio, para não contá-lo duas vezes; nada é exibido nem sai do relógio |
 | ComplicationPublisher | Publicar o progresso do dia em % para os mostradores que você escolher |
 
+O ajuste opcional **Só no pulso** lê a frequência cardíaca do próprio relógio só na hora do lembrete, sem gravar nem enviar, e não precisa de permissão extra. Detalhes em [PRIVACY.md](PRIVACY.md).
+
 ## Próximas versões
 
-- [ ] Testes em relógios reais (Forerunner 255 e vívoactive) e beta fechado
-- [ ] Publicação da versão 1.0.0 na Connect IQ Store, com página nos 3 idiomas
+- [x] Publicação na Connect IQ Store (1.0.0 em diante), com página nos 6 idiomas
+- [ ] Testes em relógios reais (Só no pulso, sons no Forerunner 265, ordem dos botões)
+- [ ] "Por que não lembrou?": explicar no relógio por que um lembrete não saiu
+- [ ] Convite de avaliação na tela Versão
 
 ## Histórico de versões
 
