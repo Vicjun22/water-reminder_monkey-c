@@ -111,10 +111,13 @@ module Feedback {
 
     // Notes of a ToneProfile sound (spec 14, docs/sounds-1.2.0.md): pairs Hz, ms, all <= 1 s,
     // every note in the piezo-safe band 1500-4200 Hz. Built only when played, so nothing
-    // stays on the heap. Alert and Bird are imitations of the system tones: TONE_CANARY is
-    // silent on the FR265 firmware (1.2.1), while ToneProfile plays on every CUSTOM_TONES build.
+    // stays on the heap. Classic, Alert and Bird imitate the system tones: TONE_SUCCESS and
+    // TONE_CANARY are silent on the FR265 firmware (1.3.1), while ToneProfile plays on every
+    // CUSTOM_TONES build.
     function melody(tone as Number) as Array<Number> {
-        if (tone == WaterLogic.TONE_ALERT) {
+        if (tone == WaterLogic.TONE_CLASSIC) {
+            return [2093, 120, 3136, 220] as Array<Number>;
+        } else if (tone == WaterLogic.TONE_ALERT) {
             return [3136, 120, 2093, 60, 3136, 120, 2093, 60, 3136, 200] as Array<Number>;
         } else if (tone == WaterLogic.TONE_BIRD) {
             return [3520, 40, 4186, 40, 3520, 40, 4186, 40, 3951, 40, 4186, 40, 3729, 60]
@@ -133,15 +136,15 @@ module Feedback {
     // Plays a sound id (WaterLogic.TONE_*): only where the build enables app sounds,
     // never in the background. The callers decide about tones off / Do not disturb
     // (the preview in Settings > Sounds always plays: explicit request, no vibration).
-    // On firmware without ToneProfile a melody (10-13) plays the Classic tone instead and
-    // Alert / Bird play the system TONE_ALERT_HI / TONE_CANARY.
+    // On firmware without ToneProfile a melody (10-13) plays TONE_SUCCESS instead and
+    // Classic / Alert / Bird play the system TONE_SUCCESS / TONE_ALERT_HI / TONE_CANARY.
     function play(tone as Number) as Void {
         if (!Caps.SOUNDS || !(Attention has :playTone)) {
             return;
         }
-        // On CUSTOM_TONES builds every sound but Classic is a ToneProfile (system TONE_*
-        // may be silent there, e.g. TONE_CANARY on the FR265).
-        var profile = Caps.CUSTOM_TONES && tone >= WaterLogic.TONE_ALERT && (Attention has :ToneProfile);
+        // On CUSTOM_TONES builds every sound is a ToneProfile (system TONE_* may be silent
+        // there: TONE_SUCCESS and TONE_CANARY on the FR265, 1.3.1).
+        var profile = Caps.CUSTOM_TONES && tone >= WaterLogic.TONE_CLASSIC && (Attention has :ToneProfile);
         var custom = tone >= WaterLogic.TONE_FANFARE && tone <= WaterLogic.TONE_BELL;
         try {
             if (profile) {

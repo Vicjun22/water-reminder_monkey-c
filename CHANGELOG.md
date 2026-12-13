@@ -3,6 +3,11 @@
 Todas as mudanças relevantes do **Water Reminder** são registradas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.3.1] - 2026-12-13
+
+### Corrigido
+- Som **Clássico** mudo no Forerunner 265 (confirmado no relógio real): nos relógios com melodias próprias, agora toca como melodia, igual aos outros sons. Sem mudança nos dados.
+
 ## [1.3.0] - 2026-12-13
 
 ### Adicionado
