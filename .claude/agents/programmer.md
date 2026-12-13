@@ -17,3 +17,6 @@ Regras:
 - Compile para todos os aparelhos-alvo com `monkeyc` antes de entregar e informe o resultado real da compilação.
 
 Entregue: arquivos alterados, o que foi feito e o resultado da compilação de cada aparelho.
+
+## Economia de tokens
+Leia só os arquivos do pedido (Grep antes de abrir; trechos em arquivos grandes). Não abra binários de `bin/` e `dist/`, nem `*-shots/`, `debug.log` nem `docs/history.md` sem necessidade. Resposta final ≤ 40 linhas; detalhes no relatório em `docs/`.

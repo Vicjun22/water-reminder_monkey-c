@@ -1,6 +1,8 @@
-# Página da loja (Connect IQ Store), versão 1.2.0
+# Página da loja (Connect IQ Store), versão 1.3.0
 
-Autor: agente `localization`. Data: 2026-12-09; seção 1.2.0 em 2026-12-10.
+Autor: agente `localization`. Data: 2026-12-09; seção 1.2.0 em 2026-12-10; seção 1.3.0 em 2026-12-13.
+
+**Versão 1.3.0 (2026-12-13):** nova pergunta na FAQ da descrição ("Liguei 'Só no pulso' e não recebo lembretes?": FC no pulso desligada; relógio fora do pulso/parado; carregando), com o nome do ajuste igual ao do app em cada idioma (`NotifWrist`). Para manter ≤ 3950 sem medir de novo o texto inteiro, cada idioma foi ajustado por **diferença contada** (FAQ nova menos cortes, quebra de linha = 1), sobre os tamanhos medidos na 1.2.0: EN +163 (sem cortes) → ≤ 3762; PT +150 − 17 ("água durante ele" no pós-treino) → ≤ 3932; ES +131 − 139 → ≤ 3941; DE +131 − 119 → ≤ 3936; FR +144 − 117 → ≤ 3938; IT +143 − 111 → ≤ 3936. Cortes em ES/DE/FR/IT: linha "Tus datos se conservan…" e equivalentes (fica em EN/PT; é a regra permanente, mas o argumento mais fraco da descrição), "direto/directamente/direkt/directement/direttamente" no lembrete, "para cada um" nos sons (DE/FR/IT), resposta da FAQ de som encurtada (ES/DE/FR/IT) e trechos redundantes (ES: "durante él", controle por toque, permissão; DE: "auch", "aktiviert"→"an", toque longo; FR/IT: toque longo; IT: "ogni"). Recontar com ferramenta antes de colar, por segurança. Novidades da 1.3.0 na seção 5.
 
 **Versão 1.2.0 (2026-12-10):** a descrição completa (seção 3) passou a ser a da 1.2.0, com os argumentos nas primeiras linhas (não acorda de madrugada, calado no treino, não lembra logo após registrar), FAQ curta ("Por que não recebi lembrete?", "Por que o aviso não tem som?", "Como trocar ml/oz?"), sons escolhidos por evento em todos os relógios menos vívoactive (substitui "sons só nos Forerunner") e linha final pedindo avaliação, sem incentivo (`docs/market/2026-12-10-top1.md`, B2/B3/B6). Para caber em 4000, saíram da descrição: o item "Silencioso durante treinos…" (coberto pelas primeiras linhas e pela FAQ), "Tela principal…", "O dia vira sozinho…", o item ml/oz (coberto pela FAQ) e "lista completa nesta página"; resumo da noite, complicação e privacidade ficaram mais curtos. Tamanhos medidos (caracteres, quebras de linha contadas como 1): EN 3575–3599, PT 3775–3799, ES 3937–3949, DE 3918–3924, FR 3905–3911, IT 3900–3904 (todas ≤ 3950). A descrição da 1.1.0 está no histórico do git (commit `fa222a5`). Novidades da 1.2.0 na seção 5.
 Fontes: CLAUDE.md, README.md, CHANGELOG.md (0.4.2 a 0.6.0), `docs/market/2026-12-09-hidratacao.md`, `manifest.xml` e os `strings.xml` dos 3 idiomas.
@@ -18,7 +20,7 @@ Como usar este arquivo:
 3. **Complicação**: escrita como "para mostradores compatíveis, como o Face It e mostradores Connect IQ que aceitam complicações". Não prometemos os mostradores nativos da Garmin.
 4. **Lista de aparelhos**: a descrição cita as famílias (65 modelos); a própria loja mostra a lista oficial a partir do manifest.
 5. **Termos de sistema**: PT "Não perturbe", ES "No molestar" (nomes usados nos relógios Garmin). Glance: PT "resumo (glance)", ES "vistazo (glance)". Mostrador: ES "esfera", como no Garmin em espanhol. DE: "Nicht stören", "Übersicht (Glance)", "Zifferblatt". FR: "Ne pas déranger", "résumé (glance)", "cadran". IT: "Non disturbare", "riepilogo (glance)", "quadrante". O nome Garmin de glance em DE/FR/IT deve ser confirmado num relógio nesses idiomas; por isso aparece sempre "(Glance)" ao lado.
-6. **Idiomas**: as descrições completas dos 6 idiomas listam os 6 idiomas do app (atualizado na 1.1.0). A seção 5b (1.0.0) fica como histórico.
+6. **Idiomas**: as descrições completas dos 6 idiomas listam os 6 idiomas do app (atualizado na 1.1.0). A seção 5c (1.0.0) fica como histórico.
 7. **Tratamento**: DE usa "du" (tom atual das lojas e do marketing Garmin em alemão); FR usa "vous" (como a Garmin em francês); IT usa "tu" (como os manuais Garmin em italiano: "premi", "tieni premuto").
 8. **Sem tela de toque**: a descrição diz "relógios sem tela de toque" em vez de citar o Forerunner 255, porque a 1.1.0 inclui outros aparelhos só com botões.
 
@@ -68,6 +70,7 @@ Log a drink with one press and build a streak of days with your goal reached. Ev
 
 QUICK ANSWERS
 Why didn't I get a reminder? None is sent outside your hours or active days, when paused today, in Do Not Disturb or sleep hours, during a workout, once your goal is reached, when you're on pace or if you drank less than one interval ago.
+Turned on "On wrist only" and get no reminders? Check that wrist heart rate is on. No reminder is sent while the watch is off your wrist, lying still or charging.
 Why does the reminder have no sound? Reminder sound and vibration follow your watch's alert settings; the app can't change them.
 How do I switch between ml and oz? Settings, Units: automatic (follows your watch), metric or imperial.
 
@@ -126,6 +129,7 @@ Registre em um clique e mantenha uma sequência de dias com a meta batida. Tudo 
 
 PERGUNTAS RÁPIDAS
 Por que não recebi lembrete? Não há lembrete fora do horário ou dos dias ativos, com "Pausar hoje", no "Não perturbe" ou no horário de sono, durante um treino, com a meta batida, quando você está no ritmo ou se bebeu há menos de um intervalo.
+Liguei "Só no pulso" e não recebo lembretes? Confira se a FC no pulso está ligada. Não há lembrete com o relógio fora do pulso, parado ou carregando.
 Por que o aviso não tem som? O som e a vibração dos lembretes seguem os alertas do relógio; o app não consegue mudá-los.
 Como trocar ml/oz? Em Ajustes, Unidades: automático (segue o relógio), métrico ou imperial.
 
@@ -143,7 +147,7 @@ LEMBRETES INTELIGENTES
 METAS QUE ACOMPANHAM SEU TREINO
 • Meta diária pelo peso (35 ml por kg) ou manual
 • Meta dinâmica (opcional): soma 500 ml por hora de treino, até 1.500 ml por dia
-• Ao terminar um treino, uma notificação pergunta se você bebeu água durante ele, com um botão para registrar sua garrafa
+• Ao terminar um treino, uma notificação pergunta se você bebeu, com um botão para registrar sua garrafa
 
 CONQUISTAS
 • Sequência atual e melhor sequência, com aviso quando o recorde está perto
@@ -184,7 +188,8 @@ Registra con una sola pulsación y mantén una racha de días con la meta cumpli
 
 PREGUNTAS RÁPIDAS
 ¿Por qué no recibí un recordatorio? No hay avisos fuera de tu horario o de los días activos, con "Pausar hoy", en "No molestar" o en tu horario de sueño, durante un entrenamiento, con la meta cumplida, si vas al ritmo o si bebiste hace menos de un intervalo.
-¿Por qué el aviso no tiene sonido? El sonido y la vibración de los recordatorios siguen las alertas del reloj; la app no puede cambiarlos.
+¿"Solo en muñeca" activado y sin avisos? Activa la FC de muñeca; con el reloj quieto, fuera de la muñeca o cargando no hay avisos.
+¿Por qué el aviso no tiene sonido? El sonido y la vibración siguen las alertas del reloj; la app no puede cambiarlos.
 ¿Cómo cambio entre ml y oz? En Ajustes, Unidades: automático (según el reloj), métrico o imperial.
 
 REGISTRO RÁPIDO
@@ -195,13 +200,13 @@ REGISTRO RÁPIDO
 RECORDATORIOS INTELIGENTES
 • Los recordatorios funcionan con la app cerrada: cada hora de 8:00 a 22:00, o con el inicio, el fin, el intervalo (de 30 min a 3 h) y los días activos que elijas. ¿Un descanso? "Pausar hoy"
 • Por ritmo (activado por defecto): solo te avisa cuando vas por detrás del ritmo esperado del día
-• Registra tu botella o una cantidad menor directamente desde el recordatorio
+• Registra tu botella o una cantidad menor desde el recordatorio
 • Resumen de la noche, 1 hora antes del fin de los recordatorios: cuánto falta o un récord de racha a tu alcance. Como máximo una vez al día
 
 METAS QUE SIGUEN TU ENTRENAMIENTO
 • Meta diaria según tu peso (35 ml por kg) o manual
 • Meta dinámica (opcional): suma 500 ml por hora de entrenamiento, hasta 1500 ml al día
-• Al terminar un entrenamiento, una notificación te pregunta si bebiste durante él, con un botón para registrar tu botella
+• Al terminar un entrenamiento, una notificación te pregunta si bebiste, con un botón para registrar tu botella
 
 LOGROS
 • Racha actual y mejor racha, con un aviso cuando el récord está cerca
@@ -216,15 +221,14 @@ SIEMPRE A LA VISTA
 • Complicación con el progreso del día (%) para esferas compatibles (Face It, esferas Connect IQ)
 
 HECHO PARA TU RELOJ
-• Control completo con botones y con pantalla táctil: en los relojes sin pantalla táctil, todo funciona con los botones
+• Control completo con botones y pantalla táctil; sin pantalla táctil, todo funciona con los botones
 • Español, inglés, portugués, alemán, francés e italiano, según el idioma del reloj
-• Tus datos se conservan al actualizar la app
 
 DISPOSITIVOS COMPATIBLES
 Forerunner, fēnix, epix, Enduro, Instinct 3 AMOLED, MARQ, D2, Descent, Venu, vívoactive, Approach (65 modelos)
 
 PRIVACIDAD
-Water Reminder es 100 % sin conexión. Nunca se conecta al teléfono ni a internet, y ningún dato sale del reloj. La app no pide el permiso de comunicación: puedes comprobarlo en la lista de permisos de esta página.
+Water Reminder es 100 % sin conexión. Nunca se conecta al teléfono ni a internet, y ningún dato sale del reloj. La app no pide el permiso de comunicación (ver permisos en esta página).
 • Permisos: segundo plano (recordatorios), notificaciones, perfil de usuario (solo horarios de entrenamiento y de sueño, nunca mostrados ni compartidos) y publicación de complicaciones (solo el % del día)
 
 ¿Te gusta Water Reminder? Califícala en esta página: ayuda a que otras personas la encuentren.
@@ -242,18 +246,19 @@ Erfasse ein Getränk mit einem Tastendruck und baue eine Serie von Tagen mit err
 
 KURZE ANTWORTEN
 Warum kam keine Erinnerung? Es gibt keine außerhalb deiner Zeiten oder aktiven Tage, bei „Heute Pause“, bei „Nicht stören“ oder in der Schlafenszeit, während eines Trainings, nach Erreichen des Ziels, wenn du im Plan liegst oder vor weniger als einem Intervall getrunken hast.
-Warum hat die Erinnerung keinen Ton? Ton und Vibration folgen den Alarmeinstellungen der Uhr; die App kann sie nicht ändern.
+„Nur am Arm“ an, aber keine Erinnerung? Prüfe, ob die HF-Messung am Handgelenk an ist. Abgelegt oder beim Laden: keine Erinnerung.
+Warum hat die Erinnerung keinen Ton? Ton und Vibration folgen den Alarmeinstellungen der Uhr, nicht der App.
 Wie wechsle ich zwischen ml und oz? Einstellungen, Einheiten: automatisch (wie die Uhr), metrisch oder imperial.
 
 SCHNELL ERFASSEN
-• Halte START 1,5 Sekunden gedrückt (oder berühre und halte den Bildschirm), um deine Lieblingsflasche hinzuzufügen
+• Halte START 1,5 Sekunden gedrückt (oder den Bildschirm), um deine Lieblingsflasche hinzuzufügen
 • Oder öffne Trinken und wähle deine Flasche, eine deiner Schnellmengen (in den Einstellungen änderbar) oder eine eigene Menge
 • Versehentlich erfasst? Direkt danach rückgängig machen oder einen beliebigen Eintrag in der Liste „Heute“ (mit Uhrzeit) löschen
 
 INTELLIGENTE ERINNERUNGEN
-• Erinnerungen funktionieren auch bei geschlossener App: stündlich von 8 bis 22 Uhr oder mit eigenem Beginn, Ende, Intervall (30 Min. bis 3 Std.) und aktiven Tagen. Pause nötig? „Heute Pause“
-• Nach Plan (standardmäßig aktiviert): Du wirst nur erinnert, wenn du hinter dem erwarteten Tagesverlauf liegst
-• Erfasse deine Flasche oder eine kleinere Menge direkt aus der Erinnerung
+• Erinnerungen funktionieren bei geschlossener App: stündlich von 8 bis 22 Uhr oder mit eigenem Beginn, Ende, Intervall (30 Min. bis 3 Std.) und aktiven Tagen. Pause nötig? „Heute Pause“
+• Nach Plan (standardmäßig an): Du wirst nur erinnert, wenn du hinter dem erwarteten Tagesverlauf liegst
+• Erfasse deine Flasche oder eine kleinere Menge aus der Erinnerung
 • Abendübersicht 1 Stunde vor Ende der Erinnerungen: wie viel noch fehlt oder ein Serienrekord in Reichweite. Höchstens einmal am Tag
 
 ZIELE, DIE SICH DEINEM TRAINING ANPASSEN
@@ -266,7 +271,7 @@ ERFOLGE
 • Diagramm der letzten 7 Tage mit Ziellinie und ein 30-Tage-Kalender
 • Medaillen: Serien von 7, 30, 100 und 365 Tagen und 100 L Wasser
 • Statistiken: 7-Tage-Durchschnitt, Gesamtmenge, Tage mit erreichtem Ziel (letzte 30) und dein bester Tag
-• Animation und Vibration bei erreichtem Ziel, neuem Rekord oder neuer Medaille, mit dem Ton deiner Wahl für jedes Ereignis: vorher anhören oder „Kein Ton“ wählen (Einstellungen, Töne; nicht auf vívoactive)
+• Animation und Vibration bei erreichtem Ziel, neuem Rekord oder neuer Medaille, mit dem Ton deiner Wahl: vorher anhören oder „Kein Ton“ wählen (Einstellungen, Töne; nicht auf vívoactive)
 
 IMMER IM BLICK
 • Übersicht (Glance) mit dem heutigen Stand, deinem Plan-Status und der Uhrzeit der nächsten Erinnerung
@@ -276,7 +281,6 @@ IMMER IM BLICK
 FÜR DEINE UHR GEMACHT
 • Volle Bedienung per Tasten und Touch; ohne Touchscreen geht alles mit den Tasten
 • Deutsch, Englisch, Französisch, Italienisch, Portugiesisch und Spanisch, je nach Sprache der Uhr
-• Deine Daten bleiben bei App-Updates erhalten
 
 KOMPATIBLE GERÄTE
 Forerunner, fēnix, epix, Enduro, Instinct 3 AMOLED, MARQ, D2, Descent, Venu, vívoactive, Approach (65 Modelle)
@@ -300,18 +304,19 @@ Enregistrez d'une seule pression et enchaînez les jours avec l'objectif atteint
 
 QUESTIONS RAPIDES
 Pourquoi pas de rappel ? Aucun rappel hors de vos heures ou jours actifs, en « Pause du jour », en « Ne pas déranger » ou pendant le sommeil, pendant un entraînement, objectif atteint, si vous êtes dans le rythme ou si vous avez bu il y a moins d'un intervalle.
-Pourquoi le rappel est-il sans son ? Le son et la vibration des rappels suivent les alertes de la montre ; l'app ne peut pas les modifier.
+« Si portée » activé et aucun rappel ? Vérifiez que la FC au poignet est activée. Aucun rappel si la montre est retirée, immobile ou en charge.
+Pourquoi le rappel est-il sans son ? Le son et la vibration des rappels suivent les alertes de la montre, pas l'app.
 Comment passer de ml à oz ? Paramètres, Unités : automatique (selon la montre), métrique ou impérial.
 
 SAISIE RAPIDE
-• Maintenez START 1,5 seconde (ou maintenez le doigt sur l'écran) pour ajouter votre gourde favorite
+• Maintenez START 1,5 seconde (ou le doigt sur l'écran) pour ajouter votre gourde favorite
 • Ou ouvrez Ajout d'eau : votre gourde, une quantité rapide (modifiable dans Paramètres) ou personnalisée
 • Une erreur ? Annulez juste après, ou supprimez n'importe quelle prise de la liste Aujourd'hui, avec son heure
 
 RAPPELS INTELLIGENTS
 • Les rappels fonctionnent même app fermée : toutes les heures de 8 h à 22 h, ou avec vos propres début, fin, intervalle (30 min à 3 h) et jours actifs. Une pause ? « Pause du jour »
 • Rythme (activé par défaut) : un rappel seulement si vous êtes en retard sur le rythme prévu
-• Enregistrez votre gourde ou une quantité plus petite directement depuis le rappel
+• Enregistrez votre gourde ou une quantité plus petite depuis le rappel
 • Résumé du soir, 1 heure avant la fin des rappels : ce qu'il reste, ou un record de série à portée. Une fois par jour au plus
 
 DES OBJECTIFS QUI SUIVENT VOTRE ENTRAÎNEMENT
@@ -324,7 +329,7 @@ RÉUSSITES
 • Graphique des 7 derniers jours avec la ligne d'objectif, et calendrier de 30 jours
 • Médailles : séries de 7, 30, 100 et 365 jours, et 100 L d'eau
 • Statistiques : moyenne sur 7 jours, total bu, jours avec objectif atteint sur 30 jours et meilleur jour
-• Animation et vibration pour l'objectif, un nouveau record ou une médaille, avec le son de votre choix pour chacun : écoutez-le ou choisissez « Aucun son » (Paramètres, Sons ; sauf vívoactive)
+• Animation et vibration pour l'objectif, un nouveau record ou une médaille, avec le son de votre choix : écoutez-le ou choisissez « Aucun son » (Paramètres, Sons ; sauf vívoactive)
 
 TOUJOURS EN VUE
 • Résumé (glance) avec le bilan du jour, votre rythme et l'heure du prochain rappel
@@ -334,7 +339,6 @@ TOUJOURS EN VUE
 CONÇU POUR VOTRE MONTRE
 • Contrôle complet par boutons et écran tactile ; sans écran tactile, tout se fait aux boutons
 • Français, anglais, allemand, italien, portugais et espagnol, selon la langue de la montre
-• Vos données sont conservées lors des mises à jour de l'app
 
 APPAREILS COMPATIBLES
 Forerunner, fēnix, epix, Enduro, Instinct 3 AMOLED, MARQ, D2, Descent, Venu, vívoactive, Approach (65 modèles)
@@ -358,23 +362,24 @@ Registra con una sola pressione e costruisci una serie di giorni con l'obiettivo
 
 DOMANDE RAPIDE
 Perché non ho ricevuto un promemoria? Non arriva fuori dalle tue ore o dai giorni attivi, con "Pausa oggi", in "Non disturbare" o nelle ore di sonno, durante un allenamento, a obiettivo raggiunto, se sei in ritmo o se hai bevuto meno di un intervallo fa.
-Perché il promemoria non ha suono? Suono e vibrazione dei promemoria seguono gli avvisi dell'orologio; l'app non può modificarli.
+"Solo al polso" attivo e nessun promemoria? Verifica che la FC al polso sia attiva. Nessun promemoria con l'orologio tolto, fermo o in carica.
+Perché il promemoria non ha suono? Suono e vibrazione dei promemoria seguono gli avvisi dell'orologio, non l'app.
 Come passo da ml a oz? Impostazioni, Unità: automatico (come l'orologio), metrico o imperiale.
 
 REGISTRAZIONE RAPIDA
-• Tieni premuto START per 1,5 secondi (o tieni il dito sullo schermo) per aggiungere la tua borraccia preferita
+• Tieni premuto START per 1,5 secondi (o il dito sullo schermo) per aggiungere la tua borraccia preferita
 • Oppure apri Bere acqua e scegli la borraccia, una delle tue quantità rapide (modificabili in Impostazioni) o una quantità personalizzata
 • Registrato per errore? Annulla subito dopo, oppure elimina qualsiasi registrazione dall'elenco Oggi, con l'ora
 
 PROMEMORIA INTELLIGENTI
 • I promemoria funzionano anche con l'app chiusa: ogni ora dalle 8 alle 22, oppure con inizio, fine, intervallo (da 30 min a 3 h) e giorni attivi scelti da te. Una pausa? "Pausa oggi"
 • Ritmo (attivo di default): ricevi un promemoria solo se sei indietro rispetto al ritmo previsto
-• Registra la borraccia o una quantità minore direttamente dal promemoria
+• Registra la borraccia o una quantità minore dal promemoria
 • Riepilogo serale, 1 ora prima della fine dei promemoria: quanto manca o un record di serie a portata di mano. Al massimo una volta al giorno
 
 OBIETTIVI CHE SEGUONO IL TUO ALLENAMENTO
 • Obiettivo giornaliero in base al peso (35 ml per kg) o manuale
-• Obiettivo auto (facoltativo): aggiunge 500 ml per ogni ora di allenamento, fino a 1.500 ml al giorno
+• Obiettivo auto (facoltativo): aggiunge 500 ml per ora di allenamento, fino a 1.500 ml al giorno
 • Dopo un allenamento, una notifica ti chiede se hai bevuto, con un pulsante per registrare la borraccia
 
 TRAGUARDI
@@ -382,7 +387,7 @@ TRAGUARDI
 • Grafico degli ultimi 7 giorni con la linea dell'obiettivo e calendario di 30 giorni
 • Medaglie: serie di 7, 30, 100 e 365 giorni e 100 L d'acqua
 • Statistiche: media di 7 giorni, totale bevuto, giorni con obiettivo raggiunto su 30 e giorno migliore
-• Animazione e vibrazione per l'obiettivo, un nuovo record o una medaglia, con il suono che scegli per ognuno: ascolta l'anteprima o scegli "Nessun suono" (Impostazioni, Suoni; non su vívoactive)
+• Animazione e vibrazione per l'obiettivo, un nuovo record o una medaglia, con il suono che scegli: ascolta l'anteprima o scegli "Nessun suono" (Impostazioni, Suoni; non su vívoactive)
 
 SEMPRE IN VISTA
 • Riepilogo (glance) con il resoconto di oggi, il tuo ritmo e l'ora del prossimo promemoria
@@ -392,7 +397,6 @@ SEMPRE IN VISTA
 FATTO PER IL TUO OROLOGIO
 • Controllo completo con tasti e touchscreen; senza touchscreen tutto funziona con i tasti
 • Italiano, inglese, francese, tedesco, portoghese e spagnolo, in base alla lingua dell'orologio
-• I tuoi dati restano anche dopo gli aggiornamenti dell'app
 
 DISPOSITIVI COMPATIBILI
 Forerunner, fēnix, epix, Enduro, Instinct 3 AMOLED, MARQ, D2, Descent, Venu, vívoactive, Approach (65 modelli)
@@ -427,6 +431,8 @@ Permissions and why the app uses them:
 • Notifications: shows the reminders, the evening summary and the post-workout question.
 • User profile: reads only the start time and duration of your workouts (for the smart goal and the post-workout question) and the sleep hours set on your watch (to keep reminders silent while you sleep). Your sleep hours are never stored or shown. From workouts, the app keeps on the watch only the start time of the last workout already counted, so it isn't counted twice. Nothing from your profile is shown or leaves the watch.
 • Complication publisher: shares only today's progress (%) with the watch faces you choose to use. No other data is shared.
+
+Optional "On wrist only" setting (off by default): when on, the app reads the watch's own heart rate only at reminder time, to skip reminders when the watch is off your wrist. The reading is never stored or sent, and it needs no extra permission.
 ```
 
 ### PT
@@ -439,6 +445,8 @@ Permissões e para que o app as usa:
 • Notificações: mostra os lembretes, o resumo da noite e a pergunta pós-treino.
 • Perfil do usuário: lê só o início e a duração dos treinos (para a meta dinâmica e a pergunta pós-treino) e o horário de sono configurado no relógio (para silenciar os lembretes enquanto você dorme). O horário de sono nunca é gravado nem exibido. Dos treinos, o app guarda no relógio só o horário de início do último treino já contado, para não contá-lo duas vezes. Nenhum dado do perfil é exibido nem sai do relógio.
 • Publicação de complicação: compartilha só o progresso do dia (%) com os mostradores que você escolher usar. Nenhum outro dado é compartilhado.
+
+Ajuste opcional "Só no pulso" (desligado por padrão): quando ligado, o app lê a FC do próprio relógio só na hora do lembrete, para não lembrar com o relógio fora do pulso. A leitura nunca é gravada nem enviada, e não precisa de permissão extra.
 ```
 
 ### ES
@@ -451,6 +459,8 @@ Permisos y para qué los usa la app:
 • Notificaciones: muestra los recordatorios, el resumen de la noche y la pregunta después del entrenamiento.
 • Perfil de usuario: lee solo el inicio y la duración de los entrenamientos (para la meta dinámica y la pregunta después del entrenamiento) y el horario de sueño configurado en el reloj (para silenciar los recordatorios mientras duermes). El horario de sueño nunca se guarda ni se muestra. De los entrenamientos, la app guarda en el reloj solo la hora de inicio del último entrenamiento ya contado, para no contarlo dos veces. Ningún dato del perfil se muestra ni sale del reloj.
 • Publicación de complicaciones: comparte solo el progreso del día (%) con las esferas que elijas usar. No se comparte ningún otro dato.
+
+Ajuste opcional "Solo en muñeca" (desactivado por defecto): si está activado, la app lee la FC del propio reloj solo en el momento del recordatorio, para no avisar con el reloj fuera de la muñeca. La lectura nunca se guarda ni se envía, y no requiere permisos adicionales.
 ```
 
 ### DE
@@ -463,6 +473,8 @@ Berechtigungen und wofür die App sie nutzt:
 • Benachrichtigungen: zeigt die Erinnerungen, die Abendübersicht und die Frage nach dem Training an.
 • Benutzerprofil: liest nur Startzeit und Dauer deiner Trainings (für das Auto-Ziel und die Frage nach dem Training) und die auf der Uhr eingestellte Schlafenszeit (damit die Erinnerungen stumm bleiben, während du schläfst). Die Schlafenszeit wird nie gespeichert oder angezeigt. Von den Trainings speichert die App auf der Uhr nur die Startzeit des zuletzt gezählten Trainings, damit es nicht doppelt gezählt wird. Nichts aus deinem Profil wird angezeigt oder verlässt die Uhr.
 • Komplikationen veröffentlichen: teilt nur den heutigen Fortschritt (%) mit den Zifferblättern, die du verwendest. Keine anderen Daten werden geteilt.
+
+Optionale Einstellung „Nur am Arm“ (standardmäßig aus): Wenn sie aktiv ist, liest die App die Herzfrequenz der Uhr nur zum Zeitpunkt der Erinnerung, um keine Erinnerung zu senden, wenn die Uhr nicht getragen wird. Der Wert wird nie gespeichert oder gesendet, und es ist keine zusätzliche Berechtigung nötig.
 ```
 
 ### FR
@@ -475,6 +487,8 @@ Autorisations et leur utilisation :
 • Notifications : affiche les rappels, le résumé du soir et la question après l'entraînement.
 • Profil utilisateur : lit uniquement l'heure de début et la durée de vos entraînements (pour l'objectif auto et la question après l'entraînement) et les heures de sommeil réglées sur la montre (pour garder les rappels silencieux pendant que vous dormez). Vos heures de sommeil ne sont jamais enregistrées ni affichées. Des entraînements, l'app conserve sur la montre uniquement l'heure de début du dernier entraînement déjà compté, pour ne pas le compter deux fois. Aucune donnée du profil n'est affichée ni ne quitte la montre.
 • Publication de complications : partage uniquement la progression du jour (%) avec les cadrans que vous choisissez d'utiliser. Aucune autre donnée n'est partagée.
+
+Réglage optionnel « Si portée » (désactivé par défaut) : s’il est activé, l’app lit la fréquence cardiaque de la montre uniquement au moment du rappel, pour ne pas vous rappeler quand la montre n’est pas portée. La mesure n’est jamais enregistrée ni envoyée, et aucune autorisation supplémentaire n’est nécessaire.
 ```
 
 ### IT
@@ -487,11 +501,67 @@ Autorizzazioni e a cosa servono:
 • Notifiche: mostra i promemoria, il riepilogo serale e la domanda dopo l'allenamento.
 • Profilo utente: legge solo l'ora di inizio e la durata degli allenamenti (per l'obiettivo auto e la domanda dopo l'allenamento) e le ore di sonno impostate sull'orologio (per tenere silenziosi i promemoria mentre dormi). Le ore di sonno non vengono mai salvate né mostrate. Degli allenamenti, l'app conserva sull'orologio solo l'ora di inizio dell'ultimo allenamento già conteggiato, per non contarlo due volte. Nessun dato del profilo viene mostrato o lascia l'orologio.
 • Pubblicazione di complicazioni: condivide solo l'avanzamento del giorno (%) con i quadranti che scegli di usare. Nessun altro dato viene condiviso.
+
+Impostazione facoltativa «Solo al polso» (disattivata per impostazione predefinita): se attiva, l’app legge la frequenza cardiaca dell’orologio solo al momento del promemoria, per non avvisarti quando l’orologio non è indossato. Il valore non viene mai salvato né inviato e non serve alcuna autorizzazione aggiuntiva.
 ```
 
 ---
 
-## 5. Novidades da versão 1.2.0 ("What's new")
+## 5. Novidades da versão 1.3.0 ("What's new")
+
+Sem ">" nem setas. Nomes iguais aos do app: `NotifWrist` (ajuste), `SetNotifications` (Lembretes/Alertas/Erinnerungen/Rappels/Promemoria), `ToneBird`/`ToneAlert`. Sons: "disponíveis" (não "tocam"), porque o Forerunner 265 e afins podem ter `TONE_*` mudo no relógio real (`docs/sounds-1.2.0.md`).
+
+### EN
+
+```text
+• New optional setting "On wrist only" (Reminders, in Settings; off by default): no reminders while the watch is off your wrist or charging
+• It uses your watch's wrist heart rate, so keep wrist heart rate on. Nothing is stored and nothing leaves the watch
+• Bird and Alert sounds now available on Forerunner 265 and other models
+```
+
+### PT
+
+```text
+• Novo ajuste opcional "Só no pulso" (Lembretes, em Ajustes; desligado por padrão): sem lembretes com o relógio fora do pulso ou carregando
+• Usa a FC no pulso do relógio, que precisa estar ligada. Nada é gravado e nada sai do relógio
+• Sons Pássaro e Alerta agora disponíveis no Forerunner 265 e em outros modelos
+```
+
+### ES
+
+```text
+• Nuevo ajuste opcional "Solo en muñeca" (Alertas, en Ajustes; desactivado por defecto): sin avisos con el reloj fuera de la muñeca o cargando
+• Usa la FC de muñeca del reloj, que debe estar activada. No se guarda nada y nada sale del reloj
+• Sonidos Pájaro y Alerta ahora disponibles en el Forerunner 265 y otros modelos
+```
+
+### DE
+
+```text
+• Neue optionale Einstellung „Nur am Arm“ (Erinnerungen, in den Einstellungen; standardmäßig aus): keine Erinnerungen, wenn die Uhr abgelegt ist oder lädt
+• Nutzt die Herzfrequenzmessung am Handgelenk, die aktiviert sein muss. Nichts wird gespeichert, nichts verlässt die Uhr
+• Töne „Vogel“ und „Alarm“ jetzt auch auf Forerunner 265 und weiteren Modellen verfügbar
+```
+
+### FR
+
+```text
+• Nouveau réglage facultatif « Si portée » (Rappels, dans Paramètres ; désactivé par défaut) : aucun rappel quand la montre est retirée ou en charge
+• Utilise la FC au poignet de la montre, qui doit rester activée. Rien n'est enregistré et rien ne quitte la montre
+• Sons Oiseau et Alerte désormais disponibles sur la Forerunner 265 et d'autres modèles
+```
+
+### IT
+
+```text
+• Nuova impostazione facoltativa "Solo al polso" (Promemoria, in Impostazioni; disattivata di default): nessun promemoria con l'orologio tolto o in carica
+• Usa la FC al polso dell'orologio, che deve essere attiva. Niente viene salvato e niente lascia l'orologio
+• Suoni Uccello e Avviso ora disponibili su Forerunner 265 e altri modelli
+```
+
+---
+
+## 5a. Novidades da versão 1.2.0 (histórico)
 
 Sem ">" nem setas (o campo recusa). Nomes iguais aos do app: Sons = `SetSounds`, Sem som = `ToneNone`.
 
@@ -557,7 +627,7 @@ Sem ">" nem setas (o campo recusa). Nomes iguais aos do app: Sons = `SetSounds`,
 
 ---
 
-## 5a. Novidades da versão 1.1.0 (histórico)
+## 5b. Novidades da versão 1.1.0 (histórico)
 
 ### EN
 
@@ -633,7 +703,7 @@ Sem ">" nem setas (o campo recusa). Nomes iguais aos do app: Sons = `SetSounds`,
 
 ---
 
-## 5b. Novidades da versão 1.0.0 (histórico)
+## 5c. Novidades da versão 1.0.0 (histórico)
 
 ### EN
 

@@ -3,6 +3,18 @@
 Todas as mudanças relevantes do **Water Reminder** são registradas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.3.0] - 2026-12-13
+
+### Adicionado
+- Lembretes → **Só no pulso** (desligado por padrão): com o ajuste ligado, não há lembrete nem notificação noturna quando o relógio está fora do pulso (sem frequência cardíaca recente) ou carregando. A pergunta pós-treino não é afetada. O app lê a FC do próprio relógio só na hora do lembrete, sem gravar nem enviar, e sem permissão nova.
+- Aviso "Sem FC: sem avisos" no item quando o relógio não mede FC no pulso há 2 h (ex.: FC no pulso desligada nas configurações).
+
+### Corrigido
+- Sons **Pássaro** e **Alerta** mudos no Forerunner 265: nos relógios com melodias próprias, agora tocam como melodia. Gota e Sino usam notas mais graves, na faixa que o beeper reproduz bem.
+
+### Dados
+- Atualizar não apaga nada. Chave nova `K_WRIST` (47); ausente = desligado. Esquema continua v7.
+
 ## [1.2.0] - 2026-12-10
 
 ### Adicionado

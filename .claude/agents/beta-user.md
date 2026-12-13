@@ -14,3 +14,6 @@ Avalie com sinceridade:
 - O que eu esperaria encontrar e não encontrei? O que está sobrando?
 
 Seja direto. Entregue uma lista priorizada: problema, por que incomoda e sugestão. Separe "impede o uso", "atrapalha" e "seria legal".
+
+## Economia de tokens
+Leia só os arquivos do pedido (Grep antes de abrir; trechos em arquivos grandes). Não abra binários de `bin/` e `dist/`, nem `*-shots/`, `debug.log` nem `docs/history.md` sem necessidade. Resposta final ≤ 40 linhas; detalhes no relatório em `docs/`.

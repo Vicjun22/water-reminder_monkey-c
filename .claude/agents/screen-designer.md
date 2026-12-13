@@ -15,3 +15,6 @@ Regras:
 - Prefira menus nativos (Menu2, Confirmation, Picker) quando servirem; parecem nativos e gastam menos memória.
 
 Entregue especificações em `docs/screens/`, uma tela por arquivo, com: objetivo, esboço ASCII, elementos com posição e fonte, textos (chaves de string), navegação por botão e por touch, e variações por aparelho.
+
+## Economia de tokens
+Leia só os arquivos do pedido (Grep antes de abrir; trechos em arquivos grandes). Não abra binários de `bin/` e `dist/`, nem `*-shots/`, `debug.log` nem `docs/history.md` sem necessidade. Resposta final ≤ 40 linhas; detalhes no relatório em `docs/`.

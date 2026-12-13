@@ -37,6 +37,7 @@ module Reminder {
     const K_QUICK = 40;             // Array<Number> of 1-6 quick amounts, ml, ascending; absent = default
     const K_NOTIF_DAYS = 42;        // active days, bit 0 = Sunday ... bit 6 = Saturday; absent = all
     const K_PAUSE_DAY = 43;         // day number with reminders paused ("Pause today"); other = none
+    const K_WRIST = 47;             // 1.3.0: Boolean, remind only on the wrist (absent = off)
 
     const DAYS_ALL = 127;
     const DAYS_WEEKDAYS = 62;       // Monday-Friday
@@ -410,18 +411,20 @@ module Reminder {
     // checked by the caller). nowMin / times: local minutes; *Sec: epoch s, -1 = never.
     // DECIDE_NIGHT: evening summary (the caller marks the day); DECIDE_REMIND: normal reminder.
     // After the evening summary nothing else is shown that day (nightDone).
-    // The caller may pass quiet / inActivity = false and check them only on a positive
-    // result: steps 3-4 never write anything, so the outcome is the same (audit P2-3).
+    // held = steps 3-4 (DND / sleep / off the wrist, 1.3.0 / workout). The caller may pass
+    // false and check them only on a positive result: they never write anything, so the
+    // outcome is the same (audit P2-3).
     function shouldRemind(nowMin as Number, startMin as Number, endMin as Number,
             total as Number, goal as Number, nowSec as Number, lastLog as Number,
-            lastRemind as Number, intervalMin as Number, quiet as Boolean, inActivity as Boolean,
+            lastRemind as Number, intervalMin as Number, held as Boolean,
             pace as Boolean, nightDone as Boolean) as Number {
         // 2) outside the window, goal met, or the day already closed by the summary
         if (nowMin < startMin || nowMin > endMin || total >= goal || nightDone) {
             return DECIDE_NONE;
         }
-        // 3) Do not disturb / sleep, 4) workout: nothing, nothing written (next run retries)
-        if (quiet || inActivity) {
+        // 3) Do not disturb / sleep / off the wrist, 4) workout: nothing, nothing written
+        // (the next run retries)
+        if (held) {
             return DECIDE_NONE;
         }
         // 5) evening summary: once a day, ignores pace and "logged recently"

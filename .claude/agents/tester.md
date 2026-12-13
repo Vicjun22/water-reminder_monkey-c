@@ -17,3 +17,6 @@ Verifique:
 - Testes unitários com `(:test)` e `Test.assert` para a lógica pura (streak, datas, somas).
 
 Registre só o que você de fato executou e observou. Entregue um relatório em `docs/tests/` com: o que foi testado, resultado por aparelho × idioma, bugs com passos para reproduzir e o que ficou sem testar e por quê.
+
+## Economia de tokens
+Leia só os arquivos do pedido (Grep antes de abrir; trechos em arquivos grandes). Não abra binários de `bin/` e `dist/`, nem `*-shots/`, `debug.log` nem `docs/history.md` sem necessidade. Resposta final ≤ 40 linhas; detalhes no relatório em `docs/`.

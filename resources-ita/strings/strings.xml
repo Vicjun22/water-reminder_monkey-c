@@ -134,6 +134,10 @@
     <string id="NotifEnabled">Attivati</string>
     <string id="NotifPace">Ritmo</string>
     <string id="NotifPaceSub">Solo se indietro</string>
+    <!-- Solo al polso (v1.3.0, spec 09): FC = frequenza cardiaca al polso -->
+    <string id="NotifWrist">Solo al polso</string>
+    <string id="NotifWristSub">Tolto: silenzio</string>
+    <string id="NotifNoHr">Senza FC: silenzio</string>
     <string id="NotifMode">Orario</string>
     <string id="NotifModeStd">Predefinito</string>
     <string id="NotifModeCustom">Personalizzato</string>

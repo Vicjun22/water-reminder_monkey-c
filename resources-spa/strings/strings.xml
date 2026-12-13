@@ -134,6 +134,10 @@
     <string id="NotifEnabled">Activadas</string>
     <string id="NotifPace">Por ritmo</string>
     <string id="NotifPaceSub">Solo si te atrasas</string>
+    <!-- Solo en muñeca (v1.3.0, spec 09): NotifWrist en el límite (14) -->
+    <string id="NotifWrist">Solo en muñeca</string>
+    <string id="NotifWristSub">Quitado: sin aviso</string>
+    <string id="NotifNoHr">Sin FC: sin avisos</string>
     <string id="NotifMode">Horario</string>
     <string id="NotifModeStd">Estándar</string>
     <string id="NotifModeCustom">Personalizado</string>

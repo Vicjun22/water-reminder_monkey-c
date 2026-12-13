@@ -312,19 +312,18 @@ module WaterLogicTest {
         var R = Reminder.DECIDE_REMIND;
         var N = Reminder.DECIDE_NONE;
         // nowMin, start, end, total, goal, nowSec, lastLog, lastRemind, interval,
-        // quiet, activity, pace (off here), evening summary already shown (no)
-        Test.assertEqual(Reminder.shouldRemind(600, 480, 1320, 1000, 2500, now, -1, -1, im, false, false, false, false), R);
-        Test.assertEqual(Reminder.shouldRemind(479, 480, 1320, 1000, 2500, now, -1, -1, im, false, false, false, false), N);  // before window
-        Test.assertEqual(Reminder.shouldRemind(1321, 480, 1320, 1000, 2500, now, -1, -1, im, false, false, false, false), N); // after window
-        Test.assertEqual(Reminder.shouldRemind(1320, 480, 1320, 1000, 2500, now, -1, -1, im, false, false, false, false), Reminder.DECIDE_NIGHT); // end inclusive (evening window)
-        Test.assertEqual(Reminder.shouldRemind(600, 480, 1320, 2500, 2500, now, -1, -1, im, false, false, false, false), N);  // goal met
-        Test.assertEqual(Reminder.shouldRemind(600, 480, 1320, 1000, 2500, now, -1, -1, im, false, true, false, false), N);   // workout
-        Test.assertEqual(Reminder.shouldRemind(600, 480, 1320, 1000, 2500, now, -1, -1, im, true, false, false, false), N);   // DND / sleep
-        Test.assertEqual(Reminder.shouldRemind(600, 480, 1320, 1000, 2500, now, now - 600, -1, im, false, false, false, false), N); // drank 10 min ago
-        Test.assertEqual(Reminder.shouldRemind(600, 480, 1320, 1000, 2500, now, now - iv, -1, im, false, false, false, false), R);  // one interval ago
-        Test.assertEqual(Reminder.shouldRemind(600, 480, 1320, 1000, 2500, now, now + 500, -1, im, false, false, false, false), R); // clock moved back
-        Test.assertEqual(Reminder.shouldRemind(600, 480, 1320, 1000, 2500, now, -1, now - 60, im, false, false, false, false), N);  // duplicate event
-        Test.assertEqual(Reminder.shouldRemind(600, 480, 1320, 1000, 2500, now, -1, now - iv + 60, im, false, false, false, false), R); // slightly early
+        // held (DND / sleep / off wrist / workout), pace (off here), evening summary already shown (no)
+        Test.assertEqual(Reminder.shouldRemind(600, 480, 1320, 1000, 2500, now, -1, -1, im, false, false, false), R);
+        Test.assertEqual(Reminder.shouldRemind(479, 480, 1320, 1000, 2500, now, -1, -1, im, false, false, false), N);  // before window
+        Test.assertEqual(Reminder.shouldRemind(1321, 480, 1320, 1000, 2500, now, -1, -1, im, false, false, false), N); // after window
+        Test.assertEqual(Reminder.shouldRemind(1320, 480, 1320, 1000, 2500, now, -1, -1, im, false, false, false), Reminder.DECIDE_NIGHT); // end inclusive (evening window)
+        Test.assertEqual(Reminder.shouldRemind(600, 480, 1320, 2500, 2500, now, -1, -1, im, false, false, false), N);  // goal met
+        Test.assertEqual(Reminder.shouldRemind(600, 480, 1320, 1000, 2500, now, -1, -1, im, true, false, false), N);   // held
+        Test.assertEqual(Reminder.shouldRemind(600, 480, 1320, 1000, 2500, now, now - 600, -1, im, false, false, false), N); // drank 10 min ago
+        Test.assertEqual(Reminder.shouldRemind(600, 480, 1320, 1000, 2500, now, now - iv, -1, im, false, false, false), R);  // one interval ago
+        Test.assertEqual(Reminder.shouldRemind(600, 480, 1320, 1000, 2500, now, now + 500, -1, im, false, false, false), R); // clock moved back
+        Test.assertEqual(Reminder.shouldRemind(600, 480, 1320, 1000, 2500, now, -1, now - 60, im, false, false, false), N);  // duplicate event
+        Test.assertEqual(Reminder.shouldRemind(600, 480, 1320, 1000, 2500, now, -1, now - iv + 60, im, false, false, false), R); // slightly early
         Test.assert(Reminder.isValidInterval(90) && !Reminder.isValidInterval(50));
         Test.assert(Reminder.isValidTime(1410) && !Reminder.isValidTime(1415) && !Reminder.isValidTime(1440));
         return true;
@@ -368,23 +367,43 @@ module WaterLogicTest {
         var R = Reminder.DECIDE_REMIND;
         var N = Reminder.DECIDE_NONE;
         // Evening summary ignores pace and "logged recently"...
-        Test.assertEqual(Reminder.shouldRemind(1290, 480, 1320, 2000, 2500, now, now - 300, now - 60, im, false, false, true, false), Nt);
-        // ...but not DND / sleep, a workout or the goal met; once a day.
-        Test.assertEqual(Reminder.shouldRemind(1290, 480, 1320, 2000, 2500, now, -1, -1, im, true, false, true, false), N);
-        Test.assertEqual(Reminder.shouldRemind(1290, 480, 1320, 2000, 2500, now, -1, -1, im, false, true, true, false), N);
-        Test.assertEqual(Reminder.shouldRemind(1290, 480, 1320, 2500, 2500, now, -1, -1, im, false, false, true, false), N);
+        Test.assertEqual(Reminder.shouldRemind(1290, 480, 1320, 2000, 2500, now, now - 300, now - 60, im, false, true, false), Nt);
+        // ...but not DND / sleep / off wrist / workout (held) or the goal met; once a day.
+        Test.assertEqual(Reminder.shouldRemind(1290, 480, 1320, 2000, 2500, now, -1, -1, im, true, true, false), N);
+        Test.assertEqual(Reminder.shouldRemind(1290, 480, 1320, 2500, 2500, now, -1, -1, im, false, true, false), N);
         // After the evening summary nothing else that day (decision 1).
-        Test.assertEqual(Reminder.shouldRemind(1290, 480, 1320, 1000, 2500, now, -1, -1, im, false, false, true, true), N);
-        Test.assertEqual(Reminder.shouldRemind(900, 480, 1320, 1000, 2800, now, -1, -1, im, false, false, true, true), N);
+        Test.assertEqual(Reminder.shouldRemind(1290, 480, 1320, 1000, 2500, now, -1, -1, im, false, true, true), N);
+        Test.assertEqual(Reminder.shouldRemind(900, 480, 1320, 1000, 2800, now, -1, -1, im, false, true, true), N);
         // Pace on: ahead -> nothing; behind -> reminder; off -> reminder.
-        Test.assertEqual(Reminder.shouldRemind(900, 480, 1320, 1400, 2800, now, -1, -1, im, false, false, true, false), N);
-        Test.assertEqual(Reminder.shouldRemind(900, 480, 1320, 1000, 2800, now, -1, -1, im, false, false, true, false), R);
-        Test.assertEqual(Reminder.shouldRemind(900, 480, 1320, 1400, 2800, now, -1, -1, im, false, false, false, false), R);
+        Test.assertEqual(Reminder.shouldRemind(900, 480, 1320, 1400, 2800, now, -1, -1, im, false, true, false), N);
+        Test.assertEqual(Reminder.shouldRemind(900, 480, 1320, 1000, 2800, now, -1, -1, im, false, true, false), R);
+        Test.assertEqual(Reminder.shouldRemind(900, 480, 1320, 1400, 2800, now, -1, -1, im, false, false, false), R);
         // Behind but logged recently -> nothing (step 7 after step 6).
-        Test.assertEqual(Reminder.shouldRemind(900, 480, 1320, 1000, 2800, now, now - 60, -1, im, false, false, true, false), N);
+        Test.assertEqual(Reminder.shouldRemind(900, 480, 1320, 1000, 2800, now, now - 60, -1, im, false, true, false), N);
         // Amount left in oz is rounded up.
         Test.assertEqual(Reminder.volLeft(750, true), 26);
         Test.assertEqual(Reminder.volLeft(750, false), 750);
+        return true;
+    }
+
+    // 1.3.0 "On wrist only": off the wrist is step 3 (held, with DND / sleep; testShouldRemind
+    // and testPaceAndNight). Pure judgement of one history sample, newest first:
+    // 1 = HR seen, 0 = not seen, -1 = invalid (look at the next one).
+    (:test)
+    function testWrist(logger as Test.Logger) as Boolean {
+        var a = Wrist.AGE_S;
+        Test.assertEqual(Wrist.judge(65, 300, a, true), 1);          // recent sample
+        Test.assertEqual(Wrist.judge(65, 600, a, true), 1);          // 10 min: still on
+        Test.assertEqual(Wrist.judge(65, 601, a, true), 0);          // old sample: off
+        Test.assertEqual(Wrist.judge(255, 60, a, true), -1);         // invalid: off with 1 sample
+        Test.assertEqual(Wrist.judge(0, 60, a, true), -1);           // zero = no HR
+        Test.assertEqual(Wrist.judge(65, -120, a, true), 1);         // clock moved back: recent
+        Test.assertEqual(Wrist.judge(null, 0, a, true), 1);          // no sample at all: doubt -> on (audit M1)
+        Test.assertEqual(Wrist.judge(null, 0, a, false), 0);         // end after invalid ones: off
+        // App warning: any valid sample in the last 2 h counts.
+        Test.assertEqual(Wrist.judge(70, 7200, 7200, false), 1);
+        Test.assertEqual(Wrist.judge(70, 7201, 7200, false), 0);
+        Test.assertEqual(Reminder.K_WRIST, 47);
         return true;
     }
 

@@ -12,7 +12,8 @@ enum NotifId {
     NOTIF_START,
     NOTIF_END,
     NOTIF_INTERVAL,
-    NOTIF_DAYS
+    NOTIF_DAYS,
+    NOTIF_WRIST
 }
 
 // Text for times and intervals (spec 09). Built by concatenation, no format strings.
@@ -111,8 +112,8 @@ module NotifFmt {
     }
 }
 
-// Reminders menu: Enabled, Pause today (1.1.0), Pace mode, Schedule (mode), Start, End,
-// Interval, Active days (1.1.0). Start / End / Interval are always visible with the
+// Reminders menu: Enabled, Pause today (1.1.0), Pace mode, On wrist only (1.3.0),
+// Schedule (mode), Start, End, Interval, Active days (1.1.0). Start / End / Interval are always visible with the
 // schedule in effect; editing one of them switches the mode to Custom (beta review).
 // Active days does not (valid in both modes).
 class NotifMenu extends WatchUi.Menu2 {
@@ -124,6 +125,11 @@ class NotifMenu extends WatchUi.Menu2 {
 
     private var _count as Number = 0;
     private var _withPause as Boolean = false;
+    // App warning "No wrist HR" (spec 09, 1.3.0): no current HR and no valid sample in the
+    // last 2 h (one sample per 1-2 min). Only on the app side (not in the background).
+    private const NO_HR_S = 7200;
+    private const SCAN_MAX = 150;
+    private var _noHr as Boolean = false;   // checked once per opening and when turned on (audit P2-1)
 
     function initialize() {
         Menu2.initialize({ :title => Rez.Strings.NotifTitle });
@@ -138,6 +144,7 @@ class NotifMenu extends WatchUi.Menu2 {
         }
         var rebuilt = _count > 0;
         _withPause = Store.notifOn;
+        checkWrist();
         addItem(new WatchUi.ToggleMenuItem(Rez.Strings.NotifEnabled, null, NOTIF_ON, Store.notifOn, null));
         if (_withPause) {
             addItem(new WatchUi.ToggleMenuItem(Rez.Strings.NotifPause, MenuUtil.pauseSub(null), NOTIF_PAUSE,
@@ -145,12 +152,14 @@ class NotifMenu extends WatchUi.Menu2 {
         }
         // Pace mode (0.6.0): fixed sub-label explaining the effect; the switch shows the state.
         addItem(new WatchUi.ToggleMenuItem(Rez.Strings.NotifPace, Rez.Strings.NotifPaceSub, NOTIF_PACE, Store.pace, null));
+        // On wrist only (1.3.0): always visible; the sub-label warns when there is no wrist HR.
+        addItem(new WatchUi.ToggleMenuItem(Rez.Strings.NotifWrist, wristSub(), NOTIF_WRIST, Store.wrist, null));
         addItem(new WatchUi.MenuItem(Rez.Strings.NotifMode, NotifFmt.modeName(Store.notifMode), NOTIF_MODE, null));
         addItem(new WatchUi.MenuItem(Rez.Strings.NotifStart, NotifFmt.time(Store.effStart(), false), NOTIF_START, null));
         addItem(new WatchUi.MenuItem(Rez.Strings.NotifEnd, NotifFmt.time(Store.effEnd(), false), NOTIF_END, null));
         addItem(new WatchUi.MenuItem(Rez.Strings.NotifInterval, NotifFmt.interval(Store.intervalMin()), NOTIF_INTERVAL, null));
         addItem(new WatchUi.MenuItem(Rez.Strings.NotifDays, NotifFmt.daysLabel(Store.daysMask), NOTIF_DAYS, null));
-        _count = _withPause ? 8 : 7;
+        _count = _withPause ? 9 : 8;
         if (rebuilt) {
             setFocus(0);
         }
@@ -173,6 +182,23 @@ class NotifMenu extends WatchUi.Menu2 {
         refresh(NOTIF_INTERVAL, NotifFmt.interval(Store.intervalMin()));
         refresh(NOTIF_DAYS, NotifFmt.daysLabel(Store.daysMask));
         syncPause();
+    }
+
+    // Sub-label of "On wrist only" again when it is turned on / off. Returns the warning
+    // state (toast when turning on).
+    function syncWrist() as Boolean {
+        checkWrist();
+        refresh(NOTIF_WRIST, wristSub());
+        return _noHr;
+    }
+
+    // "No wrist HR" only while the setting is on and no HR is seen (any doubt: no warning).
+    private function checkWrist() as Void {
+        _noHr = Store.wrist && !Wrist.seen(NO_HR_S, SCAN_MAX, Wrist.info());
+    }
+
+    private function wristSub() as String {
+        return WatchUi.loadResource(_noHr ? Rez.Strings.NotifNoHr : Rez.Strings.NotifWristSub) as String;
     }
 
     // The pause toggle follows the store (turning reminders on clears it; midnight ends it).
@@ -209,6 +235,12 @@ class NotifDelegate extends WatchUi.Menu2InputDelegate {
             openDaysMenu();
         } else if (id == NOTIF_PACE && item instanceof WatchUi.ToggleMenuItem) {
             Store.setPace(item.isEnabled());
+        } else if (id == NOTIF_WRIST && item instanceof WatchUi.ToggleMenuItem) {
+            // Stays on without HR (explicit choice; the sub-label explains); toast only now.
+            Store.setWrist(item.isEnabled());
+            if (_menu.syncWrist() && (WatchUi has :showToast)) {
+                WatchUi.showToast(Rez.Strings.NotifNoHr, null);
+            }
         } else if (id == NOTIF_MODE) {
             openModeMenu();
         } else if (id == NOTIF_START) {

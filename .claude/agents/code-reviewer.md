@@ -39,3 +39,6 @@ Revisar a qualidade do código-fonte (`source/`) e dizer o que deixa o código m
 - Cada achado com `arquivo:linha`, o problema, a sugestão concreta e o efeito na memória.
 - Se encontrar um bug de comportamento, marque-o como **bug** no topo do relatório, mesmo que não seja o seu foco.
 - Termine com a lista resumida para o comandante.
+
+## Economia de tokens
+Leia só os arquivos do pedido (Grep antes de abrir; trechos em arquivos grandes). Não abra binários de `bin/` e `dist/`, nem `*-shots/`, `debug.log` nem `docs/history.md` sem necessidade. Resposta final ≤ 40 linhas; detalhes no relatório em `docs/`.

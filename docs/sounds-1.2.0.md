@@ -142,3 +142,65 @@ São 4 itens sem melodias próprias e 8 com elas. **Padrões sugeridos:** meta =
 4. Chamada de `playTone` durante outro tom: substitui, enfileira ou ignora.
 5. Sincronia com a animação: meta, recorde e medalha em sequência não podem sobrepor os sons.
 6. A FAQ da loja deve dizer que o lembrete segue os alertas do relógio e que os vívoactive não têm som.
+
+## Relato no FR265 real (2026-12-10)
+
+**Relato do usuário (v1.2.0, Forerunner 265 real):** "alguns dos sons não funcionam, pássaro por exemplo". Não se sabe ainda quais outros itens ficaram mudos, nem se as melodias próprias (Fanfarra, Gota, Vitória, Sino) tocaram. O relógio só volta no domingo.
+
+### O que é certo
+- **O SDK não diz quais `TONE_*` soam em cada aparelho [certo].** O `fr265.api.debug.xml` lista as 19 constantes. `compiler.json` e `simulator.json` não têm nenhum campo de áudio: o único com "audio" é o tipo de app `audioContentProvider`. A doc de `Toybox.Attention` também não fala em faixa de frequência para `ToneProfile`.
+- O FR265/265S não tem alto-falante nem microfone (o FR570/970 tem). Ele usa um **beeper piezo**, como o FR255, o FR955/965 e o fēnix 7. Por isso, o `ToneProfile` deve tocar nele **[fichas + fórum; testar]**.
+- O FR265 toca música em fones Bluetooth. **Com fones conectados, os tons podem sair pelos fones** (relato de flowstate no FR955). Nesse caso, KEY, SUCCESS, FAILURE e POWER não tocaram pelos fones, e o `ToneProfile` só tocou no beeper **[fórum]**.
+
+### O que há de relato (nenhum é do FR265)
+| Aparelho | Relato | Fonte |
+|---|---|---|
+| Edge 1050 (alto-falante) | `TONE_CANARY` tocava e **ficou mudo depois de uma atualização de firmware** (32.15). Um usuário diz que a beta 32.16 corrigiu; a Garmin não respondeu. | fórum "Sound on datafield stopped working on 1050" |
+| Edge 1050 | `TONE_CANARY` funciona; a maioria dos outros sai como bipe curto. | fórum "PlayTones on New Devices" |
+| Venu 3 / 3S (alto-falante) | `ToneProfile` mudo; `TONE_LOUD_BEEP` toca; KEY e ERROR mudos. | fórum "The ToneProfile does not work on Venu3S" e relato da 1.2.0 |
+| Venu 2 Plus | `TONE_LOUD_BEEP` toca; `ToneProfile` do exemplo da doc (2,5/5/10 kHz) mudo. | fórum "Why do tones not play on the watch…" |
+| fēnix 6 | `TONE_ALERT_HI` e `TONE_LOUD_BEEP` mudos até mudar "Alert Tones" de "Durante a atividade" para "Ligado". | fórum "Can't hear Attention.playTone on fenix6" |
+| FR955 (beeper) | O app de exemplo `Attention` do SDK toca os tons predefinidos no beeper. | fórum (flowstate) |
+| FR165 | Nenhum `TONE_*` toca; `ToneProfile` funciona (relato único, de usuário). | seção 1 |
+
+**Conclusão:** não há evidência pública de que `TONE_CANARY` seja mudo em beeper. O relato do FR265 é o primeiro. A única pista parecida é um **bug de firmware** que afetou o CANARY no Edge. As causas possíveis no FR265 são estas, sem como decidir entre elas sem o relógio:
+- (a) o firmware do FR265 não tem ou silenciou o CANARY;
+- (b) o CANARY é um gorjeio agudo e curto que o piezo mal reproduz;
+- (c) a prévia chama `playTone` no `onSelect`, no mesmo instante do tom de tecla do sistema. Tons curtos podem ser descartados se o beeper estiver ocupado (risco 4 da seção 5);
+- (d) havia fones conectados.
+
+### Frequências das melodias
+- Não existe limite documentado **[certo]**. A doc só diz que valor inválido lança exceção, e o `play` já tem try/catch.
+- Piezos de relógio ressoam por volta de 2 a 4 kHz. Acima de ~5 kHz o volume cai muito, e abaixo de ~1 kHz o som fica fraco **[fórum/engenharia; testar]**. Os tons do próprio sistema ficam nessa faixa.
+- O único `ToneProfile` com relato de mudo num aparelho não-alto-falante usava 5 e 10 kHz (Venu 2 Plus). Esse relato não é conclusivo, porque o Venu 2 Plus tem alto-falante.
+- **Faixa segura recomendada: 1500 a 4200 Hz (até C8 4186).**
+  - Gota: trocar a nota final E8 5274 por **E7 2637** (ou C8 4186).
+  - Sino: trocar a nota final G8 6272 por **G7 3136** e manter C8 como a nota mais alta.
+  - Fanfarra e Vitória já estão na faixa.
+
+### Recomendação para a 1.2.1 (sem teste no relógio)
+Não há evidência suficiente para dizer qual `TONE_*` toca no FR265. A decisão mais segura é **oferecer só o que tem relato positivo ou já era o som da 1.0–1.1**:
+
+1. **Id 3 "Pássaro" (`TONE_CANARY`) sai da lista.** É o único som com relato negativo no relógio real e já tem histórico de bug de firmware.
+2. **Id 2 "Alerta" (`TONE_ALERT_HI`) também sai.** O único relato fala dele mudo no fēnix 6, e o usuário disse "alguns sons", no plural. Se o usuário confirmar que o Alerta tocou, ele pode voltar na 1.3.
+   - Alternativa, se o comandante quiser manter 4 itens: reaproveitar o id 2 com `TONE_LOUD_BEEP` e o nome "Bipe". É o tom com mais relatos positivos (Venu 2 Plus, Venu 3S, fēnix 6), tanto em beeper quanto em alto-falante, mas é estridente.
+3. **Quem já escolheu 2 ou 3:** com a regra atual, o id sai da `toneList`, cai em `toneResolve` como inválido e vai para o padrão do build.
+   - Nos Forerunner, o padrão é uma melodia própria, então continua tocando algo.
+   - **Nos relógios com `SOUND_DEFAULT_ON = false`, o padrão é Sem som.** Ou seja, quem escolheu um som perderia o som em silêncio.
+   - Recomendação: tratar 2 e 3 como **ids legados que viram 1 (Clássico)**, e não como inválidos, e regravar. Os ids 2 e 3 continuam reservados (nunca reutilizar com outro significado, exceto na alternativa "Bipe" acima, que é decisão explícita).
+4. **Melodias próprias:** manter (o FR265 tem beeper), com Gota e Sino rebaixados para a faixa segura.
+5. **Prévia:** atrasar o `playTone` da prévia em cerca de 150 a 250 ms depois do `onSelect`, com um Timer único, para não colidir com o tom de tecla. É barato e ataca a causa (c). Precisa de teste.
+6. **Clássico (`TONE_SUCCESS`) continua como o som de reserva.** Atenção: ele é um dos que não tocam por fones (FR955) e pode estar mudo no FR165.
+
+### Perguntas ao usuário antes de domingo
+- Quais itens tocaram: Clássico, Alerta, Pássaro, Fanfarra, Gota, Vitória, Sino?
+- Havia fones Bluetooth conectados?
+- Como estão "Sons e vibração" → Tons de alerta / Tons de teclas, e qual a versão do firmware?
+
+### O que testar no relógio (FR265, e se possível FR255 e FR165)
+- Cada item da lista tocado 3 vezes:
+  - com Tons de teclas ligados e desligados (para conferir a hipótese c);
+  - sem fones.
+- Com o app de exemplo `Attention` do SDK (todos os 19 `TONE_*`), para mapear o que é mudo no firmware.
+- Melodias com notas de 1,5, 3, 4,2, 5,3 e 6,3 kHz, comparando o volume.
+- Evento real (meta batida) fora da prévia, para ver se o som toca sem a colisão com o tom de tecla.

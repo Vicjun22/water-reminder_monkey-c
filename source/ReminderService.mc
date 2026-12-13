@@ -16,7 +16,7 @@ import Toybox.UserProfile;
 // All have the buttons "+<bottle> <unit>" and "+<small cup> <unit>" (1.1.0). Reads only
 // the keys it needs and writes only K_LAST_REMIND and K_NIGHT_DAY. Nothing when "Do not
 // disturb" or asleep, or with reminders paused today; reminder and evening summary
-// also not on an inactive day (step 1b).
+// also not on an inactive day (step 1b) nor off the wrist with "On wrist only" (1.3.0).
 (:background)
 class ReminderService extends System.ServiceDelegate {
 
@@ -84,15 +84,20 @@ class ReminderService extends System.ServiceDelegate {
             return;
         }
         // Full decision (same pure function as the tests). "Do not disturb" / sleep and
-        // the workout are checked only if something would be shown (audit P2-3).
+        // the workout are checked only if something would be shown (audit P2-3); so is
+        // "On wrist only" (1.3.0, step 3; the post-workout question ignores it).
         var sec = now.value();
         var r = Reminder.shouldRemind(nowMin, sch[0], sch[1], total, goal, sec,
                 Reminder.readNum(Reminder.K_LAST_LOG, 0, Reminder.DAY_MAX, -1),
                 Reminder.readNum(Reminder.K_LAST_REMIND, 0, Reminder.DAY_MAX, -1),
-                sch[2], false, false, Reminder.readBool(Reminder.K_PACE, true),
+                sch[2], false, Reminder.readBool(Reminder.K_PACE, true),
                 Reminder.readNum(Reminder.K_NIGHT_DAY, 0, Reminder.DAY_MAX, -1) == today);
-        if (r == Reminder.DECIDE_NONE || quiet() || inActivity()) {
-            return;     // 3) / 4): nothing written, the next run tries again
+        if (r == Reminder.DECIDE_NONE || quiet()) {
+            return;     // 3) nothing written, the next run tries again
+        }
+        var info = Wrist.info();    // one read for the workout and the wrist (audit P3-3)
+        if (inActivity(info) || (Reminder.readBool(Reminder.K_WRIST, false) && Wrist.off(info))) {
+            return;     // 4) / 3) off the wrist: nothing written
         }
         var imp = Reminder.imperial();
         var unit = Reminder.volUnit(imp);     // loaded once per notification (audit P3-6)
@@ -183,15 +188,11 @@ class ReminderService extends System.ServiceDelegate {
     }
 
     // Workout running or paused on the watch. Any doubt -> false (do not block).
-    private function inActivity() as Boolean {
-        if (!(Toybox has :Activity) || !(Activity has :getActivityInfo)) {
-            return false;
-        }
-        var info = Activity.getActivityInfo();
+    private function inActivity(info as Activity.Info?) as Boolean {
         if (info == null || !(info has :timerState)) {
             return false;
         }
-        var st = info.timerState;
+        var st = (info as Activity.Info).timerState;
         return st == Activity.TIMER_STATE_ON || st == Activity.TIMER_STATE_PAUSED;
     }
 }

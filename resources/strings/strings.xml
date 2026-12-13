@@ -135,6 +135,10 @@
     <string id="NotifEnabled">Enabled</string>
     <string id="NotifPace">Pace mode</string>
     <string id="NotifPaceSub">Only if behind</string>
+    <!-- On wrist only (v1.3.0, spec 09): item, sub-label, no-HR warning (sub-label and toast) -->
+    <string id="NotifWrist">On wrist only</string>
+    <string id="NotifWristSub">Removed: no alerts</string>
+    <string id="NotifNoHr">No HR: no alerts</string>
     <string id="NotifMode">Schedule</string>
     <string id="NotifModeStd">Default</string>
     <string id="NotifModeCustom">Custom</string>
