@@ -18,7 +18,7 @@ enum SettingId {
 class SettingsMenu extends WatchUi.Menu2 {
 
     // App version (not translatable; the manifest has no version field).
-    static const VERSION = "1.3.0";
+    static const VERSION = "1.3.1";
 
     private var _fresh as Boolean = true;   // the first onShow follows initialize(): nothing to refresh
 

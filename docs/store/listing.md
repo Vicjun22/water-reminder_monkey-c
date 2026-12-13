@@ -1,4 +1,4 @@
-# Página da loja (Connect IQ Store), versão 1.3.0
+# Página da loja (Connect IQ Store), versão 1.3.1
 
 Autor: agente `localization`. Data: 2026-12-09; seção 1.2.0 em 2026-12-10; seção 1.3.0 em 2026-12-13.
 
@@ -507,7 +507,47 @@ Impostazione facoltativa «Solo al polso» (disattivata per impostazione predefi
 
 ---
 
-## 5. Novidades da versão 1.3.0 ("What's new")
+## 5. Novidades da versão 1.3.1 ("What's new")
+
+Sem ">" nem setas. Correção confirmada pelo usuário no FR265 real (Clássico mudo; os outros sons tocaram).
+
+### EN
+
+```text
+• Fix: the Classic sound was silent on Forerunner 265 and similar models. It now plays like the other sounds
+```
+
+### PT
+
+```text
+• Correção: o som Clássico não tocava no Forerunner 265 e em modelos parecidos. Agora toca como os outros sons
+```
+
+### ES
+
+```text
+• Corrección: el sonido Clásico no sonaba en el Forerunner 265 y modelos similares. Ahora suena como los demás
+```
+
+### DE
+
+```text
+• Behoben: Der Ton „Klassisch“ war auf der Forerunner 265 und ähnlichen Modellen stumm. Jetzt ertönt er wie die anderen Töne
+```
+
+### FR
+
+```text
+• Correctif : le son Classique était muet sur la Forerunner 265 et les modèles similaires. Il est maintenant joué comme les autres sons
+```
+
+### IT
+
+```text
+• Correzione: il suono Classico era muto sul Forerunner 265 e modelli simili. Ora suona come gli altri suoni
+```
+
+## 5.0 Novidades da versão 1.3.0 ("What's new")
 
 Sem ">" nem setas. Nomes iguais aos do app: `NotifWrist` (ajuste), `SetNotifications` (Lembretes/Alertas/Erinnerungen/Rappels/Promemoria), `ToneBird`/`ToneAlert`. Sons: "disponíveis" (não "tocam"), porque o Forerunner 265 e afins podem ter `TONE_*` mudo no relógio real (`docs/sounds-1.2.0.md`).
 

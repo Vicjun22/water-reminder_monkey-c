@@ -56,11 +56,11 @@ module WaterLogic {
     const EV_GOAL = 0;
     const EV_BEST = 1;
     const EV_MEDAL = 2;
-    // Stable sound ids (stored; never renumber). 1-3: Classic is always the system tone;
-    // Alert / Bird are ToneProfile imitations on Caps.CUSTOM_TONES builds (system
-    // TONE_ALERT_HI / TONE_CANARY elsewhere); 10-13: custom melodies, only with CUSTOM_TONES.
+    // Stable sound ids (stored; never renumber). 1-3: ToneProfile imitations on
+    // Caps.CUSTOM_TONES builds (system TONE_SUCCESS / TONE_ALERT_HI / TONE_CANARY elsewhere);
+    // 10-13: custom melodies, only with CUSTOM_TONES.
     const TONE_NONE = 0;
-    const TONE_CLASSIC = 1;     // Attention.TONE_SUCCESS (the sound before 1.2.0)
+    const TONE_CLASSIC = 1;     // ToneProfile on CUSTOM_TONES, else Attention.TONE_SUCCESS
     const TONE_ALERT = 2;       // ToneProfile on CUSTOM_TONES, else Attention.TONE_ALERT_HI
     const TONE_BIRD = 3;        // ToneProfile on CUSTOM_TONES, else Attention.TONE_CANARY
     const TONE_FANFARE = 10;
